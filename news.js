@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 32, t: 'Special waves', l: ['From wave 12: Stampede, Golden, Linked, Iron and Shatter. Clear one in time for bonus coins.'] },
     { n: 31, t: 'New battlefield: Turning Gate', l: ['From level 15. A turning ring surrounds your tower. Enemies can only get in through its openings.'] },
     { n: 30, t: 'New mode: Garrison', l: ['From level 12. Your tower is weaker, but six turrets do the work. Choose it under Operations.'] },
     { n: 29, t: 'New: Turrets', l: ['From level 7, tap a marked spot on the battlefield to build a Gunner, Frost or Collector.', 'From wave 28, the Saboteur goes for your turrets and shuts them down. Destroy it first.'] },
