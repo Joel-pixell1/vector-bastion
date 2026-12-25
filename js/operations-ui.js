@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const { G, OP } = LK, I = n => LKUI.icon(n), pc = v => (v > 0 ? '+' : '\u2212') + Math.round(Math.abs(v) * 1000) / 10 + '%', PART = [['m', 'Mode'], ['a', 'Battlefield'], ['t', 'Tower'], ['b', 'Core Burst']], WK = () => LK.WK;
-  const list = k => Object.values(OP.SETS[k] || {}), icon = k => k === 'm' || k === 'b';
+  const list = k => { const l = Object.values(OP.SETS[k] || {}); return k === 't' ? l.sort((a, b) => (a.marks || 0) - (b.marks || 0)) : l; }, icon = k => k === 'm' || k === 'b';
   const need = q => q.marks ? `${q.marks} marks` : `Level ${q.lv}`;
   let open = null;
   /* nog dichte onderdelen: alleen de eerstvolgende twee, de rest volgt vanzelf */

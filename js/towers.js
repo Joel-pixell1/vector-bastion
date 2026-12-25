@@ -42,5 +42,6 @@ for(const id in OP.T)OP.T[id].id=id;
 {const f=OP.mul;OP.mul=(r,e)=>f(r,e)*(r.op.t==='reaver'?1+(r.op.q||0):1);}
 OP.keep=r=>r.op.q?{q:+r.op.q.toFixed(3)}:undefined;OP.back=(r,x)=>{if(x.q>0)r.op.q=Math.min(2,x.q);};
 /* nieuwe toren open: melden, want hij hangt niet aan een level */
-{const seen=()=>Object.values(OP.T).filter(q=>q.marks&&OP.open('t',q.id)).length;G.listeners.push(t=>{if(t!=='mark')return;const n=seen(),o=G.S.op;if(n>(o.tn||0)){const l=Object.values(OP.T).filter(q=>q.marks)[n-1];o.tn=n;G.emit('tower',l);}});}
+{const FIRST=['vulcan','lancer','citadel','nexus','reaver','solaris','reprisal'];   /* o.tn telde alleen; o.ts onthoudt welke torens gemeld zijn */
+ G.listeners.push(t=>{if(t!=='mark')return;const o=G.S.op,s=o.ts=Array.isArray(o.ts)?o.ts:FIRST.slice(0,o.tn||0);for(const q of Object.values(OP.T))if(q.marks&&!s.includes(q.id)&&OP.open('t',q.id)){s.push(q.id);o.tn=s.length;G.emit('tower',q);}});}
 })(typeof window!=='undefined'?window:globalThis);

@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 28, t: 'New tower: Howitzer', l: ['Opens at 7 marks. Its shells land where most enemies are. Tap an enemy to aim there.'] },
     { n: 27, t: 'Smoother battles', l: ['Every battle now has its own order of events, and bosses that shoot keep their distance.'] },
     { n: 26, t: 'New battlefield: Rail Yard', l: ['From level 18. Trains run down everything on their track. Watch for the blinking signal.'] },
     { n: 25, t: 'New mode: Countdown', l: ['From level 14, choose Countdown under Operations. Destroy bosses to keep the clock running.'] },

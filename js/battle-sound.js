@@ -90,6 +90,8 @@ const hear = (list, f) => { const add = list.push; list.push = function (...o) {
 /* effecten van titans.js: het geluid dat er het dichtst bij ligt */
 const NEAR = { t_enter: 'phase', t_beam: 'boom', t_pulse: 'nova', t_ring: 'swarm', t_leap: 'blink', t_broken: 'heavy', t_boom: 'boom', t_bolt: 'slam', t_plant: 'blink' };
 if (BT && BT.fx) hear(BT.fx, q => { if (q.k === 'arrive') B.play(q.titan ? 'titan' : 'boss'); else if (q.k === 'warn') { if (q.l > 1) B.play('swarm'); } else { const n = NEAR[q.k] || q.k; if (S[n]) B.play(n, q.x); } });
+/* de Howitzer klinkt als het wapen Mortar */
+if (LK.OP && LK.OP.fx) hear(LK.OP.fx, q => { if (q.k === 'howgun') B.play('mortar'); else if (q.k === 'howz' && q.r > 9) B.play('shell', q.x); });
 const BLAST = { inferno: 'ember', mortar: 'shell' };
 const ZAP = { tesla: 'arc', prism: 'prism', cryo: 'shatter', drone: 'drone' };
 const FX = { tesla: 'tesla', arc: 'arc', column: 'tesla', ice: 'ice', shatter: 'shatter', venom: 'venom', splat: 'drop', bolt: 'drone', bite: 'bite', mark: 'mark', nova: 'nova' };
