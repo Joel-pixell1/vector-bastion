@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 24, t: 'New Titan attack: Mirror Image', l: ['From wave 100, a Titan can split into three. Tap the one with the solid core to stun it.'] },
     { n: 23, t: 'New weekly rules', l: ['Three new rules can come up in the Weekly Operation: Chain Reaction, Long Watch and Open Sky.'] },
     { n: 22, t: 'New event: Lost Escort', l: ['From wave 12, tap the drifting ship. It circles your tower and fights for you until its energy runs out.'] },
     { n: 21, t: 'New event: Supply Drop', l: ['From wave 9, two pods bring you supplies. Tap the one you want; the other leaves.'] },
