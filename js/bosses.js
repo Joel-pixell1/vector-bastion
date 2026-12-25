@@ -55,6 +55,7 @@ const DO={
   B(r,e){e.gh=0;run(e,3,.55,()=>blink(r,e,.8));},
   C(r,e){e.gh=0;run(e,5,.4,()=>blink(r,e,.75));}}
 };
+BT.BX={DO,fan,shot,run};
 /* de volgende aanval: eigen soort A en B om en om, een Elite wisselt ook van soort, in de laatste fase komt C erbij */
 const next=(r,e)=>{const s=e.bs,w=e.bw||r.wave,l=w>=BK.second||r.tier>1?(e.ph>1?['C','A','B']:['A','B']):['A'],id=e.el&&s.n%2?e.el:e.bid;s.at=[id,l[(e.el?s.n>>1:s.n)%l.length]];s.n++;if(e.ph>1&&s.c3===undefined){s.c3=1;s.at=[e.bid,l.includes('C')?'C':'A'];}};
 BT.boss=(r,e,dt,b)=>{

@@ -73,7 +73,7 @@ BT.titan=(r,e,dt,b)=>{
   speed(e,t.cast?0:e.d>far?e.v0*(t.ph===3?1.7:1.5):0);
   if(t.orbit&&!t.cast&&e.d>14)turn(e,e.a+t.orbit*dt*(1+.3*t.ph));
   /* aanval die doorloopt */
-  const R=t.run;if(R){
+  const R=t.run;if(R&&R.f){if(R.f(r,e,dt,R))t.run=null;return;}if(R){
     if(R.k==='volley'){R.t-=dt;if(R.t<=0){R.t=.34;R.n--;const v=TK.volley,m=(v.n-1)/2;for(let j=-m;j<=m;j++)shotAt(r,e,e.a+j*.15+(R.n%2)*.075,e.d+2,v.atk,v.cap);if(R.n<=0)t.run=null;}}
     else{R.t-=dt;R.q+=dt*TK.storm.rate;while(R.q>=1){R.q--;R.a+=R.dir*.21;for(let j=0;j<2+(t.ph>1);j++)shotAt(r,e,R.a+j*TAU/(2+(t.ph>1)),Math.max(26,Math.min(e.d,rg*.8)),TK.storm.atk,TK.storm.cap);}if(R.t<=0)t.run=null;}
     return;}
@@ -87,6 +87,7 @@ BT.titan=(r,e,dt,b)=>{
     const S=G.S,z=S.btSeen||(S.btSeen={});if(!z['t_'+k]&&TIP[k]){z['t_'+k]=1;note(NAME[k],TIP[k],t.c);}
   }
 };
+BT.TX={DO,NAME,TIP,TELL,strike,sfx};
 /* schildknopen draaien om hun Titan en vallen met hem weg */
 ACT.node=(r,e,dt)=>{const o=e.own;if(!o||o.dead){e.dead=true;return;}e.oa+=dt*.9;const m=o.sz*2.25,x=o.x+Math.cos(e.oa)*m,y=o.y+Math.sin(e.oa)*m;e.d=Math.max(6,Math.hypot(x,y));turn(e,Math.atan2(y,x));};
 if(typeof module!=='undefined'&&module.exports)module.exports=TK;

@@ -20,17 +20,17 @@ vulcan:{n:'Vulcan',marks:4,c:'#ffb347',d:'Starts slow. The longer it keeps firin
  step(r,dt){const o=r.op,c=K.vulcan;o.q=Math.max(0,Math.min(1,(o.q||0)+(any(r)?dt/c.up:-dt/c.down)));gun(r,dt,1+c.lo+(c.hi-c.lo)*o.q);}},
 lancer:{n:'Lancer',marks:10,c:'#7fd4ff',d:'Fires fewer shots. Instead, a lance goes straight through every enemy in line. Longer range.',s:'Piercing lance',
  stats(s){s.range=Math.min(120,s.range*K.lancer.range);},
- step(r,dt){const o=r.op,c=K.lancer,s=r.s;gun(r,dt,c.gun);o.t2=Math.min(c.every,(o.t2||0)+dt);if(o.t2<c.every)return;
+ step(r,dt){const o=r.op,c=K.lancer,s=r.s,E=c.every*(o.f===2?OP.FM.heavy.every:1);gun(r,dt,c.gun);o.t2=Math.min(E,(o.t2||0)+dt);if(o.t2<E)return;
   /* de richting die de meeste vijanden raakt; een aangeklikte vijand gaat voor */
   let b=null,bn=0;const l=r.e.filter(e=>ok(r,e)&&e.k!=='swarm').slice(0,40);if(r.tgt&&ok(r,r.tgt))b=r.tgt;else for(const e of l){let n=e.T.boss?3:0;for(const q of l)if(q.x*e.c+q.y*e.s>0&&Math.abs(q.x*e.s-q.y*e.c)<c.w+q.sz*.5)n++;if(n>bn){bn=n;b=e;}}
   if(!b){for(const e of r.e)if(ok(r,e)&&(!b||e.d<b.d))b=e;if(!b)return;}
-  o.t2=0;o.a2=b.a;const x=b.c,y=b.s,d=dps(s)*c.every*c.part;fx({k:'lance',a:b.a,r:s.range});for(const e of r.e.slice())if(ok(r,e)&&e.x*x+e.y*y>0&&Math.abs(e.x*y-e.y*x)<c.w+e.sz*.5)G.hurt(r,e,d,'twr');}},
+  o.t2=0;o.a2=b.a;const x=b.c,y=b.s,d=dps(s)*E*c.part;fx({k:'lance',a:b.a,r:s.range});for(const e of r.e.slice())if(ok(r,e)&&e.x*x+e.y*y>0&&Math.abs(e.x*y-e.y*x)<c.w+e.sz*.5)G.hurt(r,e,d*(o.f===2&&OP.FM.heavy[e.T.boss?'boss':'all']||1),'twr');}},
 citadel:{n:'Citadel',marks:18,c:'#6dffb0',d:'Short range and fewer shots, but 60% more health and a shockwave every 3 seconds that hits everything in range.',s:'Shockwaves',
  stats(s){s.range*=K.citadel.range;s.hp*=K.citadel.hp;},
  step(r,dt){const o=r.op,c=K.citadel;gun(r,dt,c.gun);o.t2=Math.min(c.every,(o.t2||0)+dt);if(o.t2<c.every||!any(r))return;o.t2=0;const d=dps(r.s)*c.every*c.part;fx({k:'pulse',r:r.s.range});for(const e of r.e.slice())if(ok(r,e))G.hurt(r,e,d,'twr');}},
 nexus:{n:'Nexus',marks:28,c:'#c79bff',d:'Four outposts stand around the tower and fire at whatever comes near them. The tower itself fires less.',s:'Four outposts',
- step(r,dt){const o=r.op,c=K.nexus,s=r.s;gun(r,dt,c.gun);if(!o.ps)o.ps=Array.from({length:c.n},(q,i)=>({a:i*TAU/c.n,cd:i*.1,f:i*TAU/c.n}));
-  const D=s.range*c.at,see=s.range*c.see,rate=Math.min(c.rate,Math.max(.5,s.aspd)),d=dps(s)*c.part/rate;
+ step(r,dt){const o=r.op,c=K.nexus,s=r.s;gun(r,dt,c.gun);if(!o.ps){const n=o.f===1?OP.FM.six.n:c.n;o.ps=Array.from({length:n},(q,i)=>({a:i*TAU/n,cd:i*.1,f:i*TAU/n}));}
+  const D=s.range*c.at,see=s.range*c.see,rate=Math.min(c.rate,Math.max(.5,s.aspd)),d=dps(s)*c.part*(o.f===1?OP.FM.six.part:1)/rate;
   for(const p of o.ps){p.x=Math.cos(p.a)*D;p.y=Math.sin(p.a)*D;p.cd-=dt;if(p.cd>0)continue;let b=null,bd=1e9;for(const e of r.e){if(!ok(r,e)||!near(p,e,see))continue;const q=(e.x-p.x)**2+(e.y-p.y)**2-(e===r.tgt?1e6:0);if(q<bd){bd=q;b=e;}}
    if(!b){p.cd=.15;continue;}p.cd=1/rate;p.f=Math.atan2(b.y-p.y,b.x-p.x);fx({k:'bolt',x:p.x,y:p.y,x2:b.x,y2:b.y});G.hurt(r,b,d,'twr');}}},
 reaver:{n:'Reaver',marks:40,c:'#ff5d73',d:'Every kill repairs the tower and adds damage that slowly fades. It has 30% less health and does not regenerate.',s:'Feeds on kills',

@@ -46,8 +46,8 @@ OP.burst=r=>B[(r&&r.op&&r.op.b)||'nova']||B.nova;
 {const f=OP.pick;OP.pick=()=>{if(!WK.on())return f();const w=WK.of(WK.now().d);return {...f(),t:w.t,m:w.m,a:w.a,u:w.u,wk:WK.now().d};};}
 {const f=OP.title;OP.title=r=>r.op&&r.op.u?'Weekly Operation':f(r);}
 {const f=G.mods;G.mods=function(run){const M=f(run);if(run&&run.op&&run.op.u){const m=(WK.RULE[run.op.u]||{}).mod;for(const k in m||{})if(k in M)M[k]*=m[k];}return M;};}
-{const f=G.snap;G.snap=r=>{const o=f(r);if(o.op){o.op.b=r.op.b;if(r.op.u){o.op.u=r.op.u;o.op.wk=r.op.wk;}if(r.op.v)o.op.v=r.op.v;}return o;};}
-{const f=G.resume;G.resume=o=>{const q=o.op||{};WK.back={b:B[q.b]?q.b:'nova',...(WK.RULE[q.u]?{u:q.u,wk:q.wk}:{}),...(q.v&&WK.route?{v:WK.route(q.v)}:{})};try{const r=f(o);if(r)r.dirty=true;return r;}finally{WK.back=null;}};}
+{const f=G.snap;G.snap=r=>{const o=f(r);if(o.op){o.op.b=r.op.b;if(r.op.u){o.op.u=r.op.u;o.op.wk=r.op.wk;}if(r.op.v)o.op.v=r.op.v;if(r.op.f)o.op.f=r.op.f;}return o;};}
+{const f=G.resume;G.resume=o=>{const q=o.op||{};WK.back={b:B[q.b]?q.b:'nova',...(WK.RULE[q.u]?{u:q.u,wk:q.wk}:{}),...(q.f===1||q.f===2?{f:q.f}:{}),...(q.v&&WK.route?{v:WK.route(q.v)}:{})};try{const r=f(o);if(r)r.dirty=true;return r;}finally{WK.back=null;}};}
 /* operations.js zet r.op bij de eerste berekening; bij hervatten komen de extra velden er hier bij, voor er iets mee gerekend is */
 {const d=Object.getOwnPropertyDescriptor(OP,'force');let v=d&&d.value;Object.defineProperty(OP,'force',{get:()=>v&&WK.back?{...v,...WK.back}:v,set:x=>{v=x;}});}
 {const f=G.step;G.step=function(r,dt){

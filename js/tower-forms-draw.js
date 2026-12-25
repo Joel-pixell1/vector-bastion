@@ -1,0 +1,12 @@
+/* VECTOR BASTION - beeld bij tower-forms.js. Laden na boss-attacks-draw.js, voor ui.js. Tekent alleen. */
+(() => {
+  const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, { G, BT, OP } = LK, { poly, path, line, fill, pop, POP } = BT.d, INK = '#0a0f17';
+  POP.form = (g, f, k, z) => { const e = 1 - (1 - k) ** 2, R = f.r * z * (.2 + .8 * e); poly(g, 8, R, TAU / 16 + k * .2, 0, 0); line(g, f.c, 3 * (1 - k) + .8, .75 * (1 - k)); };
+  { const f = OP.show; OP.show = (o, now, at) => { if (o.k === 'form') pop({ k: 'form', x: 0, y: 0, r: o.r, c: o.c, l: .55 }); else if (f) f(o, now, at); }; }
+  const cur = () => { const s = LK.ui && LK.ui.scr, r = G.run; return s === 'battle' ? r && r.op && !r.trial ? r.op : null : !LK.ui || s === 'home' ? OP.pick() : null; };
+  /* vorm 1: drie spitsen, vorm 2: vier zware hoeken, buiten het geraamte van de toren */
+  { const f = LKUI.drawTower; LKUI.drawTower = (g, x, y, r, t = 0, hit, id) => { const o = id ? null : cur(), n = o && o.f, c = n && OP.T[o.t].c; if (n) { g.save(); g.translate(x, y); g.scale(r, r); g.lineJoin = 'miter'; const w = Math.max(.045, 1.5 / r), m = n === 1 ? 3 : 4; for (let i = 0; i < m; i++) { g.save(); g.rotate(i * TAU / m + (n === 1 ? -TAU / 4 - t * .12 : TAU / 8)); if (n === 1) path(g, [2.0, -.2, 2.3, 0, 2.0, .2, 2.08, 0]); else path(g, [1.98, -.34, 2.24, -.34, 2.24, .34, 1.98, .34, 2.08, 0]); g.closePath(); fill(g, INK, 1); line(g, c, w, .95); g.restore(); } g.globalAlpha = 1; g.restore(); } f(g, x, y, r, t, hit, id); }; }
+  /* Laser Grid: de stralen tussen de buitenposten */
+  { const f = LKUI.ground; LKUI.ground = (view, g, z, R, t, dt) => { f(view, g, z, R, t, dt); const r = G.run, o = r && r.op; if (!o || o.t !== 'nexus' || o.f !== 2 || r.trial || !o.ps || o.ps[0].x === undefined || LK.ui && LK.ui.scr !== 'battle') return; g.save(); g.beginPath(); o.ps.forEach((p, i) => { const q = o.ps[(i + 1) % o.ps.length], X = q.x - p.x, Y = q.y - p.y, L = Math.hypot(X, Y), a = 4 / L; g.moveTo((p.x + X * a) * z, (p.y + Y * a) * z); g.lineTo((q.x - X * a) * z, (q.y - Y * a) * z); }); line(g, '#c79bff', 5, .16); line(g, '#e6d6ff', 1.5, .7 + .15 * S(t * 5)); g.globalAlpha = 1; g.restore(); }; }
+  G.listeners.push((t, d) => { if (t === 'form' && LK.ui && !LK.quiet && !LK.botting) { const q = OP.T[d.t], v = OP.FORM[d.t][d.i - 1]; LK.ui.toast('battle', `${q.n}: ${v.n}`, `New form. Choose it under Operations, Tower.`, q.c); } });
+})();

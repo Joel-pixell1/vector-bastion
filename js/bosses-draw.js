@@ -24,7 +24,7 @@
         if (s.cast) { poly(g, 6, k * (2.7 - 1.1 * q), time, x, y); line(g, s.c, 1.6, .3 + .6 * q); if (s.at && s.at[0] === 'salvo') { g.beginPath(); for (const m of [-1, 1]) { const u = e.a + m * .3; g.moveTo(x, y); g.lineTo(C(u) * R * .14, S(u) * R * .14); } line(g, s.c, 1.3, .2 + .5 * q); } }
         /* een Elite: losse platen in de kleur van zijn tweede soort */
         if (e.el && a === 1) for (let i = 0; i < 3; i++) { const u = time * .5 + i * TAU / 3; path(g, [x + C(u - .5) * k * 1.75, y + S(u - .5) * k * 1.75, x + C(u) * k * 2, y + S(u) * k * 2, x + C(u + .5) * k * 1.75, y + S(u + .5) * k * 1.75]); line(g, e.ec, 2.4, .95); }
-        g.save(); g.translate(x, y); g.rotate(e.a + Math.PI); g.scale(k, k); if (a === 1) { poly(g, 8, 1.24, TAU / 16); fill(g, '#090a10'); (BODY[e.bid || K.id] || BODY.ram)(g, e.hit > 0 ? '#ffffff' : s.c, time, q, e.ph || 0, e); } else { path(g, [1.45, 0, 0, 1.15, -1.05, 0, 0, -1.15], 1); line(g, s.c, .06, .5); }
+        g.save(); g.translate(x, y); g.rotate(e.a + Math.PI); g.scale(k, k); if (a === 1) { poly(g, 8, 1.24, TAU / 16); fill(g, '#090a10'); (LKUI.bossBody[e.bid || K.id] || BODY.ram)(g, e.hit > 0 ? '#ffffff' : s.c, time, q, e.ph || 0, e); } else { path(g, [1.45, 0, 0, 1.15, -1.05, 0, 0, -1.15], 1); line(g, s.c, .06, .5); }
         for (let i = 0; i < e.ph * 2; i++) { const u = i * 2.4 + 1; path(g, [C(u) * .35, S(u) * .35, C(u + .3) * .7, S(u + .3) * .7, C(u) * 1.05, S(u) * 1.05]); line(g, '#ffffff', .05, .6 * a); } g.restore(); }
       g.restore(); }
     f0(view, r, time, dt, speed);
