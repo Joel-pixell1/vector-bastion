@@ -12,7 +12,7 @@
   const play = n => { if (!SND[n] || document.hidden || LK.quiet || !L || !L.ready()) return; try { SND[n](); } catch (e) { } }, ring = (a, r, c, l = .4, n = 6) => BT.d.pop({ k: 'ring', x: a.x, y: a.y, r, n, c, l, w: 1.8 });
   /* true = afgehandeld, events-draw.js doet dan niets meer */
   LKUI.eventMore = a => {
-    if (a.k === 'start') { play(LK.AE && a.ev.startsWith('a_') ? 'area' : a.ev); return false; }
+    if (a.k === 'start') { play(LK.AE && (a.ev === 'drop' || a.ev.startsWith('a_')) ? 'area' : a.ev); return false; }
     if (a.k === 'volley') { play('volley'); ring(a, 9, '#ff8a5c', .4); push(a.x, a.y, .9, '#ff8a5c', 50); return true; }
     if (a.k === 'catch') { play('catch'); ring(a, 8, '#7fe0c4', .35, 4); return true; }
     if (a.k === 'wall') { ring(a, 12, '#ff5d73', .5); return true; }
