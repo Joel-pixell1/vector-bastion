@@ -146,6 +146,8 @@ function chain(r,e){let c=e;const n=G.uwVal('chain',2),d=r.s.dmg*G.uwVal('chain'
 /* Swarmlings zijn voor de nabije verdediging (battle.js): een gewoon schot kiest ze alleen als er niets anders in bereik is */
 const tD=e=>e.k==='swarm'&&e.sk!=='lead'||e.late?e.d+1e4:e.d;
 /* een dichte Supply Pod of stuurloze Escort (supply.js, escort.js) telt niet als iets op het veld: de volgende wave wacht er niet op */
+/* waves ver onder je beste wave: is het veld leeg, dan komt meteen de volgende */
+G.EASY=.35;
 const EMPTY=e=>e.evt&&e.gh>0;
 function nearest(r){let b=null,bd=1e9;for(const e of r.e)if(!e.dead&&e.gh<=0&&e.d<=r.s.range){const d=tD(e);if(d<bd){bd=d;b=e;}}return b;}
 G.fire=function(r){
@@ -193,7 +195,7 @@ function step(r,dt){
   const s=r.s,E=r.e,rad=CORE;r.t+=dt;r.wt+=dt;r.sinceHit+=dt;
   /* golf */
   if(r.phase===0){r.acc+=dt*r.tot/D.WAVE_T;while(r.acc>=1&&r.left>0){r.acc--;r.left--;spawn(r,pick(r));}if(r.left<=0||r.wt>=D.WAVE_T){r.phase=1;}}
-  if(r.phase===1&&(r.wt>=D.WAVE_T+D.WAVE_CD||(s.M.rush&&r.left<=0&&(!E.length||E.every(EMPTY))))){nextWave(r);if(r.over)return;}
+  if(r.phase===1&&(r.wt>=D.WAVE_T+D.WAVE_CD||((s.M.rush||r.wave<r.best0*G.EASY)&&r.left<=0&&(!E.length||E.every(EMPTY))))){nextWave(r);if(r.over)return;}
   /* herstel */
   if(r.rampT>0){r.rampT-=dt;r.ramp=Math.min(20,r.ramp+dt);}else r.ramp=0;
   if(r.aegT>0)r.aegT-=dt;

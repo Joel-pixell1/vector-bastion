@@ -32,6 +32,8 @@
 
   /* ---------- STAND ---------- */
   let V, on = null, spd = 1, now = 0, trauma = 0, slowT = 0, streak = 0, streakT = 0, flash = 0, fireT = 9, fireG = 0, fireA = 0, low = 0;
+  /* uitleg bij een melding drie keer, daarna alleen de naam; getallen en aankondigingen blijven */
+  const hint = f => { if (!f.s || /\d|next wave/i.test(f.s)) return; const z = G.S.hints || (G.S.hints = {}), k = f.t + '|' + f.s; if (z[k] >= 3) f.s = ''; else z[k] = (z[k] || 0) + 1; };
   let lastDraw = 0; const shards = [], waves = [], marks = [], nums = new Map(), pops = [], notes = [], warns = [], seen = new WeakMap(), calm = LKUI.calm, K = LKUI.CALM; let waveT = 0, shakeT = 0, flashT = 0;
   const reset = () => { for (const l of [shards, waves, marks, pops, notes, warns, bar.fx]) l.length = 0; nums.clear(); trauma = slowT = streak = flash = low = 0; bar.id = 0; };
   /* schokken en golven alleen bij iets groots, en nooit vlak achter elkaar: op hoge snelheid komt alles tien keer zo vaak */
@@ -184,7 +186,7 @@ poison(g, x, Y, H, t, a) { path(g, [x - 34, Y, x, Y, x, Y + H, x - 20, Y + H]); 
   };
   function event(f, z) {
     const pop = o => { if (pops.length < calm.n('pops')) pops.push({ t: 0, ...o }); };
-    if (f.k === 'note') { if (f.big) { const n = notes[0]; if (!n || !n.big && n.tt < .1) notes.unshift({ ...f, tt: 0 }); else { n.cut = Math.max(1.6, n.tt + .25); const i = notes.findIndex((q, i) => i && !q.big); notes.splice(i < 0 ? notes.length : i, 0, { ...f, tt: 0 }); if (notes.length > 3) notes.length = 3; } } else if (notes.length < 3) notes.push({ ...f, tt: 0 }); }
+    if (f.k === 'note') { hint(f); if (f.big) { const n = notes[0]; if (!n || !n.big && n.tt < .1) notes.unshift({ ...f, tt: 0 }); else { n.cut = Math.max(1.6, n.tt + .25); const i = notes.findIndex((q, i) => i && !q.big); notes.splice(i < 0 ? notes.length : i, 0, { ...f, tt: 0 }); if (notes.length > 3) notes.length = 3; } } else if (notes.length < 3) notes.push({ ...f, tt: 0 }); }
     else if (f.k === 'warn') warns.push({ a: f.a, c: f.c, l: f.l, t: 0 });
     else if (f.k === 'boom') { pop({ k: 'burst', x: f.x, y: f.y, r: f.r, c: '#ff5a3c', l: .45 }); push(f.x, f.y, 1.1, '#ff7a4c', 42); shake(.16); }
     else if (f.k === 'arrive') { pop({ k: 'ring', x: f.x, y: f.y, r: 34, n: f.titan ? 6 : 8, c: f.c, l: .9, w: 2.6 }); push(f.x, f.y, 2.6, f.c, 110); shake(f.titan ? .8 : .55); }

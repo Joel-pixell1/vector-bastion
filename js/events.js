@@ -8,27 +8,29 @@
 'use strict';
 const LK=root.LK,D=LK.D,G=LK.G,BT=LK.BT,FL=LK.FL,X=BT.x,TAU=Math.PI*2,EV=LK.EV={};
 const K=EV.K={on:true,
-  gap:75,chance:.5,TIER:25,     /* echte seconden tussen twee events; kans per geschikte wave; elke tier hoger telt als 25 waves voor de sterkte van het begin */
-  bounty:{w:16,t:12,near:.62,hp:4,gun:8,coin:14,cash:10},     /* t: seconden op het veld; gun: seconden gewoon vuur dat hij minstens uithoudt */
+  gap:62,chance:.65,TIER:25,     /* echte seconden tussen twee events; kans per geschikte wave; elke tier hoger telt als 25 waves voor de sterkte van het begin */
+  bounty:{w:16,t:13,near:.62,hp:3.4,gun:6,coin:14,cash:10},     /* t: seconden op het veld; gun: seconden gewoon vuur dat hij minstens uithoudt */
   meteor:{w:28,n:7,every:1.3,v:24,hp:1.5,hit:.35,boss:.01,blast:13,burst:.3,cap:.045,atk:1.2},
   rift:{w:38,at:.8,hp:7,gun:14,n:16,every:1.7,first:1.6,foe:.7,cash:14,coin:3}};
 const INFO=EV.INFO={
-  bounty:{n:'Bounty',k:'fugitive',c:'#ffd166',d:'Click or tap it to target it. Destroy it for coins before it escapes.',end:'It got away'},
-  meteor:{n:'Meteor Storm',k:'meteor',c:'#ff9d6b',d:'Rocks crush enemies on their way. Target one to blow it up between them.'},
-  rift:{n:'Rift',k:'rift',c:'#8f9bff',d:'Enemies keep coming until you destroy its anchor. Click or tap it to target it.',end:'The rift closed'}};
+  bounty:{n:'Bounty',k:'fugitive',c:'#ffd166',d:'Tap it and destroy it for coins before it escapes.',end:'It got away'},
+  meteor:{n:'Meteor Storm',k:'meteor',c:'#ff9d6b',d:'Rocks crush enemies. Tap one to blow it up between them.'},
+  rift:{n:'Rift',k:'rift',c:'#8f9bff',d:'Tap its anchor. Enemies keep coming until it falls.',end:'The rift closed'}};
 /* sub: hoort bij een event en staat dus niet in het vijandenoverzicht */
 const base={sides:4,no:1,nw:1,sub:1,heavy:1,atk:1,spd:0};
 Object.assign(D.EN,{
   fugitive:{...base,n:'Fugitive',hp:K.bounty.hp,size:3.1,col:'#ffd166',cash:K.bounty.cash,coin:K.bounty.coin,d:'Carries coins and tries to escape.'},
   meteor:{...base,n:'Meteor',hp:K.meteor.hp,size:3,col:'#ff9d6b',cash:.3,coin:0,d:'Hits everything on its way.'},
   rift:{...base,n:'Rift Anchor',hp:K.rift.hp,size:3.8,col:'#8f9bff',cash:K.rift.cash,coin:K.rift.coin,d:'Holds a portal open.'}});
+/* zout per gevecht: elk gevecht wisselen de events anders af, en na hervatten blijft het gelijk */
+const salt=EV.salt=r=>(r.trial?0:(G.S.st.runs||0)%997*13.7);
 const hash=(w,s)=>{const v=Math.sin(w*77.3+s*193.7)*43758.5453;return v-Math.floor(v);};
 const say=(k,o)=>{if(G.fx)G.fx('event',{k,...o});};
 const put=(e,x,y)=>{e.d=Math.max(.1,Math.hypot(x,y));X.turn(e,Math.atan2(y,x));};
 /* schade per seconde: het gewone vuur, of wat de toren de laatste tijd echt deed als dat meer is (wapen, kaarten) */
 const gun=r=>{const s=r.s;return Math.max(s.dmg*s.aspd*(1+s.critC*(s.critD-1)),(r.evs&&r.evs.dps)||0);};
 /* de eerste keer hoort elk event bij zijn eigen wave; daarna wisselen ze elkaar af */
-EV.pick=r=>{const l=Object.keys(INFO).filter(k=>r.tier>1||r.wave>=K[k].w);if(!l.length)return null;const z=G.S.btSeen||{},n=l.find(k=>!z['ev_'+k]);if(n)return n;const o=l.filter(k=>k!==(r.evs||{}).last);return (o.length?o:l)[Math.floor(hash(r.wave,r.tier+3)*(o.length||l.length))];};
+EV.pick=r=>{const l=Object.keys(INFO).filter(k=>r.tier>1||r.wave>=K[k].w);if(!l.length)return null;const z=G.S.btSeen||{},n=l.find(k=>!z['ev_'+k]);if(n)return n;const o=l.filter(k=>k!==(r.evs||{}).last);return (o.length?o:l)[Math.floor(hash(r.wave+salt(r),r.tier+3)*(o.length||l.length))];};
 EV.fits=r=>r.wave%5!==0&&r.wave%50!==49&&!(r.bt&&r.bt.p&&r.bt.p.tac)&&!r.e.some(e=>e.T.boss&&!e.dead);
 /* een lichaam van een event; p = hoeveel trager het event in speltijd loopt */
 function body(r,k,a,d,p,min){const e=X.add(r,r.bt,k,a,d,1);if(!e)return null;const m=min||0;e.hp=e.max=Math.max(e.max,m)*p;e.evt=k;e.late=k!=='meteor';e.p=p;   /* late: de toren schiet er uit zichzelf pas op als er niets anders is */
@@ -79,7 +81,7 @@ function rock(r,s){
     return;}
   if(s.w===r.wave)return;s.w=r.wave;
   if(s.clock<K.gap||!EV.fits(r))return;const k=EV.pick(r);if(!k)return;
-  if((G.S.btSeen||{})['ev_'+k]&&hash(r.wave,r.tier)>K.chance)return;EV.start(r,k);
+  if((G.S.btSeen||{})['ev_'+k]&&hash(r.wave+salt(r),r.tier)>K.chance)return;EV.start(r,k);
 };}
 if(typeof module!=='undefined'&&module.exports)module.exports=EV;
 })(typeof window!=='undefined'?window:globalThis);

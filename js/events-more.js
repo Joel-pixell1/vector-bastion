@@ -12,9 +12,9 @@ Object.assign(K,{
   rival:{w:66,at:.84,hp:9,gun:17,t:30,every:1.1,atk:1.8,cap:.03,wall:7,sh:5,cash:40,coin:20},
   convoy:{w:82,n:5,t:15,near:.55,hp:2.6,gun:2.6,cash:6,coin:4,step:7.6}});
 Object.assign(EV.INFO,{
-  siege:{n:'Siege Line',k:'siege',c:'#ff8a5c',d:'Three cannons load a volley together. Every cannon you destroy stays silent.',end:'The siege is lifted',won:'Siege broken'},
+  siege:{n:'Siege Line',k:'siege',c:'#ff8a5c',d:'Three cannons load a volley. Destroy them before they fire.',end:'The siege is lifted',won:'Siege broken'},
   rival:{n:'Rival Tower',k:'rival',c:'#ff5d73',d:'It shoots back. Destroy it to fill your Core Burst at once.',end:'The rival withdrew',won:'Rival destroyed'},
-  convoy:{n:'Supply Convoy',k:'hauler',c:'#7fe0c4',d:'Five ships full of coins. Each one you destroy pays more than the last.',end:'The convoy passed',won:'Convoy captured'}});
+  convoy:{n:'Supply Convoy',k:'hauler',c:'#7fe0c4',d:'Five ships full of coins. Each one pays more than the last.',end:'The convoy passed',won:'Convoy captured'}});
 const base={sides:4,no:1,nw:1,sub:1,heavy:1,atk:1,spd:0};
 Object.assign(D.EN,{
   siege:{...base,n:'Siege Cannon',hp:K.siege.hp,size:3.4,col:'#ff8a5c',cash:K.siege.cash,coin:K.siege.coin,d:'Loads a heavy volley.'},

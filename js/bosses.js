@@ -4,7 +4,7 @@
 'use strict';
 const LK=root.LK,D=LK.D,G=LK.G,BT=LK.BT,TAU=Math.PI*2,{add,shotAt,fx,speed,turn}=BT.api;
 const BK=BT.BK={on:true,hp:1.2,fight:[18,110],over:.8,least:[8,50],ramp:70,TIER:25,     /* [wave 1, vanaf wave ramp]. is de toren te sterk voor een boss, dan krijgt die meer health, maar niet evenveel: 10x zo sterk is nog steeds bijna 2x zo snel klaar. least = minste seconden gewoon vuur */
-  atk:1.15,tell:1.1,rest:2.7,faster:.82,     /* rust tussen aanvallen; onder 66% en 33% leven telkens keer faster */
+  atk:1.15,tell:1.1,close:.36,heavy:1,rest:2.7,faster:.82,     /* rust tussen aanvallen; onder 66% en 33% leven telkens keer faster */
   hit:{w0:.35,w:80,bend:.3,min:.35},         /* klappen: cap = deel van het leven van de toren. Een sterke verdediging verzacht (bend), maar nooit verder dan min. Op wave 1 maal w0, vanaf w voluit */
   second:20,                                 /* vanaf deze wave ook de tweede aanval */
   ram:{v:30,atk:1.2,cap:.13}, salvo:{n:5,rows:3,atk:.1,cap:.011}, shrap:{n:9,cap:.011}, strafe:{n:12,cap:.012}, blink:{cap:.022}, brood:{n:6}, guard:{sh:12}, twin:{hp:.14},
@@ -58,17 +58,22 @@ const DO={
 BT.BX={DO,fan,shot,run};
 /* de volgende aanval: eigen soort A en B om en om, een Elite wisselt ook van soort, in de laatste fase komt C erbij */
 const next=(r,e)=>{const s=e.bs,w=e.bw||r.wave,l=w>=BK.second||r.tier>1?(e.ph>1?['C','A','B']:['A','B']):['A'],id=e.el&&s.n%2?e.el:e.bid;s.at=[id,l[(e.el?s.n>>1:s.n)%l.length]];s.n++;if(e.ph>1&&s.c3===undefined){s.c3=1;s.at=[e.bid,l.includes('C')?'C':'A'];}};
+/* snelheid tussen de aanvallen: een schutter blijft op afstand */
+const go=(r,e)=>{const s=e.bs;return s.hold&&e.d<=Math.max(16,r.s.range*((s.t2||0)<30?s.hold:BK.close))?0:e.v0;};
 BT.boss=(r,e,dt,b)=>{
   if(!e.bs){const w=e.bw||r.wave,K=BT.bossOf(w),E=BT.eliteOf(w,r.tier,r.trial);e.bk=e.bid=K.id;e.tn=BT.bossName(w,r.tier,r.trial).n;if(E){e.el=E.id;e.ec=E.c;}e.v0=e.sp;e.ph=0;e.st=0;
     {const s=r.s,k=Math.min(1,(w+(r.tier-1)*BK.TIER)/BK.ramp),lp=q=>q[0]+(q[1]-q[0])*k,F=lp(BK.fight),m=r.trial?0:s.dmg*s.aspd*(1+s.critC*(s.critD-1))*s.bossD*F*(K.id==='guard'||e.el==='guard'?.6:1),o=e.max*BK.hp*(E?BK.elite.hp:1),h=m>o?Math.max(o*Math.pow(m/o,BK.over),m*lp(BK.least)/F):o;e.hp*=h/e.max;e.max=h;}
     e.atk*=BK.atk;e.bs={c:K.c,cd:1,t:0,cast:0,run:null,hold:K.hold||0,n:0,at:[K.id,'A']};}
   const s=e.bs,id=e.bid;
+  if(s.hold&&e.st!==2&&e.sp>0&&!go(r,e))speed(e,0);
+  /* dichtbij klaar met wachten: zware schoten in plaats van tegen de toren aan staan, even hard en even vaak als die klappen */
+  if(s.hold&&s.t2>=30&&!go(r,e)&&(s.cl=(s.cl||0)+dt)>=1.4){s.cl=0;shotAt(r,e,e.a,e.d,1,BK.heavy);}
   if(e.ph<2&&e.hp<=e.max*[.66,.33][e.ph]){e.ph++;fx({k:'phase',x:e.x,y:e.y,c:s.c});s.cd=Math.min(s.cd,.5);if(id==='twin')split(r,e,e.ph%2?.35:-.35);}
   if(e.st===2){e.q-=dt;const hit=e.d<=12,w=e.hold>r.t;if(hit||w||e.q<=0){e.st=0;speed(e,e.v0);if(hit||w)fx({k:'slam',x:e.x,y:e.y});if(hit&&!w)shot(r,e,e.a,5.5,BK.ram.atk,BK.ram.cap);if(e.rm>0){e.rm--;e.st=4;e.q=1.2;speed(e,-24);}}return;}
   if(e.st===4){e.q-=dt;if(e.q<=0||e.d>=r.s.range*.72){e.st=0;speed(e,0);s.cast=1;s.at=['ram','A'];s.t=BK.tell*.4;e.st=1;e.q=BK.tell-s.t;}return;}
   if(s.run){const q=s.run;q.t-=dt;let k=0;while(s.run&&q.t<=0&&q.n>0&&k++<3){q.t+=q.gap;q.n--;q.f(q.i++);}if(q.n<=0&&s.run===q)s.run=null;return;}
-  if(s.cast){s.t+=dt;if(s.at[0]==='phase'&&s.t>BK.tell*.45)e.gh=1;if(s.t>=BK.tell){s.cast=0;e.st=0;e.gh=0;s.cd=BK.rest*Math.pow(BK.faster,e.ph)*(e.el?BK.elite.rest:1);speed(e,e.v0);DO[s.at[0]][s.at[1]](r,e);}else if(e.st===1)e.q=BK.tell-s.t;return;}
-  s.t2=(s.t2||0)+dt;speed(e,s.hold&&s.t2<30&&e.d<=r.s.range*s.hold?0:e.v0);   /* na 30 s komt ook een schutter dichterbij */
+  if(s.cast){s.t+=dt;if(s.at[0]==='phase'&&s.t>BK.tell*.45)e.gh=1;if(s.t>=BK.tell){s.cast=0;e.st=0;e.gh=0;s.cd=BK.rest*(s.hold&&s.t2>=30?.8:1)*Math.pow(BK.faster,e.ph)*(e.el?BK.elite.rest:1);speed(e,go(r,e));DO[s.at[0]][s.at[1]](r,e);}else if(e.st===1)e.q=BK.tell-s.t;return;}
+  s.t2=(s.t2||0)+dt;speed(e,go(r,e));   /* na 30 s komt ook een schutter dichterbij, maar nooit op de toren */
   s.cd-=dt;if(s.cd<=0&&e.d<=r.s.range){next(r,e);const ram=s.at[0]==='ram'&&s.at[1]!=='B'||s.at[0]==='guard'&&s.at[1]==='B';if(ram&&e.d<=14)s.at=['ram','B'];s.cast=1;s.t=0;speed(e,0);if(ram&&e.d>14){e.st=1;e.q=BK.tell;}}
 };
 if(typeof module!=='undefined'&&module.exports)module.exports=BK;

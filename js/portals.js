@@ -9,7 +9,7 @@ const PT=BT.PT={on:true,boss:1.5,       /* boss: seconden waarin hij uit zijn po
 /* w = wave waarop hij voor het eerst komt; daarna mag hij vaker */
 const T=BT.TACTICS={
  wall:{w:22,n:'Shield Wall',d:'Tough enemies in front, shooters behind them',c:'#d08cff'},
- decoy:{w:33,n:'Decoy',d:'A swarm distracts you, the attack comes from the other side',c:'#ff7d95'},
+ decoy:{w:33,n:'Decoy',d:'A swarm distracts you while others attack from behind',c:'#ff7d95'},
  ambush:{w:43,n:'Ambush',d:'Small portals open close to your tower',c:'#f07ad8'},
  escort:{w:54,n:'Escort',d:'Destroy the guards first, their leader is protected',c:'#7fb2ff'}
 };

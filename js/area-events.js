@@ -10,20 +10,20 @@ const K=AE.K={w:24,share:.4,t:16,gun:7,hp:6,cash:22,coin:9,burst:.35,boost:12,al
 const all=(r,k,f)=>{for(const e of r.e.slice())if(!e.dead&&!e.evt&&!(e.gh>0)&&e.d<=r.s.range&&(!f||f(e)))G.hurt(r,e,e.max*(e.T.boss?K.boss:k),'dot');};
 const boost=r=>{r.op.ab=K.boost*FL.pace();};
 const KIND=AE.KIND={
- cross:{k:'gate',n:'Checkpoint',at:.72,c:'#ffb347',d:'Enemies on its road get a shield. Destroy it to strike everything on that road.',won:'Road cleared',end:'The checkpoint moved on',
+ cross:{k:'gate',n:'Checkpoint',at:.72,c:'#ffb347',d:'Shields its road. Destroy it to strike everything there.',won:'Road cleared',end:'The checkpoint moved on',
   hold(r,e){for(const o of r.e)if(o!==e&&!o.dead&&!o.T.boss&&!o.evt&&!o.gt&&o.rd===e.road&&o.d<e.d+3){o.gt=1;o.sh=Math.max(o.sh,0)+2;fx({k:'shell',x:o.x,y:o.y});}},
   win(r,e){all(r,.6,o=>o.rd===e.road);}},
- reactor:{k:'breach',n:'Meltdown',at:.56,c:'#ffe27a',d:'A reactor is about to blow. Destroy the breach in time and the blast hits your enemies instead of you.',won:'Meltdown averted',end:'The reactor blew',
+ reactor:{k:'breach',n:'Meltdown',at:.56,c:'#ffe27a',d:'Destroy it in time and the blast hits your enemies instead.',won:'Meltdown averted',end:'The reactor blew',
   win(r){all(r,K.all);fx({k:'blast',x:0,y:0,r:r.s.range*.9});},
   fail(r,e){const c=K.melt,s=r.s,T=(s.hp*c.min+s.defA)/Math.max(.02,1-s.defP);fx({k:'blast',x:e.x,y:e.y,r:e.d});r.eb.push({x:e.c*5.5,y:e.s*5.5,d:5.5,c:e.c,s:e.s,atk:Math.max(e.atk*c.atk,T),e,cap:c.max});}},
- storm:{k:'eye',n:'Storm Eye',at:.72,c:'#9b8cff',d:'Speeds up every enemy. Destroy it and the arms of the storm cut three times as deep for a while.',won:'The storm is yours',end:'The eye drifted off',orbit:.16,
+ storm:{k:'eye',n:'Storm Eye',at:.72,c:'#9b8cff',d:'Speeds up enemies. Destroy it for a much stronger storm.',won:'The storm is yours',end:'The eye drifted off',orbit:.16,
   hold(r,e,dt){for(const o of r.e)if(o!==e&&!o.T.boss&&OP.x.free(o)&&o.d>16&&!(o.T.stop&&o.d<=o.T.stop+.5)){o.d-=o.sp*.4*dt;X.turn(o,o.a);}},win:boost},
- frost:{k:'vault',n:'Frozen Vault',at:.6,c:'#9fe8ff',d:'Full of coins, but it keeps growing new ice. Break it before it sinks away.',won:'Vault opened',end:'The vault sank away',coin:K.vault.coin,
+ frost:{k:'vault',n:'Frozen Vault',at:.6,c:'#9fe8ff',d:'Full of coins. Break the ice before it sinks away.',won:'Vault opened',end:'The vault sank away',coin:K.vault.coin,
   hold(r,e,dt){e.ic=(e.ic||0)+dt/e.p;if(e.ic>=K.vault.every){e.ic=0;e.sh=Math.max(e.sh,K.vault.sh);fx({k:'shell',x:e.x,y:e.y});}}},
- dark:{k:'jammer',n:'Jammer',at:.5,c:'#8fa3c8',d:'Blocks your scanner and shortens your sight. Destroy it to see the whole field for a while.',won:'Sight restored',end:'The jammer went silent',win:boost},
- wells:{k:'charger2',n:'Overcharge',at:.7,c:'#ff9ad5',d:'The wells hold twice as many enemies and throw them harder. Destroy it to crush everything they hold.',won:'Wells collapsed',end:'The wells calmed down',
+ dark:{k:'jammer',n:'Jammer',at:.5,c:'#8fa3c8',d:'Blocks your scanner. Destroy it to see the whole field.',won:'Sight restored',end:'The jammer went silent',win:boost},
+ wells:{k:'charger2',n:'Overcharge',at:.7,c:'#ff9ad5',d:'It overloads the wells. Destroy it to crush all they hold.',won:'Wells collapsed',end:'The wells calmed down',
   win(r){all(r,.8,e=>e.gw!==undefined);for(let i=0;i<2;i++)if(r.op.we&&r.op.we[i].n)OP.fling(r,i);}},
- lens:{k:'prism2',n:'Blackout Prism',at:.55,c:'#7df0d8',d:'Closes all your lenses. Destroy it and they come back much larger for a while.',won:'Lenses expanded',end:'The prism faded',win:boost}
+ lens:{k:'prism2',n:'Blackout Prism',at:.55,c:'#7df0d8',d:'Closes your lenses. Destroy it and they return much larger.',won:'Lenses expanded',end:'The prism faded',win:boost}
 };
 const OF={};
 const add=AE.add=(a,q)=>{KIND[a]=q;const id=q.id='a_'+a;OF[id]=a;
@@ -33,7 +33,7 @@ const add=AE.add=(a,q)=>{KIND[a]=q;const id=q.id='a_'+a;OF[id]=a;
   A[q.k]=(r,e,dt)=>act(r,e,dt,q,a);};
 for(const a in KIND)add(a,KIND[a]);
 const say=(k,o)=>{if(G.fx)G.fx('event',{k,...o});},here=r=>r.op&&!r.trial?KIND[r.op.a]:null;
-{const f=EV.pick;EV.pick=r=>{const q=here(r);if(q&&r.wave>=K.w){const z=G.S.btSeen||{},v=Math.sin(r.wave*53.1+r.tier*7.7)*43758.5453;if(!z['ev_'+q.id]||(r.evs||{}).last!==q.id&&v-Math.floor(v)<K.share)return q.id;}return f(r);};}
+{const f=EV.pick;EV.pick=r=>{const q=here(r);if(q&&r.wave>=K.w){const z=G.S.btSeen||{},v=Math.sin((r.wave+EV.salt(r))*53.1+r.tier*7.7)*43758.5453;if(!z['ev_'+q.id]||(r.evs||{}).last!==q.id&&v-Math.floor(v)<K.share)return q.id;}return f(r);};}
 {const f=EV.start;EV.start=(r,k)=>{const a=OF[k];if(!a)return f(r,k);const q=here(r);if(!q||q.id!==k)return false;
   const p=FL.pace(),B=X.born(r),s=r.evs,z=G.S.btSeen||(G.S.btSeen={}),first=!z['ev_'+k];let dir=-.25+G.rnd()*(Math.PI+.5),road;
   if(a==='cross'||a==='reactor'){const l=(a==='cross'?OP.P.cross.roads:[1,3].map(i=>Math.PI/4*i)).filter(x=>Math.sin(x)>-.2);dir=road=l[Math.floor(G.rnd()*l.length)];}

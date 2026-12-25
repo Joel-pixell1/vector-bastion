@@ -4,7 +4,7 @@
 (function(root){
 'use strict';
 const LK=root.LK,D=LK.D,G=LK.G,BT=LK.BT,FL=LK.FL,EV=LK.EV,X=BT.x,A=BT.api.ACT,SP=LK.SP={};
-const K=EV.K.drop={w:9,at:.68,apart:.5,t:12,gun:4,hp:3,cash:34,coin:13,burst:.4,fix:.35,low:.7,again:2.2};   /* t = echte seconden dat ze blijven, gun = seconden gewoon vuur */
+const K=EV.K.drop={w:9,at:.68,apart:.5,t:12,gun:4,hp:3,cash:34,coin:13,burst:.4,fix:.35,low:.7,again:2.6};   /* t = echte seconden dat ze blijven, gun = seconden gewoon vuur */
 SP.KIND={cash:{n:'Cash',c:'#7dffb0'},coins:{n:'Coins',c:'#ffd166'},burst:{n:'Core Burst',c:'#a9e6ff'},fix:{n:'Repair',c:'#ff8fa3'}};
 EV.INFO.drop={n:'Supply Drop',k:'pod',c:'#d6e2f2',d:'Two pods, one choice. Tap the one you want.',won:'Supplies taken',end:'The pods left'};
 D.EN.pod={sides:6,no:1,nw:1,sub:1,heavy:1,atk:1,spd:0,n:'Supply Pod',hp:K.hp,size:3,col:'#d6e2f2',cash:0,coin:0,d:'Carries supplies.'};

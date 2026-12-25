@@ -23,7 +23,7 @@ OP.AR.rail={step(r,dt){const q=r.op,o=q.tr||(q.tr={t:P.every*.6,n:0,i:Math.floor
 
 D.EN.block={sides:4,cash:2,coin:3,no:1,nw:1,w:Infinity,cap:.1,n:'Roadblock',hp:2.6,atk:1.3,spd:7,size:3.1,col:'#ffc2a8',max:2,area:'rail',d:'Stops the train that hits it. Destroy it before the next one comes.'};
 X.ACT.block=()=>{};
-AE.add('rail',{k:'sigjam',n:'Signal Jammer',at:.66,c:'#ff5d73',d:'No train runs while it stands. Destroy it and the trains come twice as often for a while.',won:'Tracks open',end:'The jammer moved on',
+AE.add('rail',{k:'sigjam',n:'Signal Jammer',at:.66,c:'#ff5d73',d:'Stops the trains. Destroy it and they come twice as often.',won:'Tracks open',end:'The jammer moved on',
   hold(r){r.op.jm=.3;},win(r){r.op.jm=0;if(r.op.tr)r.op.tr.t=Math.min(r.op.tr.t,P.warn*P.fast);r.op.ab=AE.K.boost*FL.pace();}});
 {const f=OP.enter;OP.enter=(r,a)=>{f(r,a);r.op.tr=undefined;r.op.jm=0;};}
 })(typeof window!=='undefined'?window:globalThis);

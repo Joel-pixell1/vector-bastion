@@ -26,7 +26,7 @@ X.ACT.wrecker=(r,e,dt)=>{const o=r.op;if(!o||!o.ra)return;if(e.st===0){if(e.wl){
   if(e.st!==4)return;e.cd=1;e.q+=dt;if(e.q<P.fuse)return;if(e.at>=0)hurt(r,e.at,P.bomb);fx({k:'blast',x:e.x,y:e.y,r:9});e.st=3;X.speed(e,e.v0);};
 
 /* ---------- BATTERING RAM ---------- */
-AE.add('rampart',{k:'bram',n:'Battering Ram',at:.68,c:'#ff9a6b',orbit:.2,d:'Smashes your wall, section by section. Destroy it to rebuild the whole wall, with spikes for a while.',won:'Wall reinforced',end:'The ram moved on',
+AE.add('rampart',{k:'bram',n:'Battering Ram',at:.68,c:'#ff9a6b',orbit:.2,d:'Smashes your wall. Destroy it to rebuild the wall with spikes.',won:'Wall reinforced',end:'The ram moved on',
   hold(r,e,dt){if(!r.op.ra)return;e.ic=(e.ic||0)+dt/e.p;if(e.ic<2.6)return;const i=OP.seg(e.a);if(i<0||!(r.op.ra[i].h>0))return;e.ic=0;hurt(r,i,1);fx({k:'ramhit',x:e.x,y:e.y,a:e.a,d:e.d-OP.rad(r)});},
   win(r){r.op.ab=AE.K.boost*FL.pace();full(r);}});
 {const f=OP.enter;OP.enter=(r,a)=>{f(r,a);for(const e of r.e){e.wl=0;if(e.k==='wrecker'&&e.st===4){e.st=3;X.speed(e,e.v0);}}};}

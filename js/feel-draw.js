@@ -30,7 +30,7 @@
   { const f = G.fx; G.fx = (t, a, b, c, d, e) => {
     f && f(t, a, b, c, d, e); const r = G.run; if (!r) return;
     if (t === 'ouch') { if (r.duel) r.duel.hurt += a; return; } if (!live()) return;
-    if (t === 'charged') { readyT = 0; play('charged'); const z = G.S.btSeen || (G.S.btSeen = {}); if (!z.burst) { z.burst = 1; note('Core Burst is ready', `Click or tap your tower to throw enemies back and deal double damage for ${FL.K.dur} seconds.`, POW); } }
+    if (t === 'charged') { readyT = 0; play('charged'); const z = G.S.btSeen || (G.S.btSeen = {}); if (!z.burst) { z.burst = 1; note('Core Burst is ready', `Tap your tower: enemies fly back, double damage for ${FL.K.dur}s`, POW); } }
     else if (t === 'burst') { hitR = { t: 0, r: a.r }; play('burst'); BT.d.shake(.42); BT.d.push(0, 0, 1.8, POW, a.r); }
     else if (t === 'broke') { play('broke'); BT.d.pop({ k: 'ring', x: a.x, y: a.y, r: 16, n: 8, c: '#8dffb8', l: .55, w: 2 }); }
     else if (t === 'record') { play('record'); later.push({ r, at: now() + (a.wave % 10 ? 0 : 3.4), t: 'New best wave', s: '', c: GOLD }); /* op een bosswave eerst de naam van de boss */ BT.d.pop({ k: 'ring', x: 0, y: 0, r: r.s.range, n: 6, a: TAU / 12, c: GOLD, l: 1.1, w: 1.6 }); }
