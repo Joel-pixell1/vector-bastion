@@ -142,6 +142,7 @@ function birth(r,e,b){
   const p=b.p,c=b.c++,[j,i,m]=p.flow?[0,c,r.tot]:slot(p,c,r.tot),[a,d]=place(p,j,i,m);
   e.d=Math.min(118,B+d);turn(e,a+(G.rnd()-.5)*.05);
   if(p.tac&&BT.tacBirth(r,e,b,j,i,m,B))return;
+  if(BT.early&&p.tac!=='ambush'&&!e.gold){const k=BT.early(r,w);if(k){become(r,e,k);return;}}      /* early.js */
   if(w>=12&&p.tac!=='ambush'&&G.rnd()<share(w)){become(r,e,BT.choose?BT.choose(r,w):choose(w));return;}
   const o=e.T,k=Math.min(e.gold?1:BT.pack(r,e.k),CAP-r.e.length);if(k<2)return;const v=Math.pow(k,BT.K.pow);
   e.hp/=v;e.max=e.hp;e.atk/=v;e.T=part(o,k,'');e.sz*=.9;
