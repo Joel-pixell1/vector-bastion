@@ -1,6 +1,8 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 11, t: 'Expedition', l: ['A new mode: travel to another battlefield every ten waves and choose your own route. From level 24.', 'New battlefields: Twin Wells and Focus Field.'] },
+    { n: 10, t: 'Weekly Operation', l: ['Every week a new battle with its own rules and three goals. See Operations on the title screen.', 'Core Burst: choose from five kinds. Earn marks to unlock them.'] },
     { n: 9, t: 'Enemy Mastery', l: ['Destroy an enemy often and you deal more damage to it. See Quests, Enemies.', 'Titan Relics: every new Titan you defeat makes your tower permanently stronger. Earlier victories count.'] },
     { n: 8, t: 'Late events and elites', l: ['Siege Line from wave 52, Rival Tower from 66 and Supply Convoy from 82.', 'Elites from wave 35: marked enemies with an extra attack and three times the reward.'] },
     { n: 7, t: 'Special towers', l: ['Marks now open five towers: Vulcan, Lancer, Citadel, Nexus and Reaver. Choose one under Operations.'] },
