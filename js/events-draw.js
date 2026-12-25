@@ -15,9 +15,9 @@
   let lastC = 0; const play = n => { if (document.hidden || LK.botting || LK.quiet || !L || !L.ready()) return; if (n === 'crush') { const t = performance.now(); if (t - lastC < 180) return; lastC = t; } try { SND[n](); } catch (e) { } };
   const pop = (x, y, r, c, l = .45, n = 6) => BT.d.pop({ k: 'ring', x, y, r, n, c, l, w: 1.6 });
   { const f = G.fx; G.fx = (t, a, b, c, d, e) => {
-    f && f(t, a, b, c, d, e); if (t !== 'event' || !LK.ui || LK.ui.scr !== 'battle' || document.hidden || LK.botting) return; const q = EV.INFO[a.ev];
+    f && f(t, a, b, c, d, e); if (t !== 'event' || !LK.ui || LK.ui.scr !== 'battle' || document.hidden || LK.botting) return; const q = EV.INFO[a.ev]; if (LKUI.eventMore && LKUI.eventMore(a)) return; if (!q) return;
     if (a.k === 'start') { LKUI.bigNote(q.n, a.first ? q.d : '', q.c); play(a.ev); if (a.ev === 'meteor') BT.fx.push({ k: 'warn', a: a.a, c: q.c, l: 1.6 }); }
-    else if (a.k === 'won') { LKUI.bigNote(a.ev === 'bounty' ? 'Bounty claimed' : 'Rift sealed', '', '#8dffb8'); play('won'); pop(a.x, a.y, 20, q.c, .7); }
+    else if (a.k === 'won') { LKUI.bigNote(q.won || (a.ev === 'bounty' ? 'Bounty claimed' : 'Rift sealed'), '', '#8dffb8'); play('won'); pop(a.x, a.y, 20, q.c, .7); }
     else if (a.k === 'end') BT.fx.push({ k: 'note', t: q.end, s: '', c: '#8ea4c8' });
     else if (a.k === 'open') { pop(a.x, a.y, 16, q.c, .6); BT.d.push(a.x, a.y, 1.4, q.c, 60); }
     else if (a.k === 'out') pop(a.x, a.y, 5, '#8f9bff', .3, 4);

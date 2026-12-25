@@ -1,6 +1,8 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 9, t: 'Enemy Mastery', l: ['Destroy an enemy often and you deal more damage to it. See Quests, Enemies.', 'Titan Relics: every new Titan you defeat makes your tower permanently stronger. Earlier victories count.'] },
+    { n: 8, t: 'Late events and elites', l: ['Siege Line from wave 52, Rival Tower from 66 and Supply Convoy from 82.', 'Elites from wave 35: marked enemies with an extra attack and three times the reward.'] },
     { n: 7, t: 'Special towers', l: ['Marks now open five towers: Vulcan, Lancer, Citadel, Nexus and Reaver. Choose one under Operations.'] },
     { n: 6, t: 'Operations', l: ['From level 11 you choose a mode and a battlefield for every battle, above the Battle button.', 'Five modes, five battlefields and five new enemies.', 'Go deeper to earn marks: permanent damage, health and coins.'] },
     { n: 5, app: 1, t: 'The same progress everywhere', l: ['Play on your phone and your computer with one save: Settings, Save data, Set up sync.'] },

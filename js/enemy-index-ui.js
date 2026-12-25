@@ -8,8 +8,8 @@ window.LKUI = window.LKUI || {};
   const text = e => { const t = e.d || ''; return G.has('uw') ? t : t.replace(' and drops Power Cells', ''); };
   const tip = k => { const e = D.EN[k], r = G.run; return `${e.n}\n${F(EI.book()[k])} destroyed${r && !r.over && r.eHp ? `\nHealth this wave ${G.fmt(r.eHp * e.hp)}\nAttack this wave ${G.fmt(r.eAtk * e.atk)}` : ''}\n${e.coin ? 'Can give coins' : 'Gives no coins'}`; };
   const sig = () => EI.met().length + '|' + EI.next().join() + G.has('uw');
-  const inner = () => EI.met().map(k => `<div class="foe" data-foe="${k}" data-tip="${esc(tip(k))}"><canvas></canvas><div><p class="fh"><b>${D.EN[k].n}</b><span class="num" data-foen>${LKUI.icon('skull')}<em>${F(EI.book()[k])}</em></span></p><p>${text(D.EN[k])}</p></div></div>`).join('') + EI.next().map(k => `<div class="foe unmet" data-foe="${k}" data-unmet><canvas></canvas><div><p>Not met yet</p></div></div>`).join('');
-  LKUI.foesHTML = () => { requestAnimationFrame(run); return `<p class="note">Every enemy you have met and how many you destroyed.${G.S.foeOld ? ' Earlier kills are not included.' : ''}</p><div class="foes" data-foes="${sig()}">${inner()}</div>`; };
+  const inner = () => EI.met().map(k => `<div class="foe" data-foe="${k}" data-tip="${esc(tip(k))}"><canvas></canvas><div><p class="fh"><b>${D.EN[k].n}</b><span class="num" data-foen>${LKUI.icon('skull')}<em>${F(EI.book()[k])}</em></span></p><p>${text(D.EN[k])}</p><div data-mst>${LKUI.masteryBar(k)}</div></div></div>`).join('') + EI.next().map(k => `<div class="foe unmet" data-foe="${k}" data-unmet><canvas></canvas><div><p>Not met yet</p></div></div>`).join('');
+  LKUI.foesHTML = () => { requestAnimationFrame(run); return `${LKUI.masteryHTML()}<p class="note">Every enemy you have met and how many you destroyed.${G.S.foeOld ? ' Earlier kills are not included.' : ''}</p><div class="foes" data-foes="${sig()}">${inner()}</div>`; };
 
   /* ---------- beeld ---------- elk frame van een vijand wordt een keer getekend en daarna hergebruikt */
   const cache = new Map();
@@ -33,7 +33,7 @@ window.LKUI = window.LKUI || {};
     if (n) paint(n, n.dataset.k, t, false, 0);
     for (const b of box) { if (slow && b.dataset.foes !== sig()) { b.dataset.foes = sig(); b.innerHTML = inner(); }
       let i = 0; for (const e of b.children) { i++; const q = e.getBoundingClientRect(); if (q.bottom < 0 || q.top > innerHeight) continue; const k = e.dataset.foe, un = 'unmet' in e.dataset, c = e.firstChild; if (!un || !c.done) { paint(c, k, t, un, i); c.done = 1; }
-        if (slow && !un) { const m = e.querySelector('em'), v = F(EI.book()[k]); if (m.textContent !== v) m.textContent = v; e.dataset.tip = tip(k); } } }
+        if (slow && !un) { const m = e.querySelector('em'), v = F(EI.book()[k]); if (m.textContent !== v) m.textContent = v; e.dataset.tip = tip(k); const q = e.querySelector('[data-mst]'), h = LKUI.masteryBar(k); if (q.h !== h) q.innerHTML = q.h = h; } } }
   }
 
   /* ---------- melding ---------- klein, rechtsboven, een tegelijk; het gevecht loopt door. Zit je op een ander scherm, dan wacht hij */

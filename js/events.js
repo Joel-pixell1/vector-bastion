@@ -74,7 +74,7 @@ function rock(r,s){
   s.clock+=dt/Math.max(1,(G.S.set&&G.S.set.speed)||1);
   if(o){
     if(o.k==='meteor'&&o.left>0){o.t-=dt;if(o.t<=0){o.t+=K.meteor.every*o.p;rock(r,s);}}
-    let n=0;for(const e of o.list){if(!e.dead){n++;continue;}if(e.done)continue;e.done=true;o.won=1;if(e.evt==='meteor')blast(r,e);else say('won',{ev:o.k,x:e.x,y:e.y});}
+    let n=0;for(const e of o.list){if(!e.dead){n++;continue;}if(e.done)continue;e.done=true;o.won=1;if(e.evt==='meteor')blast(r,e);else if(!EV.last||EV.last(o))say('won',{ev:o.k,x:e.x,y:e.y});}
     if(!n&&!(o.left>0)){s.on=null;s.clock=0;}
     return;}
   if(s.w===r.wave)return;s.w=r.wave;
