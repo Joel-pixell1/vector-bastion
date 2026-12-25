@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 15, t: 'Four new enemies', l: ['Lodestar, Tunneler, Rewinder and Executioner wait beyond wave 200.', 'Expedition: Strongholds offer a harder route for a triple reward.', 'Marks: from the 21st on, each mark gives half the bonus. Unlocks stay the same.'] },
     { n: 14, app: 1, t: 'Save online, now easier', l: ['Set it up once from the title screen and make one bookmark. It opens your game anywhere, also in an incognito window.'] },
     { n: 13, t: 'Tower forms', l: ['Every special tower has two new forms. Earn 3 and 6 marks with a tower to unlock them.'] },
     { n: 12, t: 'New Titan attacks', l: ['From wave 150 Titans launch Seekers, plant Suppressors or drain your health. Keep your Core Burst ready.', 'Two new bosses: Arbalest and Harbinger.'] },

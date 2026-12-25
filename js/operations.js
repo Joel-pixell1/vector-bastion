@@ -9,6 +9,7 @@
 const LK=root.LK,D=LK.D,G=LK.G,BT=LK.BT,X=BT.x,TAU=Math.PI*2,OP=LK.OP={fx:[]};
 const K=OP.K={lv:11,TIER:100,           /* vanaf level 11; een hogere tier telt als 100 waves voor de marks */
   mark:{dmg:.02,hp:.02,coins:.01},      /* vaste bonus per mark */
+  full:20,rest:.5,                      /* na zoveel marks telt elke volgende voor de helft: overal kort spelen mag je niet meteen drie keer zo rijk maken */
   draft:{n:3,mul:1.35},                  /* zoveel meer levels levert cash op in Draft dan bij gewoon kopen */
   foe:{w:15,p:.16}};                    /* eigen vijand van een gebied: vanaf deze wave, en dit deel van de bijzondere vijanden */
 
@@ -54,18 +55,19 @@ const M0=[25,50,75,100,150,200,250,300,400,500,650,800,1000];
 OP.goal=i=>i<M0.length?M0[i]:1000+250*(i-M0.length+1);
 OP.marks=(k,id)=>{if(id===DEF[k]||k==='b')return 0;const d=(st().rec||{})[k+'.'+id]||0;let i=0;while(d>=OP.goal(i))i++;return i;};
 OP.total=()=>{let n=0;for(const k in SETS)for(const id in SETS[k])n+=OP.marks(k,id);return n;};
+OP.power=n=>Math.min(n,K.full)+Math.max(0,n-K.full)*K.rest;
 OP.depth=(r,w)=>w+K.TIER*(r.tier-1);
 {const f=G.onWave;G.onWave=function(r,w){
   const o=f(r,w);if(r.trial||!r.op)return o;const s=st();
   if(OP.own(r)){const k=r.op.m+'.'+r.tier;if(w>(s.best[k]||0))s.best[k]=w;}
   const d=OP.depth(r,w);let up=0;
-  for(const k in DEF){const id=r.op[k];if(id===DEF[k]||k==='b'||k==='a'&&r.op.v)continue;const q=k+'.'+id,a=OP.marks(k,id);if(d>(s.rec[q]||0))s.rec[q]=d;const b=OP.marks(k,id);if(b>a){up=1;G.emit('mark',{k,id,n:b,add:b-a});}}
+  for(const k in DEF){const id=r.op[k];if(id===DEF[k]||k==='b'||k==='a'&&r.op.v)continue;const q=k+'.'+id,a=OP.marks(k,id);if(d>(s.rec[q]||0))s.rec[q]=d;const b=OP.marks(k,id);if(b>a){up=1;{const t=OP.total();G.emit('mark',{k,id,n:b,add:b-a,p:OP.power(t)-OP.power(t-b+a)});}}}
   if(up)G.recalc();return o;};}
 {const f=G.opens;G.opens=l=>f(l).concat(...[['m','mode'],['a','area']].map(([k,t])=>Object.values(SETS[k]).filter(q=>q.lv===l&&l>1&&l!==K.lv).map(q=>({n:q.n+' '+t,d:q.d,i:q.i||'range'}))));}
 
 /* ---------- EFFECTEN ---------- */
 {const f=G.mods;G.mods=function(run){
-  const M=f(run),n=G.S.op?OP.total():0;if(n)for(const k in K.mark)M[k]*=1+K.mark[k]*n;
+  const M=f(run),n=G.S.op?OP.power(OP.total()):0;if(n)for(const k in K.mark)M[k]*=1+K.mark[k]*n;
   if(run&&!run.trial){if(!run.op)run.op={...(OP.force||OP.pick())};
     for(const k in DEF){const q=SETS[k][run.op[k]];if(!q)continue;if(q.coin)M.coins*=q.coin;for(const e in q.mod||{})M[e]*=q.mod[e];}}
   return M;};}

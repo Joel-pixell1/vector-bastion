@@ -2,7 +2,7 @@
    Elk onderdeel is een regel met wat je gekozen hebt; aantikken klapt de keuzes uit. Er staat er hoogstens een open. Regels in operations.js, towers.js en weekly.js. */
 (() => {
   'use strict';
-  const { G, OP } = LK, I = n => LKUI.icon(n), pc = v => (v > 0 ? '+' : '\u2212') + Math.round(Math.abs(v) * 100) + '%', PART = [['m', 'Mode'], ['a', 'Battlefield'], ['t', 'Tower'], ['b', 'Core Burst']], WK = () => LK.WK;
+  const { G, OP } = LK, I = n => LKUI.icon(n), pc = v => (v > 0 ? '+' : '\u2212') + Math.round(Math.abs(v) * 1000) / 10 + '%', PART = [['m', 'Mode'], ['a', 'Battlefield'], ['t', 'Tower'], ['b', 'Core Burst']], WK = () => LK.WK;
   const list = k => Object.values(OP.SETS[k] || {}), icon = k => k === 'm' || k === 'b';
   const need = q => q.marks ? `${q.marks} marks` : `Level ${q.lv}`;
   let open = null;
@@ -22,7 +22,7 @@
     <div class="opgoal">${s.g.map((g, i) => `<div class="${s.c > i ? 'got' : ''}">${s.c > i ? I('check') : ''}<b>Wave ${g}</b><small>${gift(W.K.pay[i])}</small></div>`).join('')}</div>${on ? `<p class="opd">${OP.M[w.m].d} ${OP.A[w.a].d} ${OP.T[w.t].d}</p>` : ''}</section>`; };
   const html = () => { const n = OP.total(), m = OP.K.mark, run = !!G.run && !G.run.trial, pick = OP.pick(), wk = !!pick.u;
     return `<h2>Operations</h2><p>${run ? 'Your choice counts from your next battle.' : 'Choose how you want to play your next battle.'}</p><div class="ops">${week(wk)}${PART.filter(p => list(p[0]).length > 1 && (!wk || p[0] === 'b')).map(p => row(...p, pick)).join('')}${wk ? '<button class="btn quiet" data-act="opweek">Choose my own battle instead</button>' : ''}</div>
-    <p class="opt0" data-tip="Marks\nEvery mode, battlefield and tower has its own row of marks. You earn them by going deeper.\nDepth is your wave, plus ${OP.K.TIER} for every tier above the first.">${I('trophy')}<span>${n ? `<b>${n} mark${n > 1 ? 's' : ''}</b> Damage and health ${pc(n * m.dmg)}, coins ${pc(n * m.coins)}` : 'Go deeper with a mode or battlefield to earn marks. They make your tower permanently stronger and open new towers.'}</span></p>
+    <p class="opt0" data-tip="Marks\nEvery mode, battlefield and tower has its own row of marks. You earn them by going deeper.\nDepth is your wave, plus ${OP.K.TIER} for every tier above the first.\nFrom mark ${OP.K.full + 1} on, each mark gives half as much.">${I('trophy')}<span>${n ? `<b>${n} mark${n > 1 ? 's' : ''}</b> Damage and health ${pc(OP.power(n) * m.dmg)}, coins ${pc(OP.power(n) * m.coins)}` : 'Go deeper with a mode or battlefield to earn marks. They make your tower permanently stronger and open new towers.'}</span></p>
     <div class="acts">${run ? '<button class="btn" data-act="opnow">Start over now</button><button class="btn go" data-act="close">Done</button>' : '<button class="btn" data-act="close">Close</button><button class="btn go" data-act="again">Battle</button>'}</div>`; };
   LKUI.opsDlg = v => { if (v === null) open = null; else if (v) open = open === v ? null : v; const m = document.querySelector('#modal .dlg'), y = m && m.querySelector('.ops') ? m.scrollTop : 0; LKUI.modal(html(), { w: 760 }); const e = document.querySelector('#modal .dlg'); e.scrollTop = y; paint(); if (v) { const s = e.querySelector('section.on:not(.opw)'); if (s) s.scrollIntoView({ block: 'nearest' }); } };
   function paint() { const d = Math.min(3, devicePixelRatio || 1); for (const c of document.querySelectorAll('[data-opcv]')) { const [k, id] = c.dataset.opcv.split('.'), w = c.clientWidth, h = c.clientHeight, g = c.getContext('2d'); if (!w) continue; c.width = w * d; c.height = h * d; g.setTransform(d, 0, 0, d, w * d / 2, h * d / 2); g.lineJoin = 'miter'; const R = Math.min(w, h) * .47;
@@ -33,7 +33,7 @@
   LKUI.opsLabel = r => r.op ? OP.title(r) : '';
   LKUI.burstText = r => { const b = OP.burst ? OP.burst(r) : null; return b ? `${b.n}. ${b.d}` : ''; };
   G.listeners.push((t, d) => { if (LK.quiet || LK.botting || !LK.ui) return; const m = OP.K.mark;
-    if (t === 'mark') { const q = OP.SETS[d.k][d.id]; LK.ui.toast('trophy', `${q.n}: mark ${d.n}`, `Damage and health ${pc(m.dmg * d.add)}, coins ${pc(m.coins * d.add)}. Permanent.`, q.c); }
+    if (t === 'mark') { const q = OP.SETS[d.k][d.id]; LK.ui.toast('trophy', `${q.n}: mark ${d.n}`, `Damage and health ${pc(m.dmg * d.p)}, coins ${pc(m.coins * d.p)}. Permanent.`, q.c); }
     else if (t === 'weekly') LK.ui.toast('check', `Weekly goal ${d.n} of 3`, `+${gift(d.p)}`, 'var(--utility)');
     else if (t === 'burstnew') LK.ui.toast(d.i, `New Core Burst: ${d.n}`, `${d.s}. Choose it under Operations.`, d.c); });
 })();

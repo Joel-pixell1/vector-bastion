@@ -390,8 +390,10 @@ G.load=function(){let l=[];G.loadBad=0;
   const nw=!G.S;if(nw)G.S=G.fresh();G.clean();G.recalc();G.checkDay();return !nw;};
 G.clean=function(){const S=G.S;for(const k in D.TREES)for(const id in S.tree[k]){const n=D.TREES[k].by[id];if(!n)delete S.tree[k][id];else S.tree[k][id]=Math.min(n.max,S.tree[k][id]);}S.eq=S.eq.filter(i=>D.CARD[i]);for(const c of ['coins','gems','stones','shards','dust','dark','eons'])if(!(S[c]>=0))S[c]=0;while(S.labQ.length<S.labSlots)S.labQ.push(null);S.maxTier=Math.max(1,Math.floor(S.maxTier)||1);S.tier=Math.max(1,Math.min(S.maxTier,Math.floor(S.tier)||1));};
 G.exp=()=>'VB1.'+root.btoa(unescape(encodeURIComponent(G.ser())));
-const keepOld=n=>{const s=G.ser();if(file())file().special(n,s);else try{root.localStorage.setItem(KEY+'_'+n,s);}catch(e){}};
+const keepOld=n=>{const s=G.ser();if(file()){const r=file().special(n,s);if(r&&r.ok===false)throw new Error('backup failed');}else try{root.localStorage.setItem(KEY+'_'+n,s);}catch(e){}};
 G.imp=function(t){t=t.trim();if(!t.startsWith('VB1.'))throw new Error('not a Vector Bastion code');const S=G.parse(decodeURIComponent(escape(root.atob(t.slice(4)))));keepOld('before-import');G.run=null;G.S=S;G.clean();G.recalc();G.checkDay();};
+/* een reservekopie terugzetten: eerst een kopie van nu, dan het bestand schrijven; daarna laadt het venster opnieuw */
+G.restore=function(t){G.parse(t);keepOld('before-restore');G.noSave=true;const r=file().saveSync(t);if(r&&r.ok===false){G.noSave=false;throw new Error(r.err);}};
 G.wipe=function(){keepOld('before-reset');G.run=null;G.S=G.fresh();G.recalc();G.checkDay();};
 G.init=function(S){G.S=S||G.fresh();G.run=null;G.recalc();G.checkDay();};
 if(typeof module!=='undefined')module.exports=G;

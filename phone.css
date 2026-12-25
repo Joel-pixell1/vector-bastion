@@ -3,7 +3,7 @@ html { touch-action: pan-x pan-y; overscroll-behavior: none; -webkit-text-size-a
 #vbmsg { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: #07080d; } #vbmsg h1 { margin: 0; font: 600 28px/1.1 var(--cond); color: #fff; } #vbmsg p { margin: 0 0 10px; max-width: 300px; font-size: 16px; line-height: 1.4; color: #c9cfdb; } #vbmsg button { width: 100%; max-width: 280px; min-height: 50px; font: 600 17px/1 var(--body); color: #fff; border: 1px solid #62c9f2; background: #12202b; }
 #vbmsg button + button { border-color: #2b3242; background: none; color: var(--mute); }
 #vbtools { position: fixed; z-index: 30; right: 6px; bottom: 70px; display: grid; gap: 6px; } #vbtools button { width: 40px; height: 40px; display: grid; place-items: center; background: #0a0c12e0; box-shadow: inset 0 0 0 1px #2b3242; border-radius: 3px; color: var(--mute); font: 600 19px/1 var(--cond); } #vbtools [aria-pressed=true] { color: #07080d; background: var(--lamp); } #vbfull { display: none !important; } .canfull:not(.isfull) #vbfull { display: grid !important; }
-[data-act=quit], [data-act=folder] { display: none !important; }
+[data-act=quit], [data-act=folder], [data-act=copies] { display: none !important; }
 /* ---- bottom bar: every screen fits side by side ---- */
 @media (max-width: 560px) {
 .bar { padding: 0 2px; } .bar button, .bar button.home { flex: 1 1 0; min-width: 0; padding: 0 1px; border-left: 0; gap: 4px; font: 600 12px/1 var(--cond); letter-spacing: -.01em; white-space: normal; text-align: center; min-height: 56px; overflow: hidden; } .bar .dot::after { top: 8px; }
