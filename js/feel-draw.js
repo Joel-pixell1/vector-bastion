@@ -50,7 +50,7 @@
     setTimeout(() => { fall = null; document.body.classList.remove('falling'); done(); }, FALL * 1000); return true;
   };
   const gone = () => fall && fall.t >= BREAK;
-  { const f = LKUI.drawTower; LKUI.drawTower = (g, x, y, r, t, hit) => { if (gone() && !x && !y && LK.ui.scr === 'battle') return; f(g, x, y, r, t, hit); }; }
+  { const f = LKUI.drawTower; LKUI.drawTower = (g, x, y, r, t, hit, id) => { if (gone() && !x && !y && !id && LK.ui.scr === 'battle') return; f(g, x, y, r, t, hit, id); }; }
   { const f = LKUI.drawWeapons; LKUI.drawWeapons = (view, r, t, dt) => { if (gone()) return; f(view, r, t, fall ? 0 : dt); }; }
   function drawFall(g, w, h, R, dt) {
     const T = T0(R); fall.t += dt; const t = fall.t;

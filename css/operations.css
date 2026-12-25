@@ -1,12 +1,12 @@
 /* bij js/operations-ui.js */
 .opb { display: grid; grid-template-columns: 24px minmax(0, 1fr) 16px; gap: 12px; align-items: center; text-align: left; min-height: 50px; padding: 6px 12px; background: var(--raised); border-radius: var(--r); box-shadow: inset 2px 0 0 var(--c); } .opb:hover { background: var(--raised-hi); }
 .opb > .ic:first-child { width: 24px; height: 24px; color: var(--c); } .opb > .ic:last-child { width: 16px; height: 16px; color: var(--mute); } .opb small { display: block; color: var(--mute); font-size: 13px; line-height: 1.2; } .opb b { display: block; font: 600 17px/1.2 var(--cond); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ops { display: grid; gap: 18px; } .ops h3 { margin-bottom: 8px; }
+.dlg:has(.ops) > .acts { position: sticky; bottom: -24px; z-index: 1; background: var(--panel); padding: 12px 0 24px; margin-bottom: -24px; box-shadow: 0 -1px 0 var(--line); } .ops { display: grid; gap: 16px; } .ops h3 { margin-bottom: 8px; }
 .opg { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
 .opt { display: grid; justify-items: center; align-content: start; gap: 3px; padding: 10px 6px 9px; background: var(--raised); border-radius: var(--r); text-align: center; } button.opt:hover { background: var(--raised-hi); }
 .opt > .ic { width: 30px; height: 30px; margin: 4px 0; color: var(--c); } .opt canvas { width: 72px; height: 72px; } .opt b { font: 600 16px/1.15 var(--cond); } .opt small { color: var(--mute); font-size: 13px; line-height: 1.2; }
 .opt[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--c); background: color-mix(in srgb, var(--c) 9%, var(--raised)); } .opt.shut { opacity: .55; } .opt.shut > .ic { color: var(--mute); }
-.opd { min-height: 3em; margin-top: 8px !important; font-size: 15px; color: var(--ink) !important; } .opd em { font-style: normal; color: var(--coins); white-space: nowrap; } .opm { color: var(--mute); }
+.opd { min-height: 1.5em; margin-top: 8px !important; font-size: 15px; color: var(--ink) !important; } .opd em { font-style: normal; color: var(--coins); white-space: nowrap; } .opm { color: var(--mute); }
 .opt0 { display: flex; gap: 10px; align-items: center; font-size: 15px; } .opt0 .ic { width: 20px; height: 20px; color: var(--utility); } .opt0 b { color: var(--ink); margin-right: 4px; }
 /* Draft: drie keuzes in het paneel */
 .battle .panel .grid.draft { --n: 3 !important; } .battle .panel .up.top { box-shadow: inset 0 0 0 1px var(--c); } .dwait { display: flex; gap: 12px; justify-content: center; align-items: center; color: var(--mute); font-size: 16px; } .dwait .ic { width: 22px; height: 22px; color: #c79bff; }
