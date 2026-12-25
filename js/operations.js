@@ -124,10 +124,11 @@ const AREA={
    o.le.forEach((l,i)=>{const a=o.A+i*TAU/c.n;l.x=Math.cos(a)*R*c.f;l.y=Math.sin(a)*R*c.f;if(o.ae)l.z=.15;if(l.z>0)l.z-=dt;});
    for(const e of r.e)if(!e.dead)e.ln=o.le.some(l=>!(l.z>0)&&near(l,e,Q))?1:0;}}
 };
+OP.AR=AREA;      /* rampart.js vult aan */
 /* een put laat alles los; over = overbelast door een Breaker */
 OP.fling=(r,i,over)=>{const w=r.op.we[i];for(const e of r.e)if(e.gw===i){e.gw=undefined;e.gq=1;if(e.dead)continue;e.fl=P.wells.fling*(over?1.4:1);if(over)e.atk*=1.3;}w.t=0;w.n=0;w.z=P.wells.rest;fx({k:'fling',x:w.x,y:w.y,r:P.wells.r});};
 /* een ander gebied tijdens het gevecht (Expedition): alles van het oude gebied gaat van de vijanden af */
-OP.enter=(r,a)=>{const o=r.op;o.a=a;o.re=o.we=o.le=o.see=undefined;o.A=o.ab=0;o.ae=null;for(const e of r.e){if(e.dk){e.dk=0;e.gh=0;}e.rd=e.gw=e.icy=undefined;e.rv=e.ln=e.fl=e.opn=0;if(e.on||e.st===4&&(e.k==='leech'||e.k==='eclipse')){e.on=e.lk=0;e.st=3;e.face=undefined;if(e.v0)X.speed(e,e.v0);}}r.dirty=true;};
+OP.enter=(r,a)=>{const o=r.op;o.a=a;o.re=o.we=o.le=o.ra=o.see=undefined;o.A=o.ab=0;o.ae=null;for(const e of r.e){if(e.dk){e.dk=0;e.gh=0;}e.rd=e.gw=e.icy=undefined;e.rv=e.ln=e.fl=e.opn=0;if(e.on||e.st===4&&(e.k==='leech'||e.k==='eclipse')){e.on=e.lk=0;e.st=3;e.face=undefined;if(e.v0)X.speed(e,e.v0);}}r.dirty=true;};
 /* extra schade in combat.js, voor elke soort schade behalve naschade */
 OP.mul=(r,e)=>e.rv>r.t?1.5:e.ln?P.lens.mul:1;
 
@@ -143,7 +144,7 @@ const N={
 };
 for(const k in N)D.EN[k]={sides:4,cash:2,coin:3,no:1,nw:1,w:Infinity,cap:.1,...N[k]};
 {const f=BT.listed;if(f)BT.listed=(k,r)=>D.EN[k].area?!!(G.S.foe&&k in G.S.foe):f(k,r);}
-{const f=BT.choose;BT.choose=(r,w)=>{const k=r.op&&OP.A[r.op.a].foe;if(k&&w>=K.foe.w&&G.rnd()<K.foe.p){let n=0;for(const e of r.e)if(e.k===k&&!e.dead)n++;if(n<N[k].max)return k;}return f(r,w);};}
+{const f=BT.choose;BT.choose=(r,w)=>{const k=r.op&&OP.A[r.op.a].foe;if(k&&w>=K.foe.w&&G.rnd()<K.foe.p){let n=0;for(const e of r.e)if(e.k===k&&!e.dead)n++;if(n<D.EN[k].max)return k;}return f(r,w);};}
 const go=(e,x,y)=>{e.d=Math.max(1,Math.hypot(x,y));X.turn(e,Math.atan2(y,x));};
 Object.assign(X.ACT,{
 vanguard(r,e,dt){e.q-=dt;if(e.q>0)return;e.q=1.7;let n=0;for(const o of r.e){if(o===e||o.dead||o.T.boss||o.k==='vanguard'||o.sh>1||n>4||o.d<e.d||o.d>e.d+18||Math.abs(adiff(o.a,e.a))*o.d>8)continue;o.sh=2;n++;}if(n)X.fx({k:'ward',x:e.x,y:e.y,r:9});},

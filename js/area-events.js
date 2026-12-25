@@ -26,11 +26,12 @@ const KIND=AE.KIND={
  lens:{k:'prism2',n:'Blackout Prism',at:.55,c:'#7df0d8',d:'Closes all your lenses. Destroy it and they come back much larger for a while.',won:'Lenses expanded',end:'The prism faded',win:boost}
 };
 const OF={};
-for(const a in KIND){const q=KIND[a],id=q.id='a_'+a;OF[id]=a;
+const add=AE.add=(a,q)=>{KIND[a]=q;const id=q.id='a_'+a;OF[id]=a;
   D.EN[q.k]={sides:6,no:1,nw:1,sub:1,heavy:1,atk:1,spd:0,n:q.n,hp:K.hp,size:3.5,col:q.c,cash:K.cash,coin:q.coin||K.coin,d:q.d};
   /* niet opsombaar: EV.pick van events.js loopt over INFO en mag deze niet in een ander gebied kiezen */
   Object.defineProperty(EV.INFO,id,{value:q,enumerable:false});
-  A[q.k]=(r,e,dt)=>act(r,e,dt,q,a);}
+  A[q.k]=(r,e,dt)=>act(r,e,dt,q,a);};
+for(const a in KIND)add(a,KIND[a]);
 const say=(k,o)=>{if(G.fx)G.fx('event',{k,...o});},here=r=>r.op&&!r.trial?KIND[r.op.a]:null;
 {const f=EV.pick;EV.pick=r=>{const q=here(r);if(q&&r.wave>=K.w){const z=G.S.btSeen||{},v=Math.sin(r.wave*53.1+r.tier*7.7)*43758.5453;if(!z['ev_'+q.id]||(r.evs||{}).last!==q.id&&v-Math.floor(v)<K.share)return q.id;}return f(r);};}
 {const f=EV.start;EV.start=(r,k)=>{const a=OF[k];if(!a)return f(r,k);const q=here(r);if(!q||q.id!==k)return false;

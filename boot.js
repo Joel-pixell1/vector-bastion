@@ -7,7 +7,7 @@
   const get = k => { try { return L && L.getItem(k); } catch (e) { return null; } }, put = (k, v) => { try { if (!L) return false; L.setItem(k, v); return true; } catch (e) { return false; } };
   const read = t => { try { const o = JSON.parse(t); return o && o.st && o.ws && typeof o.coins === 'number' ? { t, last: +o.last || 0 } : null; } catch (e) { return null; } };
   const days = () => { try { return Object.keys(L || {}).filter(k => k.startsWith(K + '_day_')).sort().reverse(); } catch (e) { return []; } };
-  let doc = null, live = false, stopped = false, base = 0, sent = 0, busy = false, next = null, now = null, bad = 0, why = '', checked = true, stored = 0, fail = 0, urgent = false, only = false;
+  let doc = null, live = false, stopped = false, base = 0, sent = 0, busy = false, next = null, now = null, bad = 0, why = '', checked = true, stored = 0, fail = 0, urgent = false, only = false, late = false, up; const ready = new Promise(f => { up = f; });
 
   function local() { const l = []; for (const k of [K, K + '_1', K + '_2', K + '_3', ...days()]) { const t = get(k); if (!t) continue; const o = read(t); if (o) l.push(o); else { bad++; put(K + '_damaged', t); } } return l; }
   function keep(t) {
@@ -48,9 +48,11 @@
     only = !get(K + '_online'); if (!window.claude || !claude.use) return null; const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); if (!db || !user) return null;
     const id = await user.id(); if (!id) return null; only = false; const r = db.doc('data/users/' + id + '/save'); let q = await r.get(); if (q.metadata.fromCache) { await new Promise(f => setTimeout(f, 1500)); q = await r.get(); if (q.metadata.fromCache) throw new Error('no answer'); }
     const d = q.exists ? q.data() : null, o = d && read(d.s);
+    /* the answer came after the game had started loading without it: wait until the game runs, then compare as usual. Otherwise a newer online save would be passed over */
+    if (late) await ready;
     if (live && o && o.last > base && Date.now() - began > 12e4 && !await choose(o)) { await r.update({ by: SID }); doc = r; watch(r); send(true); return null; }
     if (live && o && o.last > base) { put(K + '_keep_before-newer', get(K) || ''); stopped = true; put(K, o.t); location.reload(); return null; }
-    if (d) await r.update({ by: SID }); doc = r; watch(r); if (o) stored = o.last; if (live) send(true); return o;
+    if (d) await r.update({ by: SID }); if (late && !live) { await ready; if (o && o.last > base) { put(K + '_keep_before-newer', get(K) || ''); stopped = true; put(K, o.t); location.reload(); return null; } } doc = r; watch(r); if (o) stored = o.last; if (live) send(true); return o;
   }
 
   const watch = r => r.onSnapshot(s => { if (live && !s.metadata.hasPendingWrites && other(s)) stop(); }, () => {});
@@ -72,14 +74,14 @@
   const limit = (p, ms) => Promise.race([p, new Promise((_, f) => setTimeout(() => f(new Error('no answer')), ms))]);
   async function start() {
     screenMsg('Vector Bastion', 'Loading', []); saves = local(); let far = null, miss = false; const p = remote(); p.catch(() => {});
-    try { far = await limit(p, saves.length ? 6000 : 12000); } catch (e) { miss = true; }
+    try { far = await limit(p, saves.length ? 6000 : 12000); } catch (e) { miss = late = true; }
     if (miss && !saves.length) return screenMsg('No connection', 'Your saved progress could not be reached.', [['Try again', () => location.reload()], ['Start a new game', () => go()]]);
     if (far) saves.push(far); go();
   }
   async function go() {
     const pick = get(K + '_adopt') && get(K); saves = saves.sort((a, b) => (b.t === pick) - (a.t === pick) || b.last - a.last).filter((o, i, a) => !i || o.t !== a[i - 1].t); base = saves.length ? saves[0].last : 0; put(K + '_by', SID); window.LKDEV = false;
     for (const s of window.VB_SCRIPTS) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = s; e.onload = ok; e.onerror = () => no(new Error(s)); document.body.append(e); }).catch(e => { screenMsg('Loading failed', 'Check your connection. Your progress is safe.', [['Try again', () => location.reload()]]); throw e; });
-    live = true; began = Date.now(); setInterval(status, 500); const m = document.getElementById('vbmsg'); if (m) m.remove(); touch(); smooth();
+    live = true; began = Date.now(); up(); setInterval(status, 500); const m = document.getElementById('vbmsg'); if (m) m.remove(); touch(); smooth();
   }
   function screenMsg(h, p, b) {
     let m = document.getElementById('vbmsg'); if (!m) { m = document.createElement('div'); m.id = 'vbmsg'; document.body.append(m); }

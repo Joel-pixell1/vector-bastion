@@ -2,7 +2,7 @@
 (() => {
   const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, { G, BT, AE } = LK, { ART, COL, SIDES, poly, path, line, fill } = BT.d, KIND = AE.KIND;
   const INK = { cross: '#191106', reactor: '#171407', storm: '#110f20', frost: '#0a171c', dark: '#0b0f18', wells: '#1a0c15', lens: '#081714' }, HI = { cross: '#ffe6bf', reactor: '#fff6d0', storm: '#e6e1ff', frost: '#e8faff', dark: '#e3eaf8', wells: '#ffe0f2', lens: '#ddfff7' };
-  for (const a in KIND) { COL[KIND[a].k] = [KIND[a].c, INK[a], HI[a]]; SIDES[KIND[a].k] = 6; }
+  for (const a in KIND) { COL[KIND[a].k] = [KIND[a].c, INK[a] || '#0d1117', HI[a] || '#f2f5fa']; SIDES[KIND[a].k] = 6; }
   const E = (g, c, w = .11) => { g.strokeStyle = c; g.lineWidth = w; g.stroke(); }, F = (g, c) => { g.fillStyle = c; g.fill(); }, sh = (g, l, c, w) => { path(g, l); g.closePath(); F(g, c[1]); E(g, c[0], w); };
   /* slagboom: twee blokken met een balk */
   ART.gate = (g, c, p) => { for (const m of [-1, 1]) sh(g, [-.5, .75 * m, .5, .75 * m, .5, 1.45 * m, -.5, 1.45 * m], c); sh(g, [-.18, -.8, .18, -.8, .18, .8, -.18, .8], c); g.beginPath(); for (let i = 0; i < 4; i++) { const y = -.6 + i * .4; g.moveTo(-.18, y + .12); g.lineTo(.18, y - .12); } E(g, c[2], .09); };

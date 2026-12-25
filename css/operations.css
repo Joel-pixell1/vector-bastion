@@ -31,3 +31,5 @@
 /* derde route: een Stronghold */
 .perks.route > [data-n="3"] .perk { max-width: 230px; } .perks.route:has([data-n="3"]) { min-width: min(700px, calc(100% - 16px)); }
 @media (max-width: 760px) { .perks.route:has([data-n="3"]) { min-width: 0; } .perks.route > [data-n="3"] .perk { flex: 1 1 0; min-width: 0; padding: 8px 7px; align-content: start; } }
+/* Pact: drie afspraken en een knop om niets te nemen */
+.perks.pact .perk { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; --c: #ff9d6b; } .perks.pact .perk i { font: 500 12px/1 var(--cond); color: var(--mute); margin-left: 4px; } .perks.pact header { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .perks.pact header h3 { margin: 0; } .perks.pact header .btn { padding: 6px 16px; min-height: 36px; font-size: 15px; background: #0b111b; }

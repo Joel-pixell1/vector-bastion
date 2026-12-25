@@ -47,7 +47,7 @@ const maxed = () => D.UPS.filter(u => u.cat === cat && G.full(u.id, G.run)).leng
 const wSig = () => { const S = G.S; return [S.wpn, S.wpn2, JSON.stringify(S.wpt)].join(); };
 const drafting = () => LK.OP.is(G.run, 'm', 'draft'), dealOf = () => drafting() ? (G.run.op.deal || ['-']).join() : '';
 const sigOf = () => { const S = G.S; switch (scr) {
-  case 'battle': return [cat, wSig(), spOn() ? spOn().id + spOn().goal : '', buyN(), G.has('bulk'), Object.keys(S.un).length, G.uwCount(), G.run && G.run.perkPick ? G.run.perkPick.join() : '', G.aRunOpen(), !!(G.run && G.run.trial), maxed(), LK.OP.routeSig(G.run), S.st.runs < 4, G.run && G.run.tier, dealOf()].join('|');
+  case 'battle': return [cat, wSig(), spOn() ? spOn().id + spOn().goal : '', buyN(), G.has('bulk'), Object.keys(S.un).length, G.uwCount(), G.run && G.run.perkPick ? G.run.perkPick.join() : '', G.aRunOpen(), !!(G.run && G.run.trial), maxed(), LK.OP.routeSig(G.run), G.run && LK.OP.title(G.run), S.st.runs < 4, G.run && G.run.tier, dealOf()].join('|');
   case 'workshop': return [wcat, wSig(), buyN(), G.has('bulk'), Object.keys(S.un).length, G.M.aWs].join('|');
   case 'cards': return [S.eq.join(), S.wpn, S.wpn2, Object.entries(S.cards).join(), S.cardSlots, G.cardSlots(), S.pity, S.packs, S.pb, S.lvp.join(), S.lv].join('|');
   case 'uw': return [uwTab, wTree, wNode, wZoom, wSig(), ownW().map(w => G.cardLv(w.card)).join(), wTrees().map(w => WP.points(w.id)).join(), anyFuse(), G.uwCount(), JSON.stringify(S.uw), (S.uwOffer || []).join(), G.uwCount() < 9 && S.stones >= G.uwPrice()].join('|');
