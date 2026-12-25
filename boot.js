@@ -25,10 +25,12 @@
   }
   function save(t, force) {
     if (stopped) return { ok: true }; const o = read(t); if (!o) return { ok: false, err: 'invalid data' };
-    const a = keep(t); next = o; send(force); return a || doc ? { ok: true } : { ok: false, err: 'This browser does not allow saving.' };
+    if (get(K + '_adopt')) L.removeItem(K + '_adopt'); const a = keep(t); next = o; send(force); return a || doc ? { ok: true } : { ok: false, err: 'This browser does not allow saving.' };
   }
   window.LKFile = {
     dev: false, load: () => ({ list: saves.map(o => o.t), bad }), saveSync: t => save(t, true), save: t => Promise.resolve(save(t, false)),
+    /* the version of another device (js/sync.js): used at the next start, also when it is older than what is here */
+    adopt: t => { if (!read(t)) return { ok: false, err: 'invalid data' }; const old = get(K); if (old) put(K + '_1', old); if (!put(K, t)) return { ok: false, err: 'This browser does not allow saving.' }; put(K + '_adopt', 1); return { ok: true }; },
     special: (n, t) => ({ ok: put(K + '_keep_' + String(n).replace(/[^a-z0-9-]/gi, ''), t) }), onSaveNow: f => { now = f; },
     folder: () => Promise.resolve(), quit: () => Promise.resolve(), full: () => document.fullscreenElement ? document.exitFullscreen() : full(),
   };
@@ -59,9 +61,9 @@
   let began = 0, trying = false; const clock = t => new Date(t).toLocaleTimeString('en-GB');
   function status() {
     const cl = !!(window.claude && claude.use), bad = cl && !only && (fail || !doc && began && Date.now() - began > 3e4), el = document.getElementById('vbonline');
-    if (el) { const t = doc && !fail ? `Your progress is online in your Claude account${stored ? `, last stored at ${clock(stored)}` : ''}. Open the same link on your phone or computer to continue there.` : bad ? `Saving online fails${stored ? ` since ${clock(stored)}` : ''}. Your progress is kept on this device and is sent as soon as it works again.` : cl && !only ? 'Connecting to your online save.' : (window.VB_APP ? 'It is kept on this device only. Use Export to keep a copy or to continue on another device.' : 'It is kept in this browser only. Always use the same browser, and use Export to keep a copy.'); if (el.textContent !== t) el.textContent = t; el.classList.toggle('bad', !!bad); }
+    if (el) { const t = doc && !fail ? `Your progress is online in your Claude account${stored ? `, last stored at ${clock(stored)}` : ''}. Open the same link on your phone or computer to continue there.` : bad ? `Saving online fails${stored ? ` since ${clock(stored)}` : ''}. Your progress is kept on this device and is sent as soon as it works again.` : cl && !only ? 'Connecting to your online save.' : (window.VB_APP ? LK.sync && LK.sync.on() ? 'It is kept on this device and in your GitHub account.' : 'It is kept on this device only.' : 'It is kept in this browser only. Always use the same browser, and use Export to keep a copy.'); if (el.textContent !== t) el.textContent = t; el.classList.toggle('bad', !!bad); }
     let w = document.getElementById('vbwarn'); if (bad && !stopped && !(fail && Date.now() - fail < 15e3)) { if (!w) { w = document.createElement('div'); w.id = 'vbwarn'; w.setAttribute('role', 'status'); w.textContent = 'Not saved online. Progress is kept on this device.'; document.body.append(w); } } else if (w) w.remove();
-    if (only && !get(K + '_told') && Date.now() - began > 2500 && document.getElementById('modal').hidden && !document.querySelector('.opening')) { put(K + '_told', 1); LK.ui.modal('<h2>Your progress stays on this device</h2><p>' + (window.VB_APP ? 'The game saves on this device only. Removing the app or clearing the browser data also removes your progress.' : 'The game saves in this browser only. Always open the link in the same browser, and do not clear its data.') + '</p><p>To keep a copy or move to another device: Settings, Save data, Export.</p><div class="acts"><button class="btn go" data-act="close">Continue</button></div>'); }
+    if (only && !get(K + '_told') && !(LK.sync && LK.sync.on()) && !document.getElementById('syncmsg') && Date.now() - began > 2500 && document.getElementById('modal').hidden && !document.querySelector('.opening')) { put(K + '_told', 1); LK.ui.modal('<h2>Your progress stays on this device</h2><p>' + (window.VB_APP ? 'The game saves on this device only. Removing the app or clearing the browser data also removes your progress.' : 'The game saves in this browser only. Always open the link in the same browser, and do not clear its data.') + '</p><p>' + (LK.sync ? 'To play on your phone and your computer with the same progress: Settings, Save data, Set up sync.' : 'To keep a copy or move to another device: Settings, Save data, Export.') + '</p><div class="acts"><button class="btn go" data-act="close">Continue</button></div>'); }
     if (cl && !only && !doc && !trying && !document.getElementById('vbmsg') && began && Date.now() - began > 2e4 && !stopped) { trying = true; limit(remote(), 6e4).catch(() => {}).then(() => setTimeout(() => { trying = false; }, 2e4)); }
     if (fail && next) send(false);
   }
@@ -74,7 +76,7 @@
     if (far) saves.push(far); go();
   }
   async function go() {
-    saves = saves.sort((a, b) => b.last - a.last).filter((o, i, a) => !i || o.t !== a[i - 1].t); base = saves.length ? saves[0].last : 0; put(K + '_by', SID); window.LKDEV = false;
+    const pick = get(K + '_adopt') && get(K); saves = saves.sort((a, b) => (b.t === pick) - (a.t === pick) || b.last - a.last).filter((o, i, a) => !i || o.t !== a[i - 1].t); base = saves.length ? saves[0].last : 0; put(K + '_by', SID); window.LKDEV = false;
     for (const s of window.VB_SCRIPTS) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = s; e.onload = ok; e.onerror = () => no(new Error(s)); document.body.append(e); }).catch(e => { screenMsg('Loading failed', 'Check your connection. Your progress is safe.', [['Try again', () => location.reload()]]); throw e; });
     live = true; began = Date.now(); setInterval(status, 500); const m = document.getElementById('vbmsg'); if (m) m.remove(); touch(); smooth();
   }

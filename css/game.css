@@ -141,3 +141,6 @@ body:has(.screen.battle) .bar button { min-height: 50px; grid-auto-flow: column;
 /* swipe.js: notices can be swiped away */
 .toast { pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; } .toast.out { pointer-events: none; } #cv { touch-action: none; } .lvnote { touch-action: none; user-select: none; -webkit-user-select: none; } #modal .dlg { touch-action: pan-y; }
 @media (max-width: 560px) { .noted .spq { visibility: hidden; } }
+/* sync between devices (js/sync.js) */
+#syncmsg { position: fixed; inset: 0; z-index: 300; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; background: #07080d; text-align: center; } #syncmsg h1 { margin: 0; font-size: 26px; } #syncmsg p { margin: 0 0 8px; max-width: 42ch; color: var(--mute); line-height: 1.45; } #syncmsg .btn { width: min(420px, 100%); min-height: 48px; height: auto; padding: 10px 16px; white-space: normal; line-height: 1.35; }
+#synckey { width: 100%; min-height: 46px; padding: 0 12px; font-size: 16px; color: var(--ink); background: #0a0c14; border: 1px solid var(--edge); } #modal a { color: var(--lamp); text-decoration: underline; }
