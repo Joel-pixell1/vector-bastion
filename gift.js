@@ -21,6 +21,8 @@
   setInterval(() => {
     const free = document.getElementById('modal').hidden && !document.querySelector('.opening,.fusing') && !document.getElementById('vbmsg'), pick = !left() && !G.has('cards') && own().length, home = document.querySelector('.home.on'), shop = left() && document.querySelector('.cardpage .shop'), at = (left() || pick) && (home || shop);
     if (!at) btn.remove(); else { if (btn.parentNode !== at) { if (at === home) at.append(btn); else at.firstElementChild.after(btn); } btn.classList.toggle('fix', at === home); const t = left() ? `Open ${words()}` : 'Special weapons'; if (btn.textContent !== t) btn.textContent = t; }
-    if (!asked && left() && free && Date.now() - t0 > 1500) { asked = 1; offer(); }
+    /* the offline version first asks where to keep the progress (boot.js) */
+    const first = window.VB_APP && LK.sync && !LK.sync.on() && !localStorage.getItem('vectorbastion_phone_told');
+    if (!asked && !first && left() && free && Date.now() - t0 > 1500) { asked = 1; offer(); }
   }, 250);
 })();
