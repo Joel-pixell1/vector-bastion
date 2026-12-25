@@ -145,6 +145,8 @@ function chain(r,e){let c=e;const n=G.uwVal('chain',2),d=r.s.dmg*G.uwVal('chain'
 /* elk schot gaat naar de vijand die op dat moment het dichtst bij de toren is; is die al dood als het schot aankomt, dan vliegt het door naar de dan dichtstbijzijnde */
 /* Swarmlings zijn voor de nabije verdediging (battle.js): een gewoon schot kiest ze alleen als er niets anders in bereik is */
 const tD=e=>e.k==='swarm'&&e.sk!=='lead'||e.late?e.d+1e4:e.d;
+/* een dichte Supply Pod of stuurloze Escort (supply.js, escort.js) telt niet als iets op het veld: de volgende wave wacht er niet op */
+const EMPTY=e=>e.evt&&e.gh>0;
 function nearest(r){let b=null,bd=1e9;for(const e of r.e)if(!e.dead&&e.gh<=0&&e.d<=r.s.range){const d=tD(e);if(d<bd){bd=d;b=e;}}return b;}
 G.fire=function(r){
   const s=r.s,E=r.e,f=r.tgt&&!r.tgt.dead&&r.tgt.d<=s.range&&r.tgt.gh<=0?r.tgt:null;let n=G.rnd()<s.multiC?1+s.multiN:1,first=f;const used=[];const mu=(r.shots+1)%10===0?1+s.M.xNth:1;
@@ -191,7 +193,7 @@ function step(r,dt){
   const s=r.s,E=r.e,rad=CORE;r.t+=dt;r.wt+=dt;r.sinceHit+=dt;
   /* golf */
   if(r.phase===0){r.acc+=dt*r.tot/D.WAVE_T;while(r.acc>=1&&r.left>0){r.acc--;r.left--;spawn(r,pick(r));}if(r.left<=0||r.wt>=D.WAVE_T){r.phase=1;}}
-  if(r.phase===1&&(r.wt>=D.WAVE_T+D.WAVE_CD||(s.M.rush&&!E.length&&r.left<=0))){nextWave(r);if(r.over)return;}
+  if(r.phase===1&&(r.wt>=D.WAVE_T+D.WAVE_CD||(s.M.rush&&r.left<=0&&(!E.length||E.every(EMPTY))))){nextWave(r);if(r.over)return;}
   /* herstel */
   if(r.rampT>0){r.rampT-=dt;r.ramp=Math.min(20,r.ramp+dt);}else r.ramp=0;
   if(r.aegT>0)r.aegT-=dt;
