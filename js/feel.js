@@ -13,12 +13,14 @@ const K=FL.K={on:true,
   record:10,        /* pas melden vanaf dit record, zodat de eerste gevechten niet vol meldingen staan */
   duel:4};          /* een boss die sneller valt dan dit aantal echte seconden krijgt geen melding */
 const say=(n,o)=>{if(G.fx)G.fx(n,o);};
+/* hoe veel trager iets in speltijd loopt, zodat het bij een hoge snelheid in echte tijd te volgen blijft: vanaf x2 even lang als op x2 */
+FL.pace=()=>Math.max(1,((G.S.set&&G.S.set.speed)||1)/2);
 /* niet in Challenges en Pack Battles: die zijn zonder Core Burst afgesteld */
 FL.open=r=>!!(K.on&&r&&!r.over&&!r.trial);
 FL.ready=r=>FL.open(r)&&(r.cb||0)>=1&&!(r.cbT>0);
 FL.mul=r=>r.cbT>0?K.mul:1;
 FL.burst=r=>{
-  if(!FL.ready(r))return false;r.cb=0;r.cbT=K.dur;const R=Math.min(K.r,r.s.range);let broke=null;
+  if(!FL.ready(r))return false;r.cb=0;r.cbT=r.cbD=K.dur*FL.pace();const R=Math.min(K.r,r.s.range);let broke=null;
   say('burst',{r:R});
   for(const e of r.e){if(e.dead||e.gh>0)continue;
     if(e.bs&&e.bs.cast&&e.d<=r.s.range){const s=e.bs;s.cast=0;s.t=0;s.cd=K.rest;e.st=0;e.rm=0;BT.api.speed(e,e.v0);broke=e;continue;}
@@ -31,7 +33,7 @@ FL.burst=r=>{
 {const f=G.step;G.step=function(r,dt){
   f(r,dt);if(!FL.open(r)||G.run!==r)return;
   if(r.cbT>0)r.cbT=Math.max(0,r.cbT-dt);
-  else if((r.cb||0)<1&&r.e.length){r.cb=Math.min(1,(r.cb||0)+dt/K.charge);if(r.cb>=1)say('charged',r);}
+  else if((r.cb||0)<1&&r.e.length){r.cb=Math.min(1,(r.cb||0)+dt/(K.charge*FL.pace()));if(r.cb>=1)say('charged',r);}
   if(!r.rec&&r.best0>=K.record&&r.wave>r.best0){r.rec=1;say('record',r);}
   if(r.duel&&r.duel.e.dead){const q=r.duel;r.duel=null;end(r,q);}
   if(!r.duel)for(const e of r.e)if(e.T.boss&&!e.dead&&!(e.po>0)){r.duel={e,t:r.t,real:r.real,hurt:0,w:e.bw||r.wave};break;}

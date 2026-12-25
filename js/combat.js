@@ -82,6 +82,7 @@ function hurt(r,e,dmg,src,crit){
   if(e.sh>0){e.sh--;dmg*=.15;}
   if(r.uw.spot&&inSpot(r,e))dmg*=G.uwVal('spot',0);
   if(s.steal&&r.hp<s.hp)r.hp=Math.min(s.hp,r.hp+Math.min(dmg,e.hp)*s.steal*(s.hp/(s.hp+e.max*s.steal*4)));
+  r.dd=(r.dd||0)+Math.min(dmg,e.hp);   /* echt toegebrachte schade, voor events.js */
   e.hp-=dmg;e.hit=.12;
   if(G.fx&&src!=='dot'&&src!=='tox')fx('hit',e,dmg,crit,src);
   if(M.xExec&&e.hp>0&&e.hp<=e.max*M.xExec)   /* elke bron van schade, ook bij bazen */
@@ -143,7 +144,7 @@ function chain(r,e){let c=e;const n=G.uwVal('chain',2),d=r.s.dmg*G.uwVal('chain'
   for(let i=0;i<n;i++){let b=null,bd=1200;for(const o of r.e){if(o.dead||hit.has(o.id))continue;const q=(o.x-c.x)**2+(o.y-c.y)**2;if(q<bd){bd=q;b=o;}}if(!b)break;hit.add(b.id);pts.push(b.x,b.y);hurt(r,b,d,'uw');c=b;}fx('chain',pts);}
 /* elk schot gaat naar de vijand die op dat moment het dichtst bij de toren is; is die al dood als het schot aankomt, dan vliegt het door naar de dan dichtstbijzijnde */
 /* Swarmlings zijn voor de nabije verdediging (battle.js): een gewoon schot kiest ze alleen als er niets anders in bereik is */
-const tD=e=>e.k==='swarm'&&e.sk!=='lead'?e.d+1e4:e.d;
+const tD=e=>e.k==='swarm'&&e.sk!=='lead'||e.late?e.d+1e4:e.d;
 function nearest(r){let b=null,bd=1e9;for(const e of r.e)if(!e.dead&&e.gh<=0&&e.d<=r.s.range){const d=tD(e);if(d<bd){bd=d;b=e;}}return b;}
 G.fire=function(r){
   const s=r.s,E=r.e,f=r.tgt&&!r.tgt.dead&&r.tgt.d<=s.range&&r.tgt.gh<=0?r.tgt:null;let n=G.rnd()<s.multiC?1+s.multiN:1,first=f;const used=[];const mu=(r.shots+1)%10===0?1+s.M.xNth:1;

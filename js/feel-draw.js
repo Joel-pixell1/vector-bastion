@@ -24,6 +24,7 @@
   /* ---------- LUISTEREN ---------- */
   const live = () => LK.ui && LK.ui.scr === 'battle' && !document.hidden && !LK.botting;
   let noteT = 0; const note = (t, s, c) => { noteT = now() + 3; BT.fx.push({ k: 'note', t, s, c, big: 1 }); };
+  LKUI.bigNote = note;   /* ook voor events-draw.js */
   const secs = t => t < 60 ? t.toFixed(1) + ' s' : Math.floor(t / 60) + ' min ' + Math.floor(t % 60) + ' s';
   let hitR = null, readyT = 9, later = [];
   { const f = G.fx; G.fx = (t, a, b, c, d, e) => {
@@ -67,7 +68,7 @@
   const hexPart = (g, r, k) => { const p = i => [C(-TAU / 4 + i * TAU / 6) * r, S(-TAU / 4 + i * TAU / 6) * r]; g.beginPath(); g.moveTo(...p(0)); for (let i = 0; i < 6 && k * 6 > i; i++) { const q = Math.min(1, k * 6 - i), a = p(i), b = p(i + 1); g.lineTo(a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q); } };
   function drawBurst(g, r, R, z, t, dt) {
     const Q = T0(R) * 1.42; readyT += dt;
-    if (r.cbT > 0) { const k = r.cbT / FL.K.dur; hexPart(g, Q, 1); line(g, POW, 6, .14 + .08 * S(t * 12)); hexPart(g, Q, k); line(g, '#ffffff', 2.6, .95); }
+    if (r.cbT > 0) { const k = r.cbT / (r.cbD || FL.K.dur); hexPart(g, Q, 1); line(g, POW, 6, .14 + .08 * S(t * 12)); hexPart(g, Q, k); line(g, '#ffffff', 2.6, .95); }
     else if (r.cb >= 1) { const p = .5 + .5 * S(t * 3.4), e = 1 - clamp(readyT / .5); hexPart(g, Q, 1); line(g, POW, 7, .1 + .12 * p); hexPart(g, Q + Q * .5 * e * e, 1); line(g, '#ffffff', 2, .65 + .35 * p); g.fillStyle = '#ffffff'; for (let i = 0; i < 6; i++) { const a = -TAU / 4 + i * TAU / 6, q = Q + 4 + 3 * p; g.beginPath(); g.moveTo(C(a) * (q + 6), S(a) * (q + 6)); g.lineTo(C(a + .1) * q, S(a + .1) * q); g.lineTo(C(a - .1) * q, S(a - .1) * q); g.closePath(); g.globalAlpha = .9; g.fill(); } }
     else if (r.cb > 0) { hexPart(g, Q, 1); line(g, '#62c9f2', 1, .16); hexPart(g, Q, r.cb); line(g, '#62c9f2', 1.6, .6); }
     if (hitR) { hitR.t += dt; const k = hitR.t / .5; if (k >= 1) hitR = null; else { const q = Math.max(T0(R), hitR.r * z * (1 - (1 - k) ** 3)); poly(g, 6, q, TAU / 12); line(g, POW, 12 * (1 - k), .22 * (1 - k)); line(g, '#ffffff', 3.2 * (1 - k) + .4, 1 - k); } }

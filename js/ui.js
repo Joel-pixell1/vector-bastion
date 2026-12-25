@@ -121,7 +121,7 @@ SCR.battle = () => {
 AFTER.battle = () => { const c = $('#cv'); const k = keep && keep.run === G.run ? keep : null, away = !k || performance.now() - k.at > 300;
   view = new LKUI.FieldView(c); extra = []; extra.red = 0;
   if (k) { for (const q of ['bar', 'barOf', 'aim', 'aimS', 'skT']) view[q] = k.view[q]; if (away) { if (view.bar && view.barOf === G.run.bar) view.bar.forEach((o, i) => Object.assign(o, { hp: G.run.bar[i].hp, up: 1, f: 0 })); view.shards = []; } else { view.fx = k.view.fx; view.shards = k.view.shards; view.cf = k.view.cf; extra = k.extra; } } keep = null;
-  c.addEventListener('click', e => { const r = G.run; if (!r || !view.w) return; const q = c.getBoundingClientRect(), z = Math.min(view.w, view.h) * .43 / r.s.range, x = (e.clientX - q.left - view.w / 2) / z, y = (e.clientY - q.top - view.h / 2) / z; let bst = null, bdd = 90; for (const o of r.e) { const d = (o.x - x) ** 2 + (o.y - y) ** 2; if (d < bdd) { bdd = d; bst = o; } } r.tgt = bst === r.tgt ? null : bst; }); };
+  c.addEventListener('click', e => { const r = G.run; if (!r || !view.w) return; const q = c.getBoundingClientRect(), z = Math.min(view.w, view.h) * .43 / r.s.range, x = (e.clientX - q.left - view.w / 2) / z, y = (e.clientY - q.top - view.h / 2) / z; let bst = null, bdd = 90; for (const o of r.e) { const d = ((o.x - x) ** 2 + (o.y - y) ** 2) / (o.evt ? 3 : 1); if (d < bdd) { bdd = d; bst = o; } } r.tgt = bst === r.tgt ? null : bst; }); };
 
 /* de Workshop in groepen; van wat nog dicht is staat alleen de volgende er */
 const WG = { a: [['Shots', 'damage', 'dmg aspd range dpm'], ['Critical hits', 'crit', 'critC critD superC superD'], ['Multishot and bounce', 'multishot', 'multiC multiN bounceC bounceN'], ['Rapid fire and rend', 'rapid', 'rapidC rapidT bossD rendC rendD']],
@@ -313,12 +313,16 @@ function offDlg(o) { const lim = o.sec > o.cap + 60, d = o.done || [];
 /* ---------- meldingen ---------- */
 /* in het gevecht komen meldingen één voor één, zodat ze het veld niet bedekken; wegvegen haalt de volgende naar voren */
 const waiting = []; let watch = null;
+/* op een klein scherm staan een melding in het veld en een gewone melding op dezelfde plek: die in het veld gaat voor, de andere komt daarna */
+const taken = () => scr === 'battle' && innerWidth < 800 && document.body.classList.contains('noted');
+const nextToast = () => { while (waiting.length && !taken() && (scr !== 'battle' || !$('#toasts').children.length)) toastNow(...waiting.shift()); };
+LKUI.noted = on => { document.body.classList.toggle('noted', on); if (!on) return nextToast(); const e = $('#toasts .toast:not(.out)'); if (e && e.a && taken() && e.a[3] !== 'var(--danger)') { waiting.unshift(e.a); e.remove(); } };
 function toast(i, t, s, c) {
-  if (LK.quiet) return; const o = $('#toasts'); if (!watch) { watch = new MutationObserver(() => { while (waiting.length && (scr !== 'battle' || !o.children.length)) toastNow(...waiting.shift()); }); watch.observe(o, { childList: true }); }
-  if (scr === 'battle' && o.children.length) { if (c === 'var(--danger)') { waiting.unshift([i, t, s, c]); o.firstChild.remove(); } else { if (waiting.length > 3) waiting.shift(); waiting.push([i, t, s, c]); } return; }
+  if (LK.quiet) return; const o = $('#toasts'); if (!watch) { watch = new MutationObserver(nextToast); watch.observe(o, { childList: true }); }
+  if (scr === 'battle' && (o.children.length || taken())) { if (c === 'var(--danger)' && !o.children.length) return toastNow(i, t, s, c); if (c === 'var(--danger)') { waiting.unshift([i, t, s, c]); o.firstChild.remove(); } else { if (waiting.length > 3) waiting.shift(); waiting.push([i, t, s, c]); } return; }
   toastNow(i, t, s, c);
 }
-function toastNow(i, t, s, c) { const o = $('#toasts'); while (o.children.length > 2) o.firstChild.remove(); const e = document.createElement('div'); e.className = 'toast'; if (c) e.style.setProperty('--c', c); e.innerHTML = `${I(i)}<div><b>${t}</b>${s || ''}</div>`; o.append(e); setTimeout(() => { e.classList.add('out'); setTimeout(() => e.remove(), 400); }, waiting.length ? 2200 : 3600); }
+function toastNow(i, t, s, c) { const o = $('#toasts'); while (o.children.length > 2) o.firstChild.remove(); const e = document.createElement('div'); e.className = 'toast'; e.a = [i, t, s, c]; if (c) e.style.setProperty('--c', c); e.innerHTML = `${I(i)}<div><b>${t}</b>${s || ''}</div>`; o.append(e); setTimeout(() => { e.classList.add('out'); setTimeout(() => e.remove(), 400); }, waiting.length ? 2200 : 3600); }
 G.listeners.push((t, d) => { if (LK.botting) return; switch (t) {
   case 'tier': toast('crown', `Tier ${d} unlocked`, 'Your next battle starts there.', 'var(--utility)'); snd('good'); break;
   case 'level': if (LK.quiet || LK.botting) break; if (!$('.lvnote')) lvFrom = d - 1; if (!$('.opening')) LKUI.levelNotice({ level: d, unlocked: lvOpens(d, lvFrom), onOpen: () => pack(1, 'level') }); snd('good'); break;
@@ -416,7 +420,7 @@ function frame(now) {
   if (scr === 'battle' && view && G.run && view.w) { const r = G.run, s = r.s, fx = paused ? 0 : fdt;
     const orbs = []; for (let i = 0; i < s.orbs; i++) { const a = r.orbA + i / s.orbs * Math.PI * 2; orbs.push({ x: Math.cos(a) * 30, y: Math.sin(a) * 30 }); }
     const K = LKUI.calm, g = view.g; view.extra = extra; K.begin(view, r, fx, S0());
-    view.draw({ range: s.range, exec: s.M.xExec, tower: { hp: r.hp, maxHp: s.hp, hit: hitF }, enemies: r.e.filter(e => !(e.po > 0)).map(e => ({ id: e.id, type: e.sk ? 'sw_' + e.sk : e.k, x: e.x, y: e.y, r: e.sz, hp: e.hp, maxHp: e.max, hit: Math.max(0, e.hit) * 8, boss: e.T.boss, ghost: e.gh > 0, face: e.face })), shots: r.b.map(q => ({ x: q.x, y: q.y, px: q.x - Math.cos(q.a), py: q.y - Math.sin(q.a), crit: q.c })), orbs, time }, fx);
+    view.draw({ range: s.range, exec: s.M.xExec, tower: { hp: r.hp, maxHp: s.hp, hit: hitF }, enemies: r.e.filter(e => !(e.po > 0)).map(e => ({ id: e.id, type: e.sk ? 'sw_' + e.sk : e.k, x: e.x, y: e.y, r: e.sz, hp: e.hp, maxHp: e.max, hit: Math.max(0, e.hit) * 8, boss: e.T.boss || !!e.evt, ghost: e.gh > 0, face: e.face })), shots: r.b.map(q => ({ x: q.x, y: q.y, px: q.x - Math.cos(q.a), py: q.y - Math.sin(q.a), crit: q.c })), orbs, time }, fx);
     K.layer(g, 'over'); LKUI.overlay(view, r, time, extra, fx); K.layer(g, 'weapon'); LKUI.drawWeapons(view, r, time, fx); K.layer(g, 'hud'); LKUI.drawBattle(view, r, time, fx, S0()); $('#field').classList.toggle('hasboss', LK.BT.bar.show > .5);
     if (r.comet && !comet) { comet = document.createElement('button'); comet.className = 'comet'; comet.dataset.act = 'comet'; comet.setAttribute('aria-label', 'Collect gems'); comet.innerHTML = '<svg viewBox="0 0 64 40" aria-hidden="true"><path class="tr" d="M2 13h11M0 20h9M2 27h11"/><path class="hu" d="M16 8h28l16 12-16 12H16l7-12z"/><path class="gm" d="M31 13h9l5 7-9.500 8-9.500-8z"/></svg>'; comet.title = 'Gem Courier'; $('#field').append(comet); comet.s = r.comet.s = r.comet.s === undefined ? Math.random() * .4 + .2 : r.comet.s; }
     if (comet && r.comet) { r.comet.t += fdt; const p = r.comet.t / 22; if (p >= 1) { comet.remove(); comet = null; r.comet = null; r.cometT = 120; } else comet.style.transform = `translate(${p * (view.w + 80) - 70}px,${view.h * (comet.s + .22 * Math.sin(p * 7))}px)`; }

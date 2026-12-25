@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 4, t: 'Events in battle', l: ['Bounty from wave 16: tap the golden ship and destroy it before it escapes.', 'Meteor Storm from wave 28: tap a rock to blow it up among the enemies.', 'Rift from wave 38: enemies keep coming until you destroy its anchor.'] },
     { n: 3, t: 'Calmer battles', l: ['Effects are softer when the screen gets busy. Your tower and bosses stay bright.', 'Fewer damage numbers, and notices appear one at a time.'] },
     { n: 2, t: 'New in battle', l: ['Core Burst: when the ring around your tower is full, tap the tower. Enemies are thrown back and you deal double damage for 5 seconds.', 'Titans announce themselves, and new records are celebrated.', 'Swipe a notice sideways or up to remove it.'] },
     { n: 1, t: 'What is new', l: ['x10 speed: in battle, tap + until it says x10. Tap - to go back.', 'Attack chances add less per level. Some can be upgraded further, and several cost less.', 'Defense % is cheaper. Health Regen and Defense Absolute now grow with all your Health bonuses.', 'Enemies in higher tiers hit less hard, so Health stays useful.', 'Your progress is saved online. Use the same link on your phone and your computer.'] }

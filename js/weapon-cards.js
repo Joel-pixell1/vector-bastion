@@ -157,7 +157,8 @@ const open=e=>!e.dead&&!(e.gh>0);
 function hit(r,e,d,v=r.s.w){if(e.dead)return false;const s=r.s,F=G.fx,soft=F&&d<v.D*.65&&G.rnd()>.2;let c=0;if(G.rnd()<s.critC+v.C){d*=s.critD*v.K;c=1;if(G.rnd()<s.superC){d*=s.superD;c=2;}}if(e.T.boss)d*=v.X;d*=(r.wp&&r.wp.w.pow||1)*weak(v,e);if(e.fz>0){if(v.deep)d*=1+.14*v.deep;if(v.zero&&e.T.boss)d*=1+.12*v.zero;}if(v.static&&e.sl>0)d*=1+.05*v.static;if(soft)G.fx=(t,...a)=>t==='hit'?0:F(t,...a);G.hurt(r,e,d*s.dmg,'weapon',c);if(soft)G.fx=F;return e.dead;}
 const best=(r,R,f)=>{let b=null,bn=-Infinity;for(const e of r.e)if(open(e)&&e.d<=R){const n=f(e);if(n>bn){bn=n;b=e;}}return b;};
 /* dichtstbijzijnde vijand; zwermen kleintjes alleen als er niets groters in bereik is */
-const nearest=(r,R)=>best(r,R,e=>-e.d-(e.k==='swarm'&&e.sk!=='lead'?1e4:0));
+/* een vijand die de speler aanklikt gaat voor, ook voor het wapen */
+const nearest=(r,R)=>r.tgt&&open(r.tgt)&&r.tgt.d<=R?r.tgt:best(r,R,e=>-e.d-(e.k==='swarm'&&e.sk!=='lead'||e.late?1e4:0));
 const area=(r,x,y,R,f)=>{const E=r.e;for(let i=0,n=E.length;i<n;i++){const e=E[i];if(!open(e))continue;const q=R+e.sz*.5;if((e.x-x)**2+(e.y-y)**2<q*q)f(e);}};
 /* de dichtstbijzijnde n vijanden rond een punt */
 const around=(r,x,y,R,n,not)=>{const l=[];for(const e of r.e){if(!open(e)||not(e))continue;const d=(e.x-x)**2+(e.y-y)**2;if(d<R*R)l.push([d,e]);}return l.sort((a,b)=>a[0]-b[0]).slice(0,n).map(q=>q[1]);};

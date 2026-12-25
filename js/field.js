@@ -67,7 +67,7 @@ window.LKUI = window.LKUI || {};
     resize() { const d = Math.min(2, devicePixelRatio || 1), w = this.c.clientWidth, h = this.c.clientHeight; if (!w || !h) return; Object.assign(this, { w, h, d, key: '' }); this.c.width = w * d; this.c.height = h * d; this.sprites.clear(); }
     sprite(type, px, f) {
       const q = Math.max(6, Math.round(px / 2) * 2), k = type + q + '_' + f; let s = this.sprites.get(k);
-      if (!s) { s = document.createElement('canvas'); const S = Math.ceil((q * 3.3 + 24) * this.d); s.width = s.height = S; LKUI.drawEnemy(s.getContext('2d'), type, S / 2, S / 2, q * this.d, 0, f / FR, (this.calm && type !== 'boss' && type !== 'titan' ? 5 : 9) * this.d); s.sz = S / this.d; this.sprites.set(k, s); }
+      if (!s) { s = document.createElement('canvas'); const S = Math.ceil((q * 3.3 + 24) * this.d); s.width = s.height = S; LKUI.drawEnemy(s.getContext('2d'), type, S / 2, S / 2, q * this.d, 0, f / FR, (this.calm && !/^(boss|titan|fugitive|meteor|rift)$/.test(type) ? 5 : 9) * this.d); s.sz = S / this.d; this.sprites.set(k, s); }
       return s;
     }
     burst(x, y, type = 'basic', n = 9) { if (this.fx.length > 260) return; const col = COL[type] || COL.basic; for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = 25 + Math.random() * 85; this.fx.push({ k: 'p', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, l: .35 + Math.random() * .4, r: 2 + Math.random() * 2, a, c: col[i % 3 ? 0 : 2] }); } }
