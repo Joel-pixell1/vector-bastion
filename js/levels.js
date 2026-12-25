@@ -13,7 +13,7 @@ D.SYS=[{id:'cards',lv:2,n:'Cards',i:'cards',d:'Equip cards that make your tower 
  {id:'modules',lv:10,n:'Modules',i:'module',d:'Equipment for your tower with its own sub-effects.'},{id:'uw',lv:12,n:'Ultimate Weapons',i:'missile',d:'Powerful weapons that fire by themselves.'},
  {id:'daily',lv:7,n:'Daily Contracts',i:'check',d:'Three tasks a day for gems, and a card pack for all three.'},{id:'packb',lv:9,n:'Pack Battles',i:'pack',d:'Short boss fights that you win card packs with.'},{id:'tree',lv:15,n:'Skill Tree and Ascension',i:'tree',d:'Start again for points that make you permanently stronger.'},{id:'autoNext',lv:20,n:'Auto battle',i:'auto',d:'Starts the next battle for you. Turn it on under Automation.'},{id:'auto',lv:25,n:'Auto battle upgrades',i:'auto',d:'Buys upgrades during a battle for you. Turn it on under Automation.'},{id:'autoPerk',lv:35,n:'Auto perks',i:'auto',d:'Chooses perks for you. Turn it on under Automation.'},
  {id:'autoWs',lv:45,n:'Auto Workshop',i:'auto',d:'Buys Workshop upgrades for you. Turn it on under Automation.'},{id:'autoLab',lv:55,n:'Auto Lab',i:'auto',d:'Starts new research for you. Turn it on under Automation.'},
- {id:'trial',lv:50,n:'Challenges',i:'trial',d:'Battles with one strict rule and a permanent reward.'}];
+ {id:'ops',lv:11,n:'Operations',i:'battle',d:'Choose a mode and a battlefield for every battle.'},{id:'trial',lv:50,n:'Challenges',i:'trial',d:'Battles with one strict rule and a permanent reward.'}];
 D.SYSL={};for(const s of D.SYS)D.SYSL[s.id]=s.lv;
 /* onderzoek: het level neemt de plaats van de tier in */
 const T2L={2:9,3:13,4:18,5:20,6:30,7:36,8:45};for(const l of D.LABS)if(l.req&&l.req.t)l.req={lv:T2L[l.req.t]};

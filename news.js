@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 6, t: 'Operations', l: ['From level 11 you choose a mode and a battlefield for every battle, above the Battle button.', 'Five modes, five battlefields and five new enemies.', 'Go deeper to earn marks: permanent damage, health and coins.'] },
     { n: 5, app: 1, t: 'The same progress everywhere', l: ['Play on your phone and your computer with one save: Settings, Save data, Set up sync.'] },
     { n: 4, t: 'Events in battle', l: ['Bounty from wave 16: tap the golden ship and destroy it before it escapes.', 'Meteor Storm from wave 28: tap a rock to blow it up among the enemies.', 'Rift from wave 38: enemies keep coming until you destroy its anchor.'] },
     { n: 3, t: 'Calmer battles', l: ['Effects are softer when the screen gets busy. Your tower and bosses stay bright.', 'Fewer damage numbers, and notices appear one at a time.'] },

@@ -90,8 +90,8 @@
   };
   BT.d.POP.shotline = (g, f, k, z) => { seg(g, f.x * z, f.y * z, 0, 0); neon(g, f.c, 3 * (1 - k), 1 - k); };
   { const f = LKUI.drawBattle; LKUI.drawBattle = (view, r, time, dt, speed) => {
-    if (!view.w || !r || !r.s) return f(view, r, time, dt, speed); links.clear(); let any = 0; for (const e of r.e) { if (e.gid && !e.dead) links.set(e.gid + '/' + e.no, e); if (e.rk > 1) any = 1; }
+    if (!view.w || !r || !r.s) return f(view, r, time, dt, speed); links.clear(); let any = 0; for (const e of r.e) { if (e.gid && !e.dead && !e.dk) links.set(e.gid + '/' + e.no, e); if (e.rk > 1) any = 1; }
     const z = Math.min(view.w, view.h) * .43 / r.s.range; for (const q of LE.fx.splice(0)) event(q, z); f(view, r, time, dt, speed);
-    if (any) { const g = view.g; g.setTransform(view.d, 0, 0, view.d, 0, 0); g.save(); g.translate(view.w / 2, view.h / 2); for (const e of r.e) if (e.rk > 1 && !e.dead) rank(g, e, z); g.restore(); }
+    if (any) { const g = view.g; g.setTransform(view.d, 0, 0, view.d, 0, 0); g.save(); g.translate(view.w / 2, view.h / 2); for (const e of r.e) if (e.rk > 1 && !e.dead && !e.dk) rank(g, e, z); g.restore(); }
   }; }
 })();

@@ -296,7 +296,7 @@ G.prestige=function(tk){
    De speler kiest geen tier. Doel gehaald: het volgende gevecht is een tier hoger. Te zwaar: een stap terug, zodat niemand vastloopt. */
 G.fitTier=function(){const S=G.S,s=G.stats(null),w=15;let t=S.maxTier;
   while(t>1&&(D.waveHp(w)*D.tierHp(t)*s.M.eHp>s.dmg*Math.max(1,s.critC*s.critD)*6||D.waveAtk(w)*D.tierAtk(t)*s.M.eAtk*(1-s.defP)-s.defA>s.hp*.5))t--;return t;};
-G.moveTier=function(r){const S=G.S;if(r.trial||r.tier!==S.tier)return;
+G.moveTier=function(r){const S=G.S;if(r.trial||LK.OP&&LK.OP.own(r)||r.tier!==S.tier)return;
   if(r.wave>=D.tierNeed(r.tier+1))S.tier=Math.min(S.maxTier,r.tier+1);
   else if(r.hp<=0&&r.tier>1&&r.wave-r.sw0<15)S.tier=Math.min(r.tier-1,G.fitTier());};
 
@@ -304,7 +304,7 @@ G.moveTier=function(r){const S=G.S;if(r.trial||r.tier!==S.tier)return;
 G.mileRew=(t,i)=>({gems:5+2*i+Math.floor(t*1.5),stones:i<2?0:1+Math.floor(i*.7+t*.5)});
 G.onWave=function(run,w){
   const S=G.S;S.st.waves++;G.misAdd('waves',1);{const x=D.XP.wave(run.tier);run.xpB=(run.xpB||0)+x;G.addXp(x);}
-  if(run.trial){return;}
+  if(run.trial||LK.OP&&LK.OP.own(run)){return;}   /* een andere modus heeft een eigen record: operations.js */
   const t=run.tier;if(w>(S.best[t]||0)){S.best[t]=w;if(!S.cyc.rec){S.cyc.rec=1;if(G.M.xRecDust)G.recalc();}}
   if(w>S.st.bestWave)S.st.bestWave=w;
   let m=S.mile[t]||0;while(G.has('quests')&&w>=D.mileW(m)){const r=G.mileRew(t,m);S.gems+=r.gems;r.stones=G.addCells(r.stones);m++;S.mile[t]=m;G.addXp(G.xpPart(D.XP.mile));G.emit('mile',{t,w:D.mileW(m-1),r});G.recalc();}

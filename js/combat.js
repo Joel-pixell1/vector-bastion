@@ -72,7 +72,7 @@ function hurt(r,e,dmg,src,crit){
   if(src==='purge'){e.hp-=dmg;e.hit=.12;if(M.xExec&&e.hp<=e.max*M.xExec)e.hp=0;if(e.hp<=1e-9*e.max)kill(r,e,src);return;}   /* precies het deel van de levens dat op de kaart staat */
   if(src!=='dot'&&src!=='thorn'&&src!=='over'){
     if(M.xUwMark){if(e.umT>r.t)dmg*=1+M.xUwMark;if(src==='uw'||src==='wave'||src==='tox')e.umT=r.t+5;}
-    if(e.hold>r.t)dmg*=1+G.BAR.DMG;if(M.xDrive&&r.t%45<10)dmg*=1+M.xDrive;if(r.surge>0)dmg*=1+M.xSurge;if(r.cbT>0)dmg*=LK.FL.mul(r);if(r.anger)dmg*=1+M.xAnger*r.anger;
+    if(e.hold>r.t)dmg*=1+G.BAR.DMG;if(r.op)dmg*=LK.OP.mul(r,e);if(M.xDrive&&r.t%45<10)dmg*=1+M.xDrive;if(r.surge>0)dmg*=1+M.xSurge;if(r.cbT>0)dmg*=LK.FL.mul(r);if(r.anger)dmg*=1+M.xAnger*r.anger;
     if(M.xWrath&&r.hp<s.hp*.5)dmg*=1+M.xWrath;
     if(src==='uw'||src==='wave'){if(M.xUwCrit&&G.rnd()<s.critC*M.xUwCrit){dmg*=s.critD;crit=1;}if(M.xUwPair&&r.pair)dmg*=1+M.xUwPair;}
     if(src==='shot'){if(M.xFirst&&!e.seen){dmg*=1+M.xFirst;fx('first',e);}e.seen=1;if(M.xFar&&e.d>s.range*.7)dmg*=1+M.xFar;if(M.xNear&&e.d<s.range*.3)dmg*=1+M.xNear;}
