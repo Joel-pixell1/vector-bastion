@@ -25,11 +25,11 @@ OP.M={
 /* ---------- GEBIEDEN ---------- foe = vijand die alleen hier komt */
 OP.A={
  grid:{n:'Open Grid',lv:1,c:'#62c9f2',d:'Enemies come from every direction.',s:'All directions'},
- cross:{n:'Crossroads',lv:11,c:'#ffb347',d:'Enemies follow four roads. A destroyed enemy damages the ones right behind it.',s:'Four roads',coin:1,foe:'vanguard',mod:{eHp:1.2}},
+ cross:{n:'Crossroads',lv:11,c:'#ffb347',d:'Enemies follow four roads. A destroyed enemy damages the ones right behind it.',s:'Four roads',coin:.9,foe:'vanguard',mod:{eHp:1.2}},
  reactor:{n:'Reactor Yard',lv:12,c:'#ffe27a',d:'Four reactors charge when enemies fall near them, then blast everything around. Enemies hit harder.',s:'Reactors',coin:1.1,foe:'leech',mod:{eHp:1.1,eAtk:1.2}},
- storm:{n:'Maelstrom',lv:17,c:'#9b8cff',d:'Enemies spiral inward at high speed. The arms of the storm cut everything they pass.',s:'Spiral paths',coin:1.05,foe:'slinger',mod:{eHp:1.2,eSpd:1.25}},
- frost:{n:'Frost Basin',lv:21,c:'#9fe8ff',d:'A ring of ice slows enemies, but they leave it with a shell that absorbs two hits.',s:'Ice ring',coin:1.1,foe:'icebound',mod:{eAtk:1.15}},
- dark:{n:'Dark Sector',lv:26,c:'#8fa3c8',d:'You only see enemies close to the tower or found by your scanner. Scanned enemies take 50% more damage.',s:'Limited sight',coin:1.2,foe:'lurker'},
+ storm:{n:'Maelstrom',lv:17,c:'#9b8cff',d:'Enemies spiral inward at high speed. The arms of the storm cut everything they pass.',s:'Spiral paths',coin:.95,foe:'slinger',mod:{eHp:1.2,eSpd:1.25}},
+ frost:{n:'Frost Basin',lv:21,c:'#9fe8ff',d:'A ring of ice slows enemies, but they leave it with a shell that absorbs two hits.',s:'Ice ring',coin:1,foe:'icebound',mod:{eAtk:1.15}},
+ dark:{n:'Dark Sector',lv:26,c:'#8fa3c8',d:'You only see enemies close to the tower or found by your scanner. Scanned enemies take 50% more damage.',s:'Limited sight',coin:1,foe:'lurker'},
  wells:{n:'Twin Wells',lv:23,c:'#ff9ad5',d:'Two gravity wells catch passing enemies and hold them together. After a few seconds they throw them all at the tower.',s:'Gravity wells',coin:1.05,foe:'breaker',mod:{eHp:1.1,eAtk:1.1}},
  lens:{n:'Focus Field',lv:28,c:'#7df0d8',d:'Three lenses circle your tower. Enemies under a lens take twice the damage, but all enemies are tougher.',s:'Lenses',coin:1,foe:'eclipse',mod:{eHp:1.3}}
 };
@@ -101,33 +101,33 @@ const AREA={
    if(!o.re)o.re=[0,1,2,3].map(i=>({q:0,t:0,a:TAU/8+i*TAU/4}));
    for(const q of o.re){q.x=Math.cos(q.a)*d;q.y=Math.sin(q.a)*d;if(q.t>0){q.t-=dt;if(q.t<=0){q.q=0;fx({k:'blast',x:q.x,y:q.y,r:c.r});for(const e of r.e.slice())if(!e.dead&&near(q,e,c.r+e.sz*.5))G.hurt(r,e,e.max*(e.T.boss?c.boss:c.hit),'dot');}}else if(q.q>=c.full)q.t=c.wind;}},
   kill(r,e){for(const q of r.op.re||[])if(!(q.t>0)&&near(q,e,P.reactor.near)){q.q=Math.min(P.reactor.full,q.q+(e.k==='swarm'?.25:e.k==='leech'?3:1));break;}}},
- storm:{step(r,dt){const c=P.storm,o=r.op,R=r.s.range;o.A=((o.A||0)-c.spin*dt+TAU)%TAU;
+ storm:{step(r,dt){const c=P.storm,o=r.op,R=r.s.range;o.A=((o.A||0)-c.spin*(o.ab>0?2.5:1)*dt+TAU)%TAU;
    for(const e of r.e){if(e.dead)continue;
      if(!e.T.boss&&free(e)&&e.d>13&&!(e.T.stop&&e.d<=e.T.stop+.5))X.turn(e,e.a+(c.turn+c.pull/Math.max(20,e.d))*dt*(e.sl>0?.6:1));
      if(e.gh>0||e.evt||e.amT>r.t||e.d<R*c.from||e.d>R*c.to)continue;
-     for(let i=0;i<c.arms;i++)if(Math.abs(adiff(o.A+i*TAU/c.arms,e.a))*e.d<2.2+e.sz*.4){e.amT=r.t+1;fx({k:'cut',x:e.x,y:e.y});G.hurt(r,e,e.max*(e.T.boss?c.boss:c.hit),'dot');break;}}}},
+     for(let i=0;i<c.arms;i++)if(Math.abs(adiff(o.A+i*TAU/c.arms,e.a))*e.d<2.2+e.sz*.4){e.amT=r.t+1;fx({k:'cut',x:e.x,y:e.y});G.hurt(r,e,e.max*(e.T.boss?c.boss:c.hit*(o.ab>0?3:1)),'dot');break;}}}},
  frost:{step(r,dt){const c=P.frost,a=r.s.range*c.a,b=r.s.range*c.b;
    for(const e of r.e){if(e.dead||e.T.boss||flies(e))continue;if(e.d<b&&e.d>a){e.icy=1;if(free(e)&&!e.T.heavy&&!(e.T.stop&&e.d<=e.T.stop+.5))shift(e,e.sp*c.slow*dt);}
      else if(e.icy===1&&e.d<=a){e.icy=2;e.sh=Math.max(e.sh,0)+c.sh;fx({k:'shell',x:e.x,y:e.y});}}}},
- dark:{step(r,dt){const c=P.dark,o=r.op,see=o.see=Math.max(c.min,r.s.range*c.see);o.A=((o.A||0)+c.spin*dt)%TAU;
-   for(const e of r.e){if(e.dead)continue;if(e.d>see&&e.d<=r.s.range*1.05&&!e.T.lurk&&Math.abs(adiff(o.A,e.a))<c.w){if(!(e.rv>r.t))fx({k:'found',x:e.x,y:e.y,r:e.sz});e.rv=r.t+c.keep;}
+ dark:{step(r,dt){const c=P.dark,o=r.op,see=o.see=o.ab>0?r.s.range*1.05:Math.max(c.min,r.s.range*c.see)*(o.ae?.6:1);o.A=((o.A||0)+c.spin*dt)%TAU;
+   for(const e of r.e){if(e.dead)continue;if(!o.ae&&e.d>see&&e.d<=r.s.range*1.05&&!e.T.lurk&&Math.abs(adiff(o.A,e.a))<c.w){if(!(e.rv>r.t))fx({k:'found',x:e.x,y:e.y,r:e.sz});e.rv=r.t+c.keep;}
      const hide=!e.T.boss&&!e.evt&&e.d>see&&!(e.rv>r.t);
      if(hide){if(!(e.gh>0)){e.gh=1;e.dk=1;}}else if(e.dk){e.dk=0;e.gh=0;}}}},
- wells:{step(r,dt){const c=P.wells,o=r.op,R=r.s.range*c.f;if(!o.we)o.we=[0,1].map(i=>({a:.5+i*Math.PI,t:0,n:0,z:0}));
+ wells:{step(r,dt){const c=P.wells,o=r.op,N=c.n*(o.ae?2:1),R=r.s.range*c.f;if(!o.we)o.we=[0,1].map(i=>({a:.5+i*Math.PI,t:0,n:0,z:0}));
    for(const w of o.we){w.a+=c.spin*dt;w.x=Math.cos(w.a)*R;w.y=Math.sin(w.a)*R;w.n=0;if(w.z>0)w.z-=dt;}
    for(const e of r.e){if(e.dead)continue;
      if(e.gw!==undefined){const w=o.we[e.gw];if(!w||!free(e)){e.gw=undefined;continue;}w.n++;e.go+=2.4*dt;const q=Math.min(3.5+w.n*.9,c.r*.75);go(e,w.x+Math.cos(e.go)*q,w.y+Math.sin(e.go)*q);e.cd=Math.max(e.cd,.5);}
      else if(e.fl>0){e.fl-=dt;if(free(e)&&e.d>14&&!(e.T.stop&&e.d<=e.T.stop+.5))shift(e,-c.v*dt);}
-     else if(!e.gq&&!e.T.boss&&!e.T.heavy&&e.k!=='breaker'&&free(e))for(let i=0;i<2;i++){const w=o.we[i];if(!(w.z>0)&&w.n<c.n&&near(w,e,c.r)){e.gw=i;e.go=Math.atan2(e.y-w.y,e.x-w.x);w.n++;break;}}}
-   o.we.forEach((w,i)=>{if(!w.n){w.t=0;return;}w.t+=dt;if(w.t>=c.hold||w.n>=c.n&&w.t>1.5)OP.fling(r,i);});}},
- lens:{step(r,dt){const c=P.lens,o=r.op,R=r.s.range;o.A=((o.A||0)+c.spin*dt)%TAU;if(!o.le)o.le=[0,1,2].map(()=>({z:0}));
-   o.le.forEach((l,i)=>{const a=o.A+i*TAU/c.n;l.x=Math.cos(a)*R*c.f;l.y=Math.sin(a)*R*c.f;if(l.z>0)l.z-=dt;});
-   for(const e of r.e)if(!e.dead)e.ln=o.le.some(l=>!(l.z>0)&&near(l,e,R*c.r))?1:0;}}
+     else if(!e.gq&&!e.T.boss&&!e.T.heavy&&e.k!=='breaker'&&free(e))for(let i=0;i<2;i++){const w=o.we[i];if(!(w.z>0)&&w.n<N&&near(w,e,c.r)){e.gw=i;e.go=Math.atan2(e.y-w.y,e.x-w.x);w.n++;break;}}}
+   o.we.forEach((w,i)=>{if(!w.n){w.t=0;return;}w.t+=dt;if(w.t>=c.hold||w.n>=N&&w.t>1.5)OP.fling(r,i,o.ae);});}},
+ lens:{step(r,dt){const c=P.lens,o=r.op,R=r.s.range,Q=R*c.r*(o.ab>0?1.7:1);o.A=((o.A||0)+c.spin*dt)%TAU;if(!o.le)o.le=[0,1,2].map(()=>({z:0}));
+   o.le.forEach((l,i)=>{const a=o.A+i*TAU/c.n;l.x=Math.cos(a)*R*c.f;l.y=Math.sin(a)*R*c.f;if(o.ae)l.z=.15;if(l.z>0)l.z-=dt;});
+   for(const e of r.e)if(!e.dead)e.ln=o.le.some(l=>!(l.z>0)&&near(l,e,Q))?1:0;}}
 };
 /* een put laat alles los; over = overbelast door een Breaker */
 OP.fling=(r,i,over)=>{const w=r.op.we[i];for(const e of r.e)if(e.gw===i){e.gw=undefined;e.gq=1;if(e.dead)continue;e.fl=P.wells.fling*(over?1.4:1);if(over)e.atk*=1.3;}w.t=0;w.n=0;w.z=P.wells.rest;fx({k:'fling',x:w.x,y:w.y,r:P.wells.r});};
 /* een ander gebied tijdens het gevecht (Expedition): alles van het oude gebied gaat van de vijanden af */
-OP.enter=(r,a)=>{const o=r.op;o.a=a;o.re=o.we=o.le=o.see=undefined;o.A=0;for(const e of r.e){if(e.dk){e.dk=0;e.gh=0;}e.rd=e.gw=e.icy=undefined;e.rv=e.ln=e.fl=e.opn=0;if(e.on||e.st===4&&(e.k==='leech'||e.k==='eclipse')){e.on=e.lk=0;e.st=3;e.face=undefined;if(e.v0)X.speed(e,e.v0);}}r.dirty=true;};
+OP.enter=(r,a)=>{const o=r.op;o.a=a;o.re=o.we=o.le=o.see=undefined;o.A=o.ab=0;o.ae=null;for(const e of r.e){if(e.dk){e.dk=0;e.gh=0;}e.rd=e.gw=e.icy=undefined;e.rv=e.ln=e.fl=e.opn=0;if(e.on||e.st===4&&(e.k==='leech'||e.k==='eclipse')){e.on=e.lk=0;e.st=3;e.face=undefined;if(e.v0)X.speed(e,e.v0);}}r.dirty=true;};
 /* extra schade in combat.js, voor elke soort schade behalve naschade */
 OP.mul=(r,e)=>e.rv>r.t?1.5:e.ln?P.lens.mul:1;
 

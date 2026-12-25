@@ -8,11 +8,11 @@
   ART.hauler = (g, c) => { path(g, [1.35, 0, .85, .6, -1.1, .6, -1.35, .3, -1.35, -.3, -1.1, -.6, .85, -.6]); g.closePath(); F(g, c[1]); E(g, c[0], .12); for (const x of [-.8, -.18]) { g.beginPath(); g.rect(x, -.34, .46, .68); F(g, '#0f2a23'); E(g, c[0], .08); poly(g, 4, .14, 0, x + .23, 0); F(g, '#ffd166'); } path(g, [.6, -.25, .95, 0, .6, .25]); E(g, c[2], .1); };
 
   const tone = (f, f2, t, type, v, at = 0) => { const ac = L.ac(), n = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), n + t); g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .012); g.gain.exponentialRampToValueAtTime(.0001, n + t); o.connect(g); g.connect(L.out ? L.out() : ac.destination); o.start(n); o.stop(n + t + .02); };
-  const SND = { siege: () => { tone(82, 62, .7, 'triangle', .16); tone(123, 92, .7, 'sine', .08, .12); }, rival: () => [196, 185, 147].forEach((f, i) => tone(f, f, .3, 'triangle', .1, i * .14)), convoy: () => [587, 784].forEach((f, i) => tone(f, f, .2, 'triangle', .07, i * .12)), volley: () => tone(120, 48, .45, 'triangle', .16), catch: () => tone(880, 1175, .16, 'triangle', .06) };
+  const SND = { area: () => { tone(147, 110, .6, 'triangle', .12); tone(220, 294, .5, 'sine', .06, .18); }, siege: () => { tone(82, 62, .7, 'triangle', .16); tone(123, 92, .7, 'sine', .08, .12); }, rival: () => [196, 185, 147].forEach((f, i) => tone(f, f, .3, 'triangle', .1, i * .14)), convoy: () => [587, 784].forEach((f, i) => tone(f, f, .2, 'triangle', .07, i * .12)), volley: () => tone(120, 48, .45, 'triangle', .16), catch: () => tone(880, 1175, .16, 'triangle', .06) };
   const play = n => { if (!SND[n] || document.hidden || LK.quiet || !L || !L.ready()) return; try { SND[n](); } catch (e) { } }, ring = (a, r, c, l = .4, n = 6) => BT.d.pop({ k: 'ring', x: a.x, y: a.y, r, n, c, l, w: 1.8 });
   /* true = afgehandeld, events-draw.js doet dan niets meer */
   LKUI.eventMore = a => {
-    if (a.k === 'start') { play(a.ev); return false; }
+    if (a.k === 'start') { play(LK.AE && a.ev.startsWith('a_') ? 'area' : a.ev); return false; }
     if (a.k === 'volley') { play('volley'); ring(a, 9, '#ff8a5c', .4); push(a.x, a.y, .9, '#ff8a5c', 50); return true; }
     if (a.k === 'catch') { play('catch'); ring(a, 8, '#7fe0c4', .35, 4); return true; }
     if (a.k === 'wall') { ring(a, 12, '#ff5d73', .5); return true; }
