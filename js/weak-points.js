@@ -8,11 +8,11 @@ const K=BT.WK={w:20,wait:1.2,open:8,hp:.03,        /* vanaf deze wave; open = ec
   boss:{t:4,mul:1.6},titan:{t:5,mul:1.8}};         /* t = seconden stil, mul = maal schade in die tijd */
 D.EN.weak={n:'Weak Point',hp:1,atk:0,spd:0,size:2.4,sides:4,col:'#8dffb8',cash:0,coin:0,no:1,nw:1,sub:1,heavy:1,stop:1,d:'Destroy it in time to stun the boss.'};
 const busy=e=>e.gh>0||e.sh>50||e.st===2||e.st===4||e.ti&&(e.ti.enter>0||e.ti.sh>0);
-function open(r,e){const o=add(r,r.bt,'weak',e.a,e.d,1);if(!o)return;const p=FL.pace();o.hp=o.max=e.max*K.hp;o.own=e;o.late=true;o.elc=1;o.sp=0;o.q=o.T0=K.open*p;e.wk=o;place(o,0);
+function open(r,e){const o=add(r,r.bt,'weak',e.a,e.d,1);if(!o)return;const p=FL.pace();o.hp=o.max=e.max*K.hp;o.own=e;o.late=true;o.elc=1;o.sp=0;o.q=o.T0=K.open*p;e.wk=o;place(r,o,0);
   const z=G.S.btSeen||(G.S.btSeen={});if(!z.weak){z.weak=1;note('Weak point','Tap it to stun the boss and deal more damage','#8dffb8');}}
-/* aan de buitenkant van de boss, heen en weer */
-function place(o,t){const e=o.own,a=e.a+.85*Math.sin(t*1.1),m=e.ti?e.sz*1.55+3:e.sz*2.5+3,x=e.x+Math.cos(a)*m,y=e.y+Math.sin(a)*m;o.d=Math.max(6,Math.hypot(x,y));turn(o,Math.atan2(y,x));}
-ACT.weak=(r,o,dt)=>{const e=o.own;o.cd=9;if(!e||e.dead){o.dead=true;return;}o.q-=dt;o.left=Math.max(0,o.q/o.T0);place(o,(o.T0-o.q)/FL.pace());
+/* aan de buitenkant van de boss, heen en weer. Valt dat buiten het bereik van de toren, dan aan de binnenkant: hij moet altijd te raken zijn */
+function place(r,o,t){const e=o.own,m=e.ti?e.sz*1.55+3:e.sz*2.5+3;if(e.d+m>r.s.range*.96)o.in=1;const a=e.a+(o.in?Math.PI:0)+.85*Math.sin(t*1.1),x=e.x+Math.cos(a)*m,y=e.y+Math.sin(a)*m;o.d=Math.max(6,Math.hypot(x,y));turn(o,Math.atan2(y,x));}
+ACT.weak=(r,o,dt)=>{const e=o.own;o.cd=9;if(!e||e.dead){o.dead=true;return;}o.q-=dt;o.left=Math.max(0,o.q/o.T0);place(r,o,(o.T0-o.q)/FL.pace());
   if(o.q<=0){o.dead=true;e.wk=null;if(e.ti)e.ti.cd=0;}};
 function stun(r,e){const c=e.ti?K.titan:K.boss;e.wk=null;e.wkT=e.wkD=c.t;if(e.ti){e.ti.cast=e.ti.run=null;}if(e.bs){e.bs.cast=0;e.bs.run=null;e.rm=0;e.st=0;e.sh=0;}
   sfx({k:'broken',x:e.x,y:e.y,c:'#8dffb8'});note('Stunned','','#8dffb8');}
