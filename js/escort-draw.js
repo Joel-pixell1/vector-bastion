@@ -1,4 +1,4 @@
-/* VECTOR BASTION - beeld bij escort.js. Laden na supply-draw.js, voor ui.js. Tekent alleen. */
+/* VECTOR BASTION - beeld bij escort.js. Laden na events-more-draw.js: die zet LKUI.eventMore, en wat hier staat komt eroverheen. Tekent alleen. */
 (() => {
   const TAU = Math.PI * 2, { G, BT, OP } = LK, { ART, COL, SIDES, poly, path, line } = BT.d, CY = '#7cf0ff', pop = o => BT.d.pop(o);
   COL.escort = ['#8fa9c0', '#0b1119', '#cfe0ee']; SIDES.escort = 4;

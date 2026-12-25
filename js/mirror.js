@@ -4,7 +4,7 @@
 (function(root){
 'use strict';
 const LK=root.LK,D=LK.D,G=LK.G,BT=LK.BT,FL=LK.FL,{add,note,turn,shotAt,ACT}=BT.api,{DO,NAME,TIP,TELL,sfx}=BT.TX;
-const K=BT.MI={at:100,again:350,step:200,t:9,off:.8,hp:.01,every:1.1,n:5,atk:.16,cap:.018,stun:2.5,tell:1.4};   /* t en every in echte seconden; at = diepte van de eerste keer, daarna vanaf again elke step */
+const K=BT.MI={at:100,again:350,step:200,t:9,off:.8,hp:.01,every:1.1,n:5,atk:.16,cap:.018,stun:2.5,tell:1.4,side:1.45};   /* t en every in echte seconden; at = diepte van de eerste keer, daarna vanaf again elke step */
 D.EN.mirror={n:'Mirror Image',hp:1,atk:1,spd:0,size:5,sides:6,col:'#c9d6ff',cash:0,coin:0,no:1,nw:1,sub:1,heavy:1,stop:1,d:'A copy of a Titan. It breaks when you target the real one.'};
 NAME.mir='Mirror Image';TIP.mir='Tap the one with the solid core';TELL.mir=()=>K.tell;
 {const f=BT.extra;BT.extra=n=>{const l=f(n),q=Math.floor(n/50)*50;return q===K.at?[...l,'mir']:q>=K.again&&(q-K.again)%K.step===0?['mir',...l.slice(0,1)]:l;};}
@@ -13,8 +13,9 @@ NAME.mir='Mirror Image';TIP.mir='Tap the one with the solid core';TELL.mir=()=>K
 const live=(r,e)=>r.e.filter(o=>o.k==='mirror'&&!o.dead&&o.own===e),gone=(r,e)=>{for(const o of live(r,e)){o.dead=true;sfx({k:'mirror',x:o.x,y:o.y,c:e.ti.c});}};
 function crack(r,e){gone(r,e);e.ti.run=null;e.ti.cd=BT.TK.rest*.8;e.wkT=e.wkD=K.stun;if(r.tgt&&r.tgt.k==='mirror')r.tgt=null;sfx({k:'broken',x:e.x,y:e.y,c:e.ti.c});note('Illusion broken','','#8dffb8');}
 DO.mir=(r,e)=>{
-  const p=FL.pace(),slot=Math.floor(G.rnd()*3)-1;
-  turn(e,e.a+slot*K.off);const b=e.a-slot*K.off;if(r.tgt===e)r.tgt=null;
+  const p=FL.pace(),slot=Math.floor(G.rnd()*3)-1,dn=x=>Math.atan2(Math.sin(x-Math.PI/2),Math.cos(x-Math.PI/2));   /* dn = hoek vanaf recht onder */
+  /* boven zitten de boss bar en de knoppen: alle drie blijven daar vandaan */
+  const b=Math.PI/2+Math.max(-K.side,Math.min(K.side,dn(e.a)));turn(e,b+slot*K.off);if(r.tgt===e)r.tgt=null;
   for(let i=-1;i<=1;i++){if(i===slot)continue;const o=add(r,r.bt,'mirror',b+i*K.off,Math.max(8,e.d-.4),1);if(!o)break;o.hp=o.max=e.max*K.hp;o.own=e;o.off=(i-slot)*K.off;o.sz=e.sz;o.elc=1;o.sp=0;o.cd=9;sfx({k:'mirror',x:o.x,y:o.y,c:e.ti.c});}
   sfx({k:'mirror',x:e.x,y:e.y,c:e.ti.c});
   e.ti.run={k:'mir',t:K.t*p,q:.6*p,i:0,f:(r,e,dt,R)=>{
