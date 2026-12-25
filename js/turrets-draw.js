@@ -16,7 +16,7 @@
   const corners = (g, x, y, u, c, a, w = 1.4) => { g.beginPath(); for (let i = 0; i < 4; i++) { const sx = i & 1 ? 1 : -1, sy = i & 2 ? 1 : -1; g.moveTo(x + sx * u, y + sy * u * .45); g.lineTo(x + sx * u, y + sy * u); g.lineTo(x + sx * u * .45, y + sy * u); } line(g, c, w, a); };
   /* ---------- OP DE GROND ---------- */
   { const f = LKUI.ground; LKUI.ground = (view, g, z, R, t, dt) => { if (f) f(view, g, z, R, t, dt); const r = live(); if (!r) return; const u = Math.max(9, Math.min(15, R * .052)), l = r.tu || [];
-    g.save(); g.lineCap = 'butt'; g.lineJoin = 'miter'; for (let i = 0; i < TR.n(); i++) { const p = TR.at(r, i), x = p.x * z, y = p.y * z, q = l[i], me = open && open.i === i;
+    g.save(); g.lineCap = 'butt'; g.lineJoin = 'miter'; for (let i = 0; i < TR.n(r); i++) { const p = TR.at(r, i), x = p.x * z, y = p.y * z, q = l[i], me = open && open.i === i;
       if (!q) { const can = r.cash >= TR.cost(r, i); corners(g, x, y, u, can || me ? '#8fd8ff' : '#5d7083', me ? 1 : can ? .7 : .35); if (can || me) { g.beginPath(); g.moveTo(x - u * .3, y); g.lineTo(x + u * .3, y); g.moveTo(x, y - u * .3); g.lineTo(x, y + u * .3); line(g, '#8fd8ff', 1.4, me ? 1 : .6); } continue; }
       const off = q.off > 0, k = off ? { c: '#5d6675' } : KIND[q.k]; if (me || q.k === 'frost' && !off) { g.beginPath(); g.arc(x, y, TR.reach(r, q) * z, 0, TAU); if (q.k === 'frost') fill(g, k.c, q.on ? .055 : .03); line(g, k.c, 1, me ? .6 : .16); }
       poly(g, 8, u * 1.15, TAU / 16, x, y); fill(g, INK, 1); line(g, k.c, 1.7, .95);
@@ -31,7 +31,7 @@
   const options = (r, i) => { const q = (r.tu || [])[i]; if (!q) return Object.values(KIND).map(k => ({ id: k.id, n: k.n, c: k.c, v: TR.cost(r, i), d: k.d }));
     const k = KIND[q.k], v = TR.cost(r, i); return [...(v ? [{ id: 'up', n: 'Level ' + (q.l + 1), c: k.c, v }] : []), { id: 'sell', n: 'Remove', c: '#8b96a8', get: (q.pay || 0) * TR.K.back }]; };
   { const f = LKUI.drawBattle; LKUI.drawBattle = (view, r, time, dt, speed) => { f(view, r, time, dt, speed); boxes = []; if (!open) return; if (!view.w || !live() || r !== open.r) { open = null; return; } if ((open.t += dt > 0 ? dt : 0) > 9) { open = null; return; }
-    const { g, w, h, d } = view, z = Math.min(w, h) * .43 / r.s.range, p = TR.at(r, open.i), l = options(r, open.i), W = 74, H = 66, gap = 6, all = l.length * W + (l.length - 1) * gap, cx = Math.max(all / 2 + 8, Math.min(w - all / 2 - 8, w / 2 + p.x * z)), top = h / 2 + p.y * z - H - 26, up = p.y < 0 && (w >= 800 || top > 130) ? -1 : 1, y0 = h / 2 + p.y * z + (up < 0 ? -H - 26 : 26);
+    const { g, w, h, d } = view, z = Math.min(w, h) * .43 / r.s.range, p = TR.at(r, open.i), l = options(r, open.i), W = 74, H = 66, gap = 6, all = l.length * W + (l.length - 1) * gap, cx = Math.max(all / 2 + 8, Math.min(w - all / 2 - 8, w / 2 + p.x * z)), top = h / 2 + p.y * z - H - 26, up = p.y < 0 && (w >= 800 || top > 130) || h / 2 + p.y * z + 26 + H > h - 54 ? -1 : 1, y0 = h / 2 + p.y * z + (up < 0 ? -H - 26 : 26);
     font = font || cond(); g.save(); g.setTransform(d, 0, 0, d, 0, 0); g.globalAlpha = 1; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'miter';
     l.forEach((o, i) => { const x = cx - all / 2 + i * (W + gap), can = o.id === 'sell' || r.cash >= o.v, c = can ? o.c : '#5d6675'; g.globalAlpha = 1; g.beginPath(); g.rect(x, y0, W, H); fill(g, '#0b1018', .96); line(g, c, 1.3, can ? .9 : .5); SIGN[o.id](g, x + W / 2, y0 + 17, 9); line(g, c, 1.6, 1);
       g.globalAlpha = 1; g.fillStyle = can ? '#e8eef7' : '#7d8796'; g.font = '600 14px ' + font; g.fillText(o.n, x + W / 2, y0 + 37); g.fillStyle = can ? '#ffd98a' : '#7d8796'; g.fillText(o.id === 'sell' ? '+' + num(o.get) : num(o.v), x + W / 2, y0 + 54); boxes.push({ x, y: y0, w: W, h: H, id: o.id, can }); });
@@ -40,7 +40,7 @@
   document.addEventListener('click', e => { if (e.target.id !== 'cv') { if (open && !e.target.closest('[data-act]')) open = null; return; } const r = live(); if (!r) { open = null; return; }
     const b = e.target.getBoundingClientRect(), X = e.clientX - b.left, Y = e.clientY - b.top, stop = () => { e.stopPropagation(); e.preventDefault(); };
     if (open) { const o = boxes.find(o => X >= o.x && X <= o.x + o.w && Y >= o.y && Y <= o.y + o.h); if (o) { stop(); if (!o.can) { say('no'); return; } const i = open.i; if (o.id === 'sell' ? TR.sell(r, i) : TR.build(r, i, o.id)) say(o.id === 'sell' ? 'tab' : 'buy'); open = null; return; } }
-    const z = Math.min(b.width, b.height) * .43 / r.s.range, x = X - b.width / 2, y = Y - b.height / 2; let hit = -1, bd = 24; for (let i = 0; i < TR.n(); i++) { const p = TR.at(r, i), v = Math.hypot(p.x * z - x, p.y * z - y); if (v < bd) { bd = v; hit = i; } }
+    const z = Math.min(b.width, b.height) * .43 / r.s.range, x = X - b.width / 2, y = Y - b.height / 2; let hit = -1, bd = 24; for (let i = 0; i < TR.n(r); i++) { const p = TR.at(r, i), v = Math.hypot(p.x * z - x, p.y * z - y); if (v < bd) { bd = v; hit = i; } }
     if (hit < 0) { open = null; return; }
     /* een vijand die er vlakbij loopt, gaat voor */
     if (!open) for (const o of r.e) if (!o.dead && Math.hypot(o.x * z - x, o.y * z - y) < Math.min(bd, 10)) return;

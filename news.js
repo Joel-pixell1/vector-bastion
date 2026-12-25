@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 30, t: 'New mode: Garrison', l: ['From level 12. Your tower is weaker, but six turrets do the work. Choose it under Operations.'] },
     { n: 29, t: 'New: Turrets', l: ['From level 7, tap a marked spot on the battlefield to build a Gunner, Frost or Collector.', 'From wave 28, the Saboteur goes for your turrets and shuts them down. Destroy it first.'] },
     { n: 28, t: 'New tower: Howitzer', l: ['Opens at 7 marks. Its shells land where most enemies are. Tap an enemy to aim there.'] },
     { n: 27, t: 'Smoother battles', l: ['Every battle now has its own order of events, and bosses that shoot keep their distance.'] },
