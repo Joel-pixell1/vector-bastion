@@ -1,0 +1,221 @@
+/* VECTOR BASTION - de skill trees van de zeven wapens: alleen gegevens en vorm. Laden na combat.js, vóór weapon-cards.js.
+   Elke tree is één verhaal: een knoop bouwt voort op de knopen waar hij aan vastzit (die moeten allemaal minstens niveau 1 zijn).
+   Elke tree heeft een eigen vorm. shape = vorm van de knoop, edge = vorm van de lijn, size = [breedte, hoogte], core = plek van de kern.
+   knoop = [x, y, volgt uit (nummers, 0 = de kern), sleutel, naam, uitleg, wat het getal is, getal op niveau L]
+   Een aanvalsknoop heeft in plaats van de laatste twee één tegel: [naam, uitleg, waarde per niveau, hoogste niveau, notatie, prijsklasse].
+   Die tegel komt bij Weapon te staan zolang het wapen in de toren zit.
+   In het gevecht is v[sleutel] het niveau (0 tot 5, niet gekocht = undefined). De werking staat in weapon-cards.js. */
+(function(root){
+'use strict';
+const LK=root.LK,WT=LK.WT={},lin=(b,s)=>L=>b+s*L,pc=x=>Math.round(x*100)+'%',x1=n=>n.toFixed(1)+'x',s1=n=>n.toFixed(1)+' s',m1=n=>(Math.round(n*10)/10)+' m';
+
+/* wortels: een druppel wordt een stroom, een moeras, een hart */
+WT.venom={shape:'hex',edge:'root',size:[390,1480],core:[195,40],n:[
+ [195,150,[0],'splash','Splash','The drop bursts open. It leaves a puddle on the ground.','Puddle',L=>m1(5.4+.6*L)],
+ [58,262,[1],'spread','Creeping Venom','The puddle creeps on. Its stream runs farther through the row, to the enemies behind.','Stream',L=>'+'+12*L+' m'],
+ [332,262,[1],'contagion','Contagion','An infected enemy infects the enemies around it, those behind it first.','Reach',L=>m1(8+1.5*L)],
+ [195,286,[1],'a1','Venom Rounds','The tower dips its own shots in venom.',['Venom Rounds','Chance for a normal shot to infect its target.',lin(.02,.004),45,'p','B']],
+ [48,382,[2],'conf','Confluence','Puddles that touch flow together into one pool. A larger pool poisons harder.','Poison at full size',L=>'+'+20*L+'%'],
+ [195,410,[2,3],'carrier','Carriers','Infected enemies leak. They leave new puddles wherever they walk.','A puddle every',L=>s1(2.9-.3*L)],
+ [342,382,[3],'potency','Deep Infection','Every new infection adds a layer on top. More layers, more damage.','Layers',L=>''+(1+L)],
+ [62,502,[5],'geyser','Boiling Pool','Large pools boil over and spit new drops at enemies nearby.','Spits every',L=>s1(3.6-.3*L)],
+ [195,534,[5,6],'roots','Roots','The tower grows a root to every pool and drinks from it.','Repair for each pool',L=>(.05*L).toFixed(2)+'% / s'],
+ [328,502,[7],'burst','Rupture','An infected enemy that dies bursts and passes all its layers on.','Burst',L=>m1(8+L)],
+ [48,622,[8],'delta','Delta','A stream splits in two each time it passes an enemy.','New streams',L=>'up to '+(1+L)],
+ [342,622,[10],'a2','Corrosive Rounds','Ruptures taught the tower where the armor is thin.',['Damage to Infected','Normal shots deal more damage to infected enemies.',lin(1.02,.02),60,'x','D']],
+ [195,668,[11,9,10],'outbreak','Outbreak','Enemies that die in a pool feed it. A full pool ruptures and throws out four new puddles.','Rupture',L=>x1(1.6+.5*L)+' damage'],
+ [66,780,[13],'moat','Toxic Moat','The roots overflow. A ring of venom flows around the tower, slowing and infecting what comes close.','Width',L=>m1(4+.8*L)],
+ [324,780,[13],'shell','Living Shell','The tower absorbs the dead. Every 25 infected kills block one hit, up to 3.','Tower health',L=>'+'+7*L+'%'],
+ [54,898,[14],'bloom','Toxic Bloom','Where a stream ends, a bloom opens. It bursts and infects everything around it.','Bloom',L=>x1(.8+.3*L)+' damage'],
+ [336,898,[15],'mutate','Mutation','At full layers the venom mutates and eats the armor. The enemy takes more damage from tower and weapon.','Extra damage',L=>'+'+5*L+'%'],
+ [195,956,[16,17],'swamp','Living Swamp','Blooms and mutations share one heart. With each beat all pools rupture at once.','A beat every',L=>s1(13-L)],
+ [58,1072,[18],'under','Undertow','The heart pulls. Streams drag the enemies they pass back along the ground.','Pulled back',L=>m1(1+.6*L)],
+ [332,1072,[18],'host','Host','The strongest infected enemy becomes the host. It spreads its layers and part of its poison every second.','Spread damage',L=>pc(.3+.1*L)],
+ [195,1096,[18],'a3','Heartbeat Volley','The guns beat along with the swamp.',['Heartbeat Volley','Normal shots fired at infected enemies with every beat.',lin(2,.25),40,'i','B']],
+ [72,1212,[19],'flood','Flood','The swamp runs over. A wave of venom rolls over the field, all the way to the back.','A flood every',L=>s1(24-2*L)],
+ [318,1212,[20],'symb','Symbiosis','The tower lives on its hosts. Each infected enemy makes tower and weapon stronger, up to 25.','For each enemy',L=>'+'+(.4*L).toFixed(1)+'% damage'],
+ [195,1330,[22,23,21],'pandemic','Pandemic','The venom is everywhere. New enemies enter the field already infected.','Layers on arrival',L=>''+L]]};
+
+/* een bliksem: de stam springt van links naar rechts, de takken slaan uit */
+WT.tesla={shape:'dia',edge:'bolt',size:[390,1500],core:[195,40],n:[
+ [140,146,[0],'fork','Forked Lightning','The bolt splits up and reaches more enemies.','Extra jumps',L=>'+'+Math.ceil(L*.8)],
+ [262,216,[1],'static','Static Charge','Every enemy it hits stays charged for 2 seconds. Charged enemies are slower and take more damage from lightning.','Extra damage',L=>'+'+5*L+'%'],
+ [56,262,[1],'volt','Live Ground','The bolt runs into the ground. The spot stays charged and shocks whoever crosses it.','Shock',L=>pc(.1+.06*L)+' damage / s'],
+ [338,316,[2],'a1','Arc Rounds','The charge jumps over to the guns.',['Arc Rounds','Chance for a normal shot to arc to 2 enemies nearby.',lin(.02,.004),45,'p','B']],
+ [204,340,[2],'storm','Chain Reaction','A charged enemy that dies lets go of its charge in a new bolt.','New bolt',L=>pc(.25+.1*L)+' damage'],
+ [54,384,[3],'over','Overcharge','The core draws the charge back in. Every 4th bolt carries it all at once.','4th bolt',L=>x1(1.4+.35*L)+' damage'],
+ [150,466,[3,5],'pylon','Pylons','Charged ground grows into pylons that zap the enemies near them.','Pylons',L=>''+(1+(L>=3)+(L>=5))],
+ [52,560,[6],'focus','Closed Circuit','Jumps that run out of targets race back to the first enemy.','Each jump back',L=>pc(.15*L)+' damage'],
+ [276,526,[7],'net','Tesla Grid','Lightning closes the gaps between the pylons.','Between pylons',L=>pc(.2+.14*L)+' damage / s'],
+ [124,652,[8],'grid','Shield Coil','The circuit also feeds the tower. It charges a shield that blocks one hit, up to 3.','A shield every',L=>s1(20-2*L)],
+ [252,646,[8,9],'ball','Ball Lightning','Too much power for the wires. The core throws out ball lightning that drifts and zaps.','A ball every',L=>s1(9-.8*L)],
+ [342,736,[9],'a2','Conductive Rounds','Charged enemies draw the bullets in.',['Critical Hits on Charged','Extra critical chance of normal shots on charged enemies.',lin(.02,.005),40,'p','B']],
+ [186,770,[10,11],'thunder','Thunderstorm','The charge fills the sky. Lightning strikes every enemy in range at once.','A strike every',L=>s1(18-1.4*L)],
+ [58,854,[13],'aura','Storm Wall','The storm closes a ring around the tower. It slows and shocks what comes close.','Ring',L=>pc(.2+.08*L)+' damage / s'],
+ [278,872,[13],'magnet','Magnetic Field','Ball lightning becomes magnetic and drags enemies along.','Pull',L=>m1(1+.8*L)+' / s'],
+ [156,966,[15],'rail','Rail Strike','The field becomes a barrel. A straight bolt shoots through everything on its line.','A strike every',L=>s1(11-L)],
+ [48,974,[14],'emp','Pulse','The storm knocks out every engine. A thunderstorm leaves all enemies stunned.','Stun',L=>s1(.2+.15*L)],
+ [58,1094,[17],'a3','Storm Drive','While the enemy stands still, the guns turn faster.',['Storm Drive','Extra attack speed for 4 seconds after a thunderstorm.',lin(.1,.02),45,'p','B']],
+ [304,1010,[16],'rod','Lightning Rod','Every bolt looks for the strongest enemy it passed and strikes it once more.','Extra strike',L=>pc(.3+.14*L)+' damage'],
+ [204,1100,[16,19],'loop','Feedback Loop','A bolt gains power with every jump.','For each jump',L=>'+'+4*L+'%'],
+ [92,1204,[20,18],'god','Storm Core','The core is a storm. More bolts leave it with every strike.','Extra bolts',L=>(L*.4).toFixed(1)],
+ [262,1222,[21],'eye','Eye of the Storm','A storm cloud breaks loose. It crosses the field and strikes what is under it.','Cloud',L=>pc(.4+.12*L)+' damage'],
+ [58,1322,[21],'superc','Supercharge','Every charged enemy feeds the coil, up to 10. It recharges faster.','For each enemy',L=>'+'+L+'% speed'],
+ [196,1372,[22,23],'perp','Perpetual Storm','A storm that feeds itself. Each charged enemy that dies brings the next thunderstorm closer.','Closer by',L=>(.12*L).toFixed(2)+' s']]};
+
+/* een vlam: begint onderaan bij de kern, wordt breed en loopt boven in een punt uit */
+WT.inferno={shape:'pent',edge:'flame',size:[390,1450],core:[195,1392],n:[
+ [195,1276,[0],'scorch','Burning Ground','The flame sets the ground on fire.','Fire',L=>pc(.1+.05*L)+' damage / s'],
+ [104,1172,[1],'blue','Blue Flame','Fire from the ground feeds the flame. It burns hotter.','Burn damage',L=>'+'+8*L+'%'],
+ [286,1172,[1],'wild','Wildfire','A burning enemy that dies sets everything around it on fire.','Reach',L=>m1(7+1.4*L)],
+ [195,1120,[1],'a1','Incendiary Rounds','The guns fire through the flame.',['Incendiary Rounds','Chance for a normal shot to set its target on fire.',lin(.02,.004),45,'p','B']],
+ [56,1052,[2],'heat','White Heat','The longer an enemy burns, the hotter it gets.','At most',L=>(1.3+.2*L).toFixed(1)+'x damage'],
+ [195,1000,[2,3],'hell','Spreading Fire','Fires on the ground keep growing for as long as they burn.','Burns for',L=>s1(4+.5*L)],
+ [334,1052,[3],'back','Backdraft','The fire inside enemies builds up until all of them explode.','Explosions every',L=>s1(11-.8*L)],
+ [48,930,[5],'twin','Second Burner','White heat needs two mouths. Another flame opens on the other side.','Second flame',L=>pc(.35+.12*L)+' damage'],
+ [195,884,[6],'smoke','Smoke Screen','Fires that go out leave smoke. Enemies inside lose their way and slow down.','Smoke lasts',L=>s1(2+.6*L)],
+ [342,930,[6,7],'whirl','Fire Whirl','The explosions pull the fire up into a whirl that walks from enemy to enemy.','A whirl every',L=>s1(12-L)],
+ [48,808,[8],'a2','Heat Rush','The hotter the barrels, the faster they turn.',['Heat Rush','Attack speed for every burning enemy, up to 20.',lin(.005,.0008),40,'p2','B']],
+ [276,808,[9,10],'erupt','Eruption','The ground gives way. Pillars of fire burst out under your enemies.','Pillars',L=>''+(2+L)],
+ [136,742,[8,12],'ring','Firestorm','Both flames never stop. They turn around the tower and reach farther.','Reach',L=>'+'+3*L+'%'],
+ [342,696,[12],'ember','Ash Armor','Ash of burned enemies settles on the tower and catches damage.','For each enemy',L=>(.15*L).toFixed(2)+'% of health'],
+ [56,640,[13],'vein','Magma Veins','Every eruption tears the ground open, from the tower to the enemy. The crack keeps burning.','Crack',L=>pc(.25+.1*L)+' damage / s'],
+ [300,580,[14],'soft','Molten Armor','White-hot armor runs off. Enemies that burn for 3 seconds take more damage from tower and weapon.','Extra damage',L=>'+'+5*L+'%'],
+ [334,464,[16],'a3','Slag Rounds','Shots that hit molten armor make it splash.',['Slag Rounds','Normal shots on enemies that burn for 3 seconds splash for part of their damage.',lin(.1,.015),40,'p','D']],
+ [70,518,[15],'fwall','Wall of Fire','The cracks close into a circle. A wall of fire burns everything that walks through it.','A wall every',L=>s1(20-1.6*L)],
+ [190,512,[15,16],'oxy','Oxygen','Fire that breathes grows. Every burning enemy makes the flame wider, up to 20.','For each enemy',L=>'+'+(.4*L).toFixed(1)+'°'],
+ [130,404,[18,19],'flare','Living Fire','All fire becomes one. With every breath, all burning ground bursts at the same time.','A breath every',L=>s1(14-L)],
+ [266,376,[20],'temp','Core Temperature','The tower heats up while enemies burn, and cools down when nothing does.','At most',L=>'+'+7*L+'% damage'],
+ [106,290,[20],'gust','Feeding Whirl','A whirl grows with every enemy that dies near it and lives longer.','For each enemy',L=>'+'+(3+L)+'% size'],
+ [250,260,[21],'volcano','Volcano','The pressure finds a way out. The core throws molten rock over the whole field.','Rocks',L=>''+(4+2*L)],
+ [180,140,[22,23],'sunfire','Sunfire','The next breath reaches everything. It sets every enemy in range on fire.','Blast',L=>x1(1.5+.5*L)+' damage']]};
+
+/* een prisma: licht valt binnen, breekt in drie stralen die recht naar beneden lopen en komt weer samen in de lens */
+WT.prism={shape:'tri',edge:'beam',size:[390,1430],core:[195,40],n:[
+ [195,150,[0],'split','Refraction','The beam breaks on its target and hits 2 enemies nearby.','Split beams',L=>pc(.2+.08*L)+' damage'],
+ [62,262,[1],'melt','Meltdown','A target that dies in the beam bursts from the heat.','Burst',L=>x1(.8+.3*L)+' damage'],
+ [328,262,[1],'crystal','Crystals','Broken light hardens into crystals on the field. Each one fires a beam of its own.','Crystals',L=>''+(1+(L>=3)+(L>=5))],
+ [195,262,[1],'a1','Refracting Rounds','Shots break on their target, just like the light.',['Refracting Rounds','Chance for a normal shot to break into 2 more shots.',lin(.02,.004),45,'p','B']],
+ [62,376,[2],'memo','Heat Memory','The heat of a burst target flows into the next one.','Heat kept',L=>pc(.18*L)],
+ [195,376,[2,3],'pierce','Piercing Light','The beam no longer stops. It hits everything behind its target.','Behind the target',L=>pc(.25+.12*L)+' damage'],
+ [328,376,[3],'burst','Crystal Burst','Crystals no longer fade. They burst into shards.','Shards',L=>x1(1+.5*L)+' damage'],
+ [62,490,[5],'lens','Merging Lens','All that heat needs one focus. Beams without a target join the strongest one.','Each joined beam',L=>'+'+pc(.5+.14*L)+' damage'],
+ [195,490,[6],'mirror','Mirror Shell','Light bends around the tower. An enemy that hits the tower is hit by its own light.','Sent back',L=>(.6*L).toFixed(1)+'% of its health'],
+ [328,490,[7],'garden','Crystal Garden','Shards take root. Two more crystals grow, and light runs between them.','Light between crystals',L=>pc(.2+.1*L)+' damage'],
+ [62,604,[8],'a2','Focal Rounds','The guns aim where the light is.',['Damage in the Beam','Normal shots deal more damage to the target of the beam.',lin(1.03,.03),60,'x','D']],
+ [195,604,[8,9],'sweep','Full Sweep','The lens turns. One beam sweeps all the way around.','A sweep every',L=>s1(17-1.2*L)],
+ [328,604,[10],'glass','Molten Ground','The ground melts where the beam rests and keeps burning.','Molten ground',L=>pc(.15+.08*L)+' damage / s'],
+ [195,718,[12],'disco','Kaleidoscope','The crystals join the sweep. It turns with 3 beams.','Sweep',L=>x1(2.5+.4*L)+' damage'],
+ [62,718,[11],'hue','Color Shift','The beam changes color every 3 seconds: red hits harder, green splits farther, blue slows down.','Red light',L=>'+'+6*L+'% damage'],
+ [328,718,[13],'reson','Resonance','Crystals ring along with the beam. At full heat they all strike its target together, every 2 seconds.','Each crystal',L=>x1(.4+.2*L)+' damage'],
+ [195,832,[15,14,16],'sun','Solar Lance','Three rays become one. At full heat the beam is a lance that hits everything on its line.','Lance',L=>(1+.08*L).toFixed(2)+'x damage'],
+ [328,900,[17],'after','Afterimage','The lance burns itself into the air. Every sweep comes back after a second.','Second sweep',L=>pc(.2+.12*L)+' damage'],
+ [195,948,[17],'a3','Light Drive','Every shot adds light to the beam.',['Beam Heat per Shot','Seconds of heat that a normal shot adds to the beam on the same target.',lin(.02,.006),40,'s2','B']],
+ [62,900,[17],'store','Stored Light','A beam without a target saves its light and lets it all go on the next one.','Stored',L=>'up to '+x1(1+.8*L)+' damage'],
+ [62,1040,[20],'spect','Spectrum','Every split beam splits once more.','Second split',L=>pc(.1+.07*L)+' damage'],
+ [328,1040,[18],'halo','Halo','The light closes into a ring at the edge of your range. It cuts every enemy that crosses it.','Ring',L=>x1(.8+.35*L)+' damage'],
+ [195,1130,[21,22],'blind','Blinding Light','The sweep is too bright to look at. Enemies stand still.','Blind for',L=>s1(.4+.2*L)],
+ [195,1270,[23,19],'nova','Supernova','An enemy that dies in the lance becomes a star for one moment.','Explosion',L=>x1(3+L)+' damage']]};
+
+/* een ijskristal: cellen die aan elkaar vastgroeien, zonder lijnen */
+WT.cryo={shape:'cell',edge:'none',size:[390,1290],core:[195,72],n:[
+ [195,200,[0],'icy','Ice Patches','The blast leaves ice on the ground. Enemies on it slow down.','Ice lasts',L=>s1(3.5+.7*L)],
+ [84,264,[1],'deep','Brittle','The cold goes deeper. Frozen enemies take more damage from this weapon.','Extra damage',L=>'+'+14*L+'%'],
+ [306,264,[1],'snap','Cold Snap','Enemies that stay on the ice freeze solid.','Freezes after',L=>s1(3-.25*L)],
+ [195,328,[1],'a1','Frost Rounds','The barrels ice over.',['Frost Rounds','Chance for a normal shot to freeze its target for 0.8 seconds.',lin(.015,.003),45,'p','B']],
+ [84,392,[2],'chain','Shatter Chain','Brittle enemies break apart. The splinters freeze the next ones.','Splinters',L=>pc(.5+.1*L)+' damage'],
+ [195,456,[2,3],'spikes','Ice Spikes','The ice under a blast pushes up spikes that hit once more.','Spikes',L=>pc(.3+.12*L)+' damage'],
+ [306,392,[3],'glacier','Glacier','The ice no longer melts away. It grows.','Growth',L=>'+'+(1.2*L).toFixed(1)+'% / s'],
+ [84,520,[5],'ice','Icicle Volley','Splinters gather around the core and shoot at frozen enemies.','An icicle every',L=>(1.9-.2*L).toFixed(1)+' s'],
+ [306,520,[7],'slide','Black Ice','The glacier is smooth as glass. Enemies that step on it slide back.','Slide',L=>m1(1.5+.7*L)],
+ [195,584,[6],'armor','Cold Armor','Spikes freeze around the tower. Each frozen enemy makes the ice thicker, up to 10.','For each enemy',L=>'-'+(.6*L).toFixed(1)+'% damage taken'],
+ [84,648,[8],'a2','Shatter Rounds','Frozen enemies crack under fire.',['Critical Hits on Frozen','Extra critical chance of normal shots on frozen enemies.',lin(.02,.006),40,'p','B']],
+ [306,648,[9],'field','Blizzard','Cold air rises from the glacier. A storm rages above every blast.','Storm',L=>pc(.08+.05*L)+' damage / s'],
+ [195,712,[10,12],'hail','Hail','The storm drops its ice. Icicles rain down on your enemies.','Icicles',L=>''+(3+2*L)],
+ [84,776,[11,13],'numb','Frostbite','The cold stays in the bones. Every time an enemy freezes, it gets slower for good, down to half.','Each time',L=>'-'+(2+2*L)+'% speed'],
+ [306,776,[12],'aval','Avalanche','Too much snow. A front of ice rolls away from the tower and takes enemies along.','A front every',L=>s1(19-1.4*L)],
+ [195,840,[13,14,15],'comet','Ice Age','A comet falls, and with it everything in range freezes.','A comet every',L=>s1(24-1.8*L)],
+ [84,904,[16],'statue','Ice Statues','Enemies that die frozen stay standing. They block the others and then burst.','Statue lasts',L=>s1(1.5+.5*L)],
+ [306,904,[16],'ball','Snowball','A ball of ice rolls off the front and grows with every enemy it hits.','Snowball',L=>x1(1+.4*L)+' damage'],
+ [195,968,[16],'a3','Frozen Barrage','When everything stands still, the guns open up.',['Frozen Barrage','Normal shots fired at once when the comet lands.',lin(3,.3),40,'i','B']],
+ [84,1032,[17],'zero','Absolute Zero','Cold without a limit. Bosses freeze as long as others and break just as easily.','Boss damage',L=>'+'+12*L+'% while frozen'],
+ [306,1032,[18],'hop','Cold Front','The front keeps moving. A shell bounces on to another group.','Second blast',L=>pc(.25+.1*L)+' damage'],
+ [195,1096,[19,20,21],'melt2','Meltwater','Enemies that shatter leave water. It freezes in the cracks of the tower and repairs it.','For each enemy',L=>(.08*L).toFixed(2)+'% of health'],
+ [306,1160,[21,22],'heart','Winter Heart','Every frozen enemy cools the cannon, up to 12. It reloads faster.','For each enemy',L=>'+'+(1.2*L).toFixed(1)+'% speed'],
+ [195,1224,[22,23],'eternal','Eternal Winter','The whole field freezes over. Enemies that enter your range freeze at once.','Freeze',L=>s1(.5+.3*L)]]};
+
+/* een aanvalsplan: een ruitjesveld met rechte lijnen */
+WT.mortar={shape:'sq',edge:'grid',size:[390,1330],core:[195,40],n:[
+ [195,152,[0],'crater','Craters','Every blast leaves a crater that slows enemies.','Craters last',L=>s1(3+.7*L)],
+ [65,152,[1],'cluster','Cluster Shells','The shell breaks open on the edge of its crater into 3 smaller blasts.','Small blasts',L=>pc(.1+.05*L)+' damage'],
+ [325,152,[1],'napalm','Napalm','The crater fills with fire.','Fire',L=>pc(.08+.04*L)+' damage / s'],
+ [195,266,[1],'a1','Explosive Rounds','The gunners load the small guns with powder too.',['Explosive Rounds','Chance for a normal shot to explode for its full damage.',lin(.02,.004),45,'p','B']],
+ [65,266,[2],'stun','Concussion','So many blasts leave enemies stunned. Half as long for bosses.','Stun',L=>(.2+.1*L).toFixed(1)+' s'],
+ [65,380,[5],'echo','Aftershock','The broken ground gives way. Every blast repeats after 1 second.','Second blast',L=>pc(.12+.07*L)+' damage'],
+ [325,266,[3],'oil','Oil Slick','Some shells carry oil. Napalm turns it into a large blaze.','Blaze lasts',L=>s1(3+.6*L)],
+ [325,380,[7],'hell','Hellscape','The blazes no longer go out. Fire lasts longer and spreads.','Fire lasts',L=>'+'+15*L+'%'],
+ [195,380,[6,8],'mines','Minefield','Not every shell goes off in this ground. Duds stay behind and wait for someone to step on them.','Mine',L=>x1(.8+.25*L)+' damage'],
+ [65,494,[6],'push','Shockwave','Aftershocks run through the ground. Every blast throws enemies back.','Thrown back',L=>m1(.6+.4*L)],
+ [195,494,[9],'siege','Siege Shell','An enemy stuck in the minefield is an easy target. The first shell of every salvo is huge.','First shell',L=>x1(1.3+.3*L)+' damage'],
+ [325,494,[8],'a2','Long Shot','Fire lights up the far field.',['Damage at Long Range','Normal shots deal more damage to enemies in the outer half of your range.',lin(1.02,.02),60,'x','D']],
+ [65,608,[10],'rain','Barrage','Everything fires at once. A rain of shells comes down.','Shells',L=>''+(4+2*L)],
+ [195,608,[11],'smart','Fire Control','Someone looks through the scope now. Shells go for the strongest enemies and hurt bosses more.','Boss damage',L=>'+'+16*L+'%'],
+ [65,722,[13],'carpet','Carpet Bombing','The barrage gets a direction. A line of blasts rolls over the field.','A line every',L=>s1(20-1.6*L)],
+ [195,722,[14],'bore','Bunker Buster','The same spot again. Every shell that hits an enemy makes the next one hit harder, up to 10 times.','Each hit',L=>'+'+3*L+'%'],
+ [325,722,[12,14],'a3','Fire Mission','The gunners call in the big gun.',['Fire Mission','Chance for a critical normal shot to call a shell on its target.',lin(.03,.005),40,'p','B']],
+ [65,836,[15],'creep','Creeping Barrage','The line comes back, one step farther each time.','Extra lines',L=>(.4*L).toFixed(1)],
+ [195,836,[16],'second','Second Gun','One gun is not enough. A salvo is sometimes followed by another.','Chance',L=>8*L+'%'],
+ [325,836,[17],'sink','Sinkhole','The ground has had enough. Craters collapse and drag enemies to their center.','Pull',L=>m1(1+.5*L)],
+ [195,950,[18,19,20],'nuke','Doomsday Shell','One shell that takes everything with it.','Doomsday',L=>x1(5+L)+' damage'],
+ [65,1064,[21],'zone','Dead Zone','Nothing grows where it fell. The ground burns for 8 seconds.','Dead zone',L=>pc(.3+.1*L)+' damage / s'],
+ [325,1064,[21],'air','Airburst','Shells now go off above the ground. Every blast is larger.','Blast size',L=>'+'+5*L+'%'],
+ [195,1178,[22,23],'war','Total War','All guns, no pause. For 4 seconds a salvo leaves the tower every half second.','Total war every',L=>s1(38-3*L)]]};
+
+/* een roedel: één soort drone, een driehoek met een kanon en een plasmaschild, die in squads jaagt. De fabriek bouwt de roedel en maakt hem beter.
+   big = de vijf grote momenten, die krijgen een eigen, grotere knoop */
+WT.drone={shape:'arrow',edge:'line',big:[1,7,13,19,24],size:[390,1580],core:[195,40],n:[
+ [195,160,[0],'factory','Drone Factory','A factory unfolds outside the tower. During a battle it builds one drone after another.','Extra drones',L=>'+'+L+', one every '+(4.4-.4*L).toFixed(1)+' s'],
+ [90,256,[1],'pack','Wolf Pack','The drones fly in squads behind a leader. Each squad gets its own target.','For each drone on a target',L=>'+'+(2+1.5*L)+'% damage'],
+ [300,256,[1],'pounce','Pounce','A drone leaps at every new target. The first hit bites the hardest.','First hit',L=>x1(1.5+.3*L)+' damage'],
+ [66,366,[2],'alpha','Alpha','The leader grows. Against a boss it calls half of the squads to its side.','Alpha',L=>x1(1.3+.3*L)+' damage'],
+ [324,366,[3],'guard','Plasma Shields','Every drone carries a plasma shield. Enemy shots near it burn out, and its prey is held back.','Shield reach',L=>m1(14+1.2*L)+', back in '+s1(6-.6*L)],
+ [195,372,[2,3],'a1','Marked Prey','The tower points, the drones follow.',['Marked Prey','Drones deal more damage to enemies that a normal shot hit in the last 2 seconds.',lin(1.02,.02),50,'x','D']],
+ [195,502,[4,5],'line','Assembly Line','Kills deliver parts. With enough parts the factory upgrades every drone to the next Mark, up to Mark 10 in each battle.','Each Mark',L=>'+'+(1.5+.5*L).toFixed(1)+'% damage'],
+ [78,592,[7],'heavy','Heavy Cannons','The cannons get a larger caliber. Every fourth shot of a drone explodes.','Explosion',L=>x1(.8+.2*L)+' damage'],
+ [312,592,[7],'duo','Twin Cannons','A second barrel. Every shot also hits an enemy next to the target.','Second barrel',L=>pc(.3+.1*L)+' damage'],
+ [66,702,[8],'frag','Cluster Shells','Shells break open. Each explosion throws 3 smaller ones around it.','Small explosions',L=>pc(.1+.06*L)+' damage'],
+ [324,702,[9],'over','Overcharge','The cannons heat up. Every shot at the same target hits harder than the last, up to 6 shots.','Each shot',L=>'+'+3*L+'% damage'],
+ [195,706,[8,9],'a2','Covering Fire','Drones listen to the guns.',['Covering Fire','Chance for the nearest drone to fire along with a normal shot.',lin(.02,.005),45,'p','B']],
+ [195,836,[10,11],'swarm','Second Line','A second line starts to run. The factory builds faster and keeps more drones in the air.','Drones',L=>'+'+8*L+'%'],
+ [78,926,[13],'howl','Howl','A squad that brings down its target howls. The whole pack speeds up for 2 seconds.','Fire rate',L=>'+'+6*L+'%'],
+ [312,926,[13],'litter','Pups','The pack grows while it hunts. A kill can release a pup, a small drone that hunts along.','Chance',L=>5+5*L+'%, '+x1(.25)+' damage'],
+ [66,1036,[14],'pups','Squad Leaders','Every squad gets a leader of its own.','Squad leaders',L=>x1(1.1+.12*L)+' damage'],
+ [324,1036,[15],'ace','Last Bite','Pups stay out longer and end their hunt with a blast.','Pups',L=>s1(5+.6*L)+', blast '+x1(.3+.12*L)],
+ [195,1040,[14,15],'a3','Production Rhythm','The faster the line runs, the faster the guns fire.',['Production Rhythm','Attack speed for every drone in the air.',lin(.004,.0006),40,'p2','B']],
+ [195,1170,[16,17],'battery','Rocket Battery','The roof of the factory opens. It fires a rocket at the target of every squad.','Rockets every',L=>s1(9-.8*L)],
+ [78,1260,[19],'fort','The Hunt','The factory sounds the alarm. The whole pack works twice as fast for 3 seconds.','Hunt every',L=>s1(18-1.4*L)],
+ [312,1260,[19],'elite','White Wolves','The best drones leave the line in white. They hit twice as hard.','White drones',L=>''+L],
+ [66,1370,[20],'pincer','Pincer','During the alarm squads close in from two sides. Their target can hardly move.','Slowed for',L=>s1(.4+.3*L)],
+ [324,1370,[21],'master','Master Builder','The line never stops improving. There are more Marks to reach.','Highest Mark',L=>''+(10+2*L)],
+ [195,1450,[22,23],'fenrir','Fenrir','The pack locks together into one giant wolf. It charges through the crowd and its jaws snap shut on everything in the way.','Bite',L=>x1(3+L)+' damage per bite']]};
+/* ---------- GROEI ---------- wat eerst tegels waren (aantal, grootte, bereik) zijn stappen in de tree, en elke tree eindigt in oneindig.
+   g1 en g2: aantal en grootte. g3: het begin van de chaos. inf: geen hoogste niveau.
+   [na knoop (0 = helemaal vooraan), naam, uitleg, wat, waarde]. De knopen krijgen nummer 25 tot 28, zodat gekochte stappen blijven staan. */
+const GR={
+ mortar:[[0,'More Barrels','Another barrel on the tower. Every salvo fires more shells.','Shells per salvo',L=>''+(3+L)],[9,'Heavy Shells','The barrels get wider. Every blast and every crater is larger.','Blast size',L=>m1(8+1.2*L)],[21,'Free Fire','The gunners stop waiting for orders. Between salvos single shells fall all over the field.','Shells',L=>(.27*L).toFixed(1)+' / s'],['Endless Barrage','The sky never clears again.']],
+ tesla:[[1,'Longer Chain','The lightning finds more enemies before it dies out.','Jumps',L=>''+(3+L)],[13,'Long Arcs','The air is charged. Lightning crosses wider gaps.','Jump range',L=>m1(32+4*L)],[21,'Loose Current','The coil can no longer hold it all. Small bolts strike all over the field.','Bolts',L=>(.27*L).toFixed(1)+' / s'],['Endless Storm','The storm feeds itself.']],
+ inferno:[[1,'Wider Flame','The mouth opens. The cloud of fire gets wider.','Flame width',L=>(50+12*L)+'°'],[12,'Longer Flame','More pressure behind the fire. It reaches farther.','Reach',L=>pc(.8+.08*L)+' of your range'],[20,'Fireballs','The core boils over. Fireballs burst from the ground.','Fireballs',L=>(.27*L).toFixed(1)+' / s'],['Endless Fire','There is nothing left that does not burn.']],
+ prism:[[1,'More Beams','The crystal gets another face. The laser holds more targets at once.','Beams',L=>(1+(L>=1)+(L>=3)+(L>=5))+', +'+4*L+'% damage'],[12,'Clear Crystal','Nothing is lost in the glass. Beams reach full heat sooner.','Full heat after',L=>s1(4-.5*L)],[17,'Light Show','Too much light for one crystal. Loose beams flash through the field.','Beams',L=>(.27*L).toFixed(1)+' / s'],['Endless Light','No shadow is left on the field.']],
+ cryo:[[1,'Larger Shells','More ice in every shell. The blast covers more ground.','Blast size',L=>m1(12+2*L)],[13,'Deep Freeze','The ice gets thicker. Enemies stay frozen for longer.','Frozen for',L=>s1(1.8+.3*L)],[16,'Ice Rain','The Ice Age leaves its mark. Chunks of ice keep falling.','Ice',L=>(.27*L).toFixed(1)+' / s'],['Endless Frost','The cold has no bottom.']],
+ venom:[[1,'Heavy Drops','Thicker venom. Every splash and every puddle is larger.','Splash size',L=>m1(6+.8*L)],[13,'More Drops','The core throws more than one drop at a time.','Extra drops',L=>'+'+(.5*L)],[18,'Spitter','The swamp has pressure left. Drops fly in every direction.','Drops',L=>(.27*L).toFixed(1)+' / s'],['Endless Plague','Every drop finds another host.']],
+ drone:[[1,'Larger Hangars','More room in the factory. It keeps more drones in the air.','Drones',L=>'+'+L],[7,'Turbines','The line builds better engines. Drones reach their target sooner.','Speed',L=>(70+14*L)+' m/s'],[19,'Overproduction','The factory no longer stops. Pups keep leaving the line.','Pups',L=>(.27*L).toFixed(1)+' / s'],['Endless Swarm','The factory builds until the sky is full.']]};
+for(const id in GR){const T=WT[id],N=T.n,up=T.core[1]>700,cell=T.shape==='cell',G1=GR[id],H=cell?128:122,gp=cell?128:114,d=[0];
+  T.dep=N.map((q,i)=>d[i+1]=1+Math.max(...q[2].map(f=>d[f]||0)));
+  const put=(m,a,k)=>{const M=m?N[m-1]:[T.core[0],T.core[1]],y0=M[1],x=M[0],no=25+k;
+    if(up){for(const q of N)if(q[1]>=y0)q[1]+=H;if(T.core[1]>=y0)T.core=[T.core[0],T.core[1]+H];}else for(const q of N)if(q[1]>y0)q[1]+=H;T.size=[T.size[0],T.size[1]+H];
+    for(const q of N)q[2]=q[2].map(f=>f===m?no:f);N[no-1]=[x,up?y0+H-gp:y0+gp,[m],'g'+(k+1),a[1],a[2],a[3],a[4]];T.dep[no-1]=k*3+1;};
+  for(let k=0;k<3;k++)put(G1[k][0],G1[k],k);
+  const Z=N[23],g=cell?128:130;if(up){for(const q of N)q[1]+=g;T.core=[T.core[0],T.core[1]+g];}T.size=[T.size[0],T.size[1]+g];
+  N[27]=[195,up?Z[1]-g:Z[1]+g,[24],'inf',G1[3][0],G1[3][1]+' Every level adds more. No maximum.','Damage',L=>'+'+3*L+'%, '+(.18*L).toFixed(1)+' more / s'];T.dep[27]=12;T.big=[...(T.big||[]),28];}
+if(typeof module!=='undefined'&&module.exports)module.exports=WT;
+})(typeof window!=='undefined'?window:globalThis);

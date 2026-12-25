@@ -1,0 +1,9 @@
+/* bij js/feel-draw.js */
+.falling .app { pointer-events: none; } .falling .hud, .falling .speed, .falling .perks { opacity: 0; transition: opacity .3s; }
+.battle.rec .meter.wave i { background: var(--utility); } .battle.rec .meter.wave b:first-child { color: #ffd166; }
+.foeby { display: flex; align-items: center; gap: 14px; } .foeby canvas { width: 56px; height: 56px; flex: none; } .foeby small, .foeby span { display: block; color: var(--mute); font-size: 14px; } .foeby b { display: block; font: 600 20px/1.25 var(--cond); }
+.reach { position: relative; height: 8px; margin: 6px 0 4px; background: var(--raised-hi); } .reach i { position: absolute; inset: 0 auto 0 0; background: var(--lamp); transform-origin: left; animation: reach .9s .15s cubic-bezier(.2, .8, .3, 1) backwards; } .reach.rec i { background: var(--utility); }
+.reach u { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--panel); } .reach em { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--ink); }
+@keyframes reach { from { transform: scaleX(0); } } @media (prefers-reduced-motion: reduce) { .reach i { animation: none; } }
+/* op de telefoon staat de speed quest op de plek van een grote melding */
+@media (max-width: 560px) { .noting .spq { visibility: hidden; } }

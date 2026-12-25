@@ -1,0 +1,45 @@
+/* Wapenkaarten: beeld over de hele kaart, naam en tekst op een eigen plek per kaart. Kleur van rand en streepjes = zeldzaamheid (--k). */
+.wcard .in { display: block; position: relative; background: #07080d; }
+.wcard svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wcard .wfr, .wcard .wfr2 { fill: none; stroke: var(--k); stroke-width: 1.6; } .wcard .wfr2 { stroke-width: 7; opacity: .16; }
+.wcard .in > .nm, .wcard .in > p, .wcard .in > .pips { position: absolute; margin: 0; padding: 0; }
+.wcard .in > .nm { left: 8%; right: 8%; top: 62.500%; font-size: clamp(16px, 12cqw, 34px); text-shadow: 0 0 6px #07080d, 0 0 6px #07080d, 0 0 3px #07080d; overflow: visible; }
+.wcard .in > p { left: 7%; right: 7%; bottom: 9.500%; min-height: 0; height: 20%; color: #c9cfdb; font-size: clamp(12px, 8.2cqw, 26px); line-height: 1.08; }
+.wcard .in > .pips { left: 10%; right: 10%; bottom: 5.500%; }
+.wcard .in::before { content: ""; position: absolute; inset: 62% 0 0; background: linear-gradient(#07080d00, #07080df2 26%); z-index: 0; } .wcard .in > svg { z-index: -1; } .wcard .in { isolation: isolate; }
+.w-tesla .in > .nm { top: 63%; }
+.w-inferno .in > .nm { top: 65%; } .w-inferno .in > p { height: 18%; }
+.w-prism .in > .nm { top: 7%; left: 9%; right: 28%; text-align: left; } .w-prism .in > p { height: 24%; left: 14%; right: 8%; text-align: right; justify-items: end; } .w-prism .in > .pips { left: 30%; right: 8%; }
+.w-cryo .in > .nm { top: 9%; } .w-cryo .in > p { height: 24%; left: 12%; right: 12%; } .w-cryo .in > .pips { left: 24%; right: 24%; }
+.w-venom .in > .nm { top: 64%; }
+.w-mortar .in > .nm { top: 62%; left: 38%; right: 8%; text-align: right; } .w-mortar .in > p { left: 9%; text-align: left; justify-items: start; } .w-mortar .in > .pips { left: 9%; right: 40%; }
+.w-drone .in > .nm { top: 66%; } .w-drone .in > p { height: 16%; }
+
+/* Skill tree van een wapen */
+.wtree { position: relative; width: 100%; max-width: 480px; margin: 0 auto; } .wtree svg { display: block; width: 100%; }
+.wtree button { position: absolute; width: 26%; aspect-ratio: 1; transform: translate(-50%, -42%); border-radius: 12px; } .wtree button:focus-visible { outline: 2px solid var(--c); }
+.wtree .w { fill: none; stroke: #222838; stroke-width: 1.5; } .wtree .w.on { stroke: var(--c); opacity: .65; }
+.wtree .flow { fill: none; stroke: #fff; stroke-width: 1.8; stroke-dasharray: 3 45; stroke-linecap: round; animation: wflow 2.2s linear infinite; } @keyframes wflow { to { stroke-dashoffset: -96; } }
+.wtree .n polygon { fill: #0a0d14; stroke: #394257; stroke-width: 1.5; } .wtree .n .in { fill: none; opacity: .5; stroke-width: 1; } .wtree .g { fill: none; stroke: #6d778d; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.wtree text { paint-order: stroke; stroke: #07080d; stroke-width: 5px; stroke-linejoin: round; fill: #8b94a8; font: 600 14px/1 var(--cond); text-anchor: middle; } .wtree .pip { fill: #2b3345; } .wtree .pip.on { fill: var(--c); }
+.wtree .shut { opacity: .62; } .wtree .can polygon { stroke: var(--c); } .wtree .can .g { stroke: var(--c); } .wtree .can text { fill: #dfe4ee; }
+.wtree .has polygon { stroke: var(--c); stroke-width: 2.2; fill: #10131d; } .wtree .has .g { stroke: #fff; } .wtree .has text { fill: #fff; }
+.wtree .sel polygon:first-of-type { stroke: #fff; stroke-width: 2.6; }
+.wnode { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; } .wnode b { font: 600 18px/1.15 var(--cond); color: var(--c); } .wnode i { font-style: normal; color: var(--mute); font-size: 15px; } .wnode p { margin: 3px 0 0; font-size: 14.5px; line-height: 1.3; color: var(--ink); } .wnode .btn { min-height: 44px; min-width: 96px; padding: 0 12px; }
+@media (prefers-reduced-motion: reduce) { .wtree .flow { animation: none; } }
+
+/* Grote boom met paden */
+
+/* Boom die groeit: van boven naar beneden, elke rij volgt uit de vorige */
+.wgrow { width: var(--z, 100%); max-width: 420px; } .wgrow button { width: 27%; aspect-ratio: auto; transform: translate(-50%, -50%); }
+.wgrow .stem { fill: none; stroke: #1c2231; stroke-linejoin: round; } .wgrow .stem.near { stroke: color-mix(in srgb, var(--c) 30%, #07080d); } .wgrow .stem.on { stroke: color-mix(in srgb, var(--c) 42%, #07080d); } .wgrow .vein { fill: none; stroke: var(--c); stroke-width: 1.6; stroke-linejoin: round; }
+.wgrow .pud { fill: color-mix(in srgb, var(--c) 13%, #07080d); stroke: var(--c); stroke-width: 1.2; opacity: .8; } .wgrow .n text { font-size: 16px; } .wgrow .shut { opacity: .75; } .wgrow .n.has polygon { fill: color-mix(in srgb, var(--c) 9%, #07080d); } .wgrow .rim { fill: none; stroke: var(--c); stroke-width: 1; opacity: .4; }
+.wnode .num { color: var(--mute); } .wnode .num b { font-size: inherit; color: var(--ink); } .wnode .num b + b { color: var(--c); }
+
+.wgrow .n.atk polygon { stroke: #62c9f2; } .wgrow .n.atk.has polygon { fill: #0b1a22; } .wgrow .n.atk .g { stroke: #62c9f2; } .wgrow .n.atk .in { fill: none !important; opacity: .45; stroke-width: 1; } .wgrow .n.atk text { fill: #a9dcf0; } .wgrow .n.sel polygon:first-of-type { stroke: #fff; }
+.wgrow.s-cell .n polygon { stroke-linejoin: round; } .wgrow.s-cell text { font-size: 14px; } .wgrow.s-cell button { width: 33%; }
+.wgrow.s-cell .l1 > polygon:first-child { fill: color-mix(in srgb, var(--c) 10%, #07080d); } .wgrow.s-cell .l2 > polygon:first-child { fill: color-mix(in srgb, var(--c) 15%, #07080d); } .wgrow.s-cell .l3 > polygon:first-child { fill: color-mix(in srgb, var(--c) 20%, #07080d); } .wgrow.s-cell .l4 > polygon:first-child { fill: color-mix(in srgb, var(--c) 26%, #07080d); } .wgrow.s-cell .l5 > polygon:first-child { fill: color-mix(in srgb, var(--c) 34%, #07080d); }
+
+.wgrow .lv8 { font-size: 12.5px; fill: var(--c); }
+.wcard .in > p em { display: block; margin-top: .15em; font-size: .92em; font-style: normal; font-weight: 600; color: var(--w, #fff); }
+.w-tesla { --w: #c79bff; }.w-inferno { --w: #ff7a3c; }.w-prism { --w: #ff6be0; }.w-cryo { --w: #9fe8ff; }.w-venom { --w: #b4f03c; }.w-mortar { --w: #ffd166; }.w-drone { --w: #6dffb0; }

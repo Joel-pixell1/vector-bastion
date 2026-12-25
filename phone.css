@@ -1,0 +1,40 @@
+/* Only for the phone version; loaded after the game's own styles. */
+html { touch-action: pan-x pan-y; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } html, body { overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+#vbmsg { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: #07080d; } #vbmsg h1 { margin: 0; font: 600 28px/1.1 var(--cond); color: #fff; } #vbmsg p { margin: 0 0 10px; max-width: 300px; font-size: 16px; line-height: 1.4; color: #c9cfdb; } #vbmsg button { width: 100%; max-width: 280px; min-height: 50px; font: 600 17px/1 var(--body); color: #fff; border: 1px solid #62c9f2; background: #12202b; }
+#vbmsg button + button { border-color: #2b3242; background: none; color: var(--mute); }
+#vbtools { position: fixed; z-index: 30; right: 6px; bottom: 70px; display: grid; gap: 6px; } #vbtools button { width: 40px; height: 40px; display: grid; place-items: center; background: #0a0c12e0; box-shadow: inset 0 0 0 1px #2b3242; border-radius: 3px; color: var(--mute); font: 600 19px/1 var(--cond); } #vbtools [aria-pressed=true] { color: #07080d; background: var(--lamp); } #vbfull { display: none !important; } .canfull:not(.isfull) #vbfull { display: grid !important; }
+[data-act=quit], [data-act=folder] { display: none !important; }
+/* ---- bottom bar: every screen fits side by side ---- */
+@media (max-width: 560px) {
+.bar { padding: 0 2px; } .bar button, .bar button.home { flex: 1 1 0; min-width: 0; padding: 0 1px; border-left: 0; gap: 4px; font: 600 12px/1 var(--cond); letter-spacing: -.01em; white-space: normal; text-align: center; min-height: 56px; overflow: hidden; } .bar .dot::after { top: 8px; }
+body:has(.screen.battle) .bar button { grid-auto-flow: row; align-content: center; gap: 4px; font-size: 14px; min-height: 52px; } body:has(.screen.battle) .bar .ic { width: 20px; height: 20px; } body:has(.screen.battle) .bar .dot::after { top: 7px; right: auto; left: calc(50% + 13px); }
+/* title screen */
+.home h1 { top: 96px; font-size: 26px; } .home .launch { bottom: 74px; } .home .goal { left: 18px; bottom: 14px; max-width: none !important; width: calc(100% - 36px); min-height: 46px; } .home .goal span { flex: 1; }
+.purse { gap: 2px 14px; } .plv { min-width: 0; }
+/* explanations: text over the full width, button below */
+.intro { grid-template-columns: 20px minmax(0, 1fr); gap: 6px 10px; padding: 11px 12px 6px; } .intro .btn { grid-column: 2; justify-self: start; min-height: 36px; padding: 4px 0; } .chart .tl .intro { width: 100%; }
+.page .tabs button { padding: 0 8px; min-height: 40px; font: 600 16px/1 var(--cond); }
+.quest { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 8px; }
+/* battle: field on top, two columns of compact tiles, like the phone game it follows */
+.screen.battle:not(.pk) { --ph: 236px !important; } .battle .panel .grid { --n: 2 !important; gap: 6px 8px; } .battle .panel .scroll { padding: 4px 8px 10px; align-content: start; }
+.battle .panel .up { min-height: 56px; grid-template-columns: minmax(0, 1fr) auto; padding: 0 0 0 9px; column-gap: 5px; } .battle .panel .up .t { font: 600 14px/1.1 var(--cond); white-space: normal; } .battle .panel .up .v { font-size: 17px; margin-top: 3px; } .battle .panel .up .buy { min-width: 52px; padding: 0 6px; } .battle .panel .up .buy b { font-size: 15px; gap: 4px; } .battle .panel .up .buy .ic { width: 14px; height: 14px; }
+.battle .vitals { row-gap: 2px; padding-bottom: 3px; } .battle .sg .seg button { min-height: 36px; padding: 0 14px; }
+.hud .who { gap: 4px; } .hud .purse { flex-direction: row; } .spq { width: 152px; padding: 6px 8px 0; font: 500 13px/1.2 var(--cond); } .spq span + span { margin-top: 1px; } .spq i { margin: 4px -8px 0; }
+.battle .speed .icon { width: 44px; height: 44px; }
+/* choosing a perk: under the top row, over the full width; long choices stay reachable */
+.perks, .hasboss .perks { left: 8px; right: 8px; top: 84px; transform: none; width: auto; min-width: 0; z-index: 4; gap: 6px; } .perks div { width: 100%; gap: 6px; } .perk { flex: 1 1 45%; max-width: none; padding: 9px 8px; min-height: 58px; } .perk b { font-size: 14.5px; } .perk span { font-size: 14px; }
+.field:has(.perks) .spq { visibility: hidden; }
+.bossbar { top: 88px; width: calc(100% - 24px); min-width: 0; } .hasboss .spq { visibility: hidden; } .hasboss .perks { top: 124px; } .bossbar .bb { font-size: 14px; }
+/* windows and notices */
+#modal { padding: 10px; } .dlg { padding: 18px 16px; max-height: 94dvh; gap: 13px; } .dlg .acts .btn { padding-inline: 10px; } .set label, .set .rw { font-size: 15px; min-height: 48px; flex-wrap: wrap; } .set input[type=range] { width: 150px; height: 40px; } .set input[type=checkbox] { width: 26px; height: 26px; }
+#toasts { left: 10px; right: 10px; width: auto; bottom: 66px; } body:has(.screen.battle) #toasts { top: 58px; } .toast { padding: 9px 12px; font-size: 14px; } #tip { max-width: min(310px, calc(100vw - 16px)); }
+}
+/* the two helpers: next to the x1 x10 row, never over a tile (placed by boot.js) */
+#vbtools { right: auto; bottom: auto; grid-auto-flow: column; } #vbtools button { width: 36px; height: 36px; } #vbtools:not(.buy) #vbhelp { display: none; } #vbtools.no #vbfull { display: none !important; }
+.explain [data-hold] { box-shadow: inset 0 0 0 1px var(--lamp) !important; }
+/* gift packs (gift.js) */
+#vbgift { white-space: nowrap; } #vbgift.fix { position: absolute; left: 50%; top: 140px; transform: translateX(-50%); z-index: 3; min-height: 44px; } .gpick { display: grid; gap: 8px; } .gpick .btn { border-color: var(--c); color: var(--c); min-height: 48px; }
+/* online save (boot.js) */
+#vbonline.bad { color: var(--danger); } #vbwarn { position: fixed; left: 50%; bottom: 74px; transform: translateX(-50%); z-index: 60; width: max-content; max-width: calc(100vw - 20px); padding: 8px 12px; background: #0a0c14; border: 1px solid var(--danger); color: var(--danger); font: 600 14px/1.25 var(--cond); pointer-events: none; }
+/* install screen (web.js) */
+#inst { position: fixed; inset: 0; z-index: 200; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 28px; background: #07080d; text-align: center; } #inst h1 { margin: 0; font-size: 28px; } #inst p { margin: 0 0 8px; max-width: 30ch; color: var(--mute); font-size: 17px; line-height: 1.4; } #inst button { width: 240px; min-height: 50px; font: 600 18px/1 var(--body); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); } #inst #inst-go { box-shadow: inset 0 0 0 1px var(--lamp); background: #14232b; } #inst [hidden] { display: none; }

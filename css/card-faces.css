@@ -1,0 +1,31 @@
+/* Gewone kaarten: beeld over de hele kaart. --a = kleur van de kaart, --k = kleur van de zeldzaamheid. Laden na game.css. */
+.kface .in { display: block; position: relative; background: #07080d; isolation: isolate; }
+.kface .kf { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+.kface .in::before { content: ""; position: absolute; inset: 60% 0 0; background: linear-gradient(#07080d00, #07080df5 24%); z-index: -1; }
+.kface .kf-1, .kface .kf-2 { fill: none; stroke: var(--k); stroke-width: 1.5; } .kface .kf-2 { stroke-width: 7; opacity: .16; } .kface.common .kf-1 { opacity: .8; }
+.kface .kf-g { fill: none; stroke: var(--a); stroke-width: .7; opacity: .13; } .kface .kf-r { fill: var(--k); opacity: .07; } .kface.legendary .kf-r { opacity: .12; }
+.kface .kf-s path { stroke-linejoin: round; }
+.kface .in > .nm, .kface .in > p, .kface .in > .pips { position: absolute; margin: 0; padding: 0; }
+.kface .in > .nm { left: 8%; right: 8%; top: 6.500%; text-shadow: 0 0 5px #07080d, 0 0 5px #07080d; }
+.kface .in > p { left: 8%; right: 8%; bottom: 10%; height: 20%; min-height: 0; color: #c9cfdb; font-size: clamp(11px, 8cqw, 20px); line-height: 1.06; }
+.kface .in > .pips { left: 12%; right: 12%; bottom: 5.500%; }
+.ka { animation: ka-pulse var(--s) linear infinite; animation-delay: calc(var(--t) + var(--d)); }
+.ka-spin { animation-name: ka-spin; } .ka-back { animation-name: ka-spin; animation-direction: reverse; } @keyframes ka-spin { to { transform: rotate(1turn); } }
+.ka-pulse { animation-timing-function: ease-in-out; } @keyframes ka-pulse { 50% { transform: scale(1.1); opacity: .8; } }
+.ka-ring { animation-name: ka-ring; } @keyframes ka-ring { 0% { transform: scale(.15); opacity: 0; } 12% { opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+.ka-fly { animation-name: ka-fly; } @keyframes ka-fly { 0% { transform: none; opacity: 0; } 14% { opacity: 1; } 70% { opacity: 1; } 78%, 100% { transform: translate(var(--x), var(--y)); opacity: 0; } }
+.ka-rise { animation-name: ka-rise; } @keyframes ka-rise { 0% { transform: none; opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) ; opacity: 0; } }
+.ka-hit { animation-name: ka-hit; } @keyframes ka-hit { 0%, 74% { transform: scale(.5); opacity: 0; } 79% { transform: scale(.9); opacity: 1; } 100% { transform: scale(1.12); opacity: 0; } }
+.ka-blink { animation-name: ka-blink; } @keyframes ka-blink { 0%, 100% { opacity: 1; } 65% { opacity: .38; } }
+.ka-bob { animation-name: ka-bob; animation-timing-function: ease-in-out; } @keyframes ka-bob { 50% { transform: translate(var(--x), var(--y)); } }
+.ka-flip { animation-name: ka-flip; animation-timing-function: ease-in-out; } @keyframes ka-flip { 0%, 40%, 100% { transform: none; } 70% { transform: scaleX(.08); } }
+.ka-growx { animation-name: ka-growx; } @keyframes ka-growx { 0% { transform: scaleX(.3); opacity: 0; } 12% { opacity: 1; } 75% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+.ka-drain { animation-name: ka-drain; } @keyframes ka-drain { 0%, 10% { transform: none; } 80%, 96% { transform: scaleX(.25); } }
+.ka-run { animation-name: ka-run; } @keyframes ka-run { from { stroke-dashoffset: 12; } to { stroke-dashoffset: -100; } }
+.ka-beam { animation-name: ka-beam; } @keyframes ka-beam { 0%, 48% { opacity: 0; } 53% { opacity: 1; } 72% { opacity: .9; } 100% { opacity: 0; } }
+.ka-zap { animation-name: ka-zap; } @keyframes ka-zap { 0% { opacity: 1; } 28% { opacity: .15; } 36% { opacity: 1; } 70%, 100% { opacity: .12; } }
+.ka-shake { animation-name: ka-shake; } @keyframes ka-shake { 25% { transform: translate(1.6px, -1px); } 75% { transform: translate(-1.6px, 1px); } }
+.ka-needle { animation-name: ka-needle; animation-timing-function: ease-in-out; } @keyframes ka-needle { 0%, 100% { transform: rotate(38deg); } 12% { transform: rotate(-70deg); } 55% { transform: rotate(42deg); } }
+.ka-aim { animation-name: ka-aim; animation-timing-function: ease-in-out; } @keyframes ka-aim { 0%, 100% { transform: rotate(-34deg); } 50% { transform: rotate(8deg); } }
+.ka-spinE { animation-name: ka-spinE; } @keyframes ka-spinE { 0%, 100% { transform: translate(64px, 0); } 12.5% { transform: translate(45px, 15.6px); } 25% { transform: translate(0, 22px); } 37.5% { transform: translate(-45px, 15.6px); } 50% { transform: translate(-64px, 0); } 62.5% { transform: translate(-45px, -15.6px); } 75% { transform: translate(0, -22px); } 87.5% { transform: translate(45px, -15.6px); } }
+@media (prefers-reduced-motion: reduce) { .ka { animation: none; } .ka-hit, .ka-ring { opacity: 0; } }

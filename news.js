@@ -1,0 +1,16 @@
+/* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
+(() => {
+  const NEWS = [
+    { n: 3, t: 'Calmer battles', l: ['Effects are softer when the screen gets busy. Your tower and bosses stay bright.', 'Fewer damage numbers, and notices appear one at a time.'] },
+    { n: 2, t: 'New in battle', l: ['Core Burst: when the ring around your tower is full, tap the tower. Enemies are thrown back and you deal double damage for 5 seconds.', 'Titans announce themselves, and new records are celebrated.', 'Swipe a notice sideways or up to remove it.'] },
+    { n: 1, t: 'What is new', l: ['x10 speed: in battle, tap + until it says x10. Tap - to go back.', 'Attack chances add less per level. Some can be upgraded further, and several cost less.', 'Defense % is cheaper. Health Regen and Defense Absolute now grow with all your Health bonuses.', 'Enemies in higher tiers hit less hard, so Health stays useful.', 'Your progress is saved online. Use the same link on your phone and your computer.'] }
+  ];
+  const G = LK.G, top = NEWS[0].n; if (G.S.news === undefined && !G.S.st.runs) G.S.news = top;
+  const imp = G.imp; G.imp = t => { const s = G.S.news || 0; imp(t); G.S.news = Math.max(s, G.S.news || 0); };
+  const t0 = Date.now(), t = setInterval(() => {
+    if ((G.S.news || 0) >= top) { clearInterval(t); return; }
+    if (Date.now() - t0 < 2500 || !document.getElementById('modal').hidden || document.querySelector('.opening,.fusing') || document.getElementById('vbmsg')) return;
+    const l = NEWS.filter(x => x.n > (G.S.news || 0)); clearInterval(t); G.S.news = top; G.save(true);
+    LK.ui.modal(l.map(x => `<h2>${x.t}</h2>${x.l.map(p => `<p>${p}</p>`).join('')}`).join('') + '<div class="acts"><button class="btn go" data-act="close">Continue</button></div>');
+  }, 400);
+})();

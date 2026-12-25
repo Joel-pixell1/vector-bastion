@@ -1,0 +1,310 @@
+/* VECTOR BASTION - de gezamenlijke skill tree van elke combine. Laden na weapon-combines.js.
+   De twee trees van de wapens blijven gewoon bestaan. Hieronder groeien ze samen in zes knopen die alleen dit paar heeft.
+   Vorm: linkerknopen in de vorm van het basiswapen, rechterknopen in die van het tweede wapen, het midden in allebei.
+   Punten komen uit waves die je mét de combine vecht (S.wpx['drone+tesla']), los van de punten van de twee wapens.
+   T('basis','tweede', [zes keer: naam, uitleg, wat het getal is, getal op niveau L], stap)
+   stap(r,w,u,dt,f,c,v): elke stap van het gevecht, na de aanval van de combine zelf. w = stand van het basiswapen, u = tweede wapen,
+   f = stand van de combine, c = [,niveau van knoop 1 .. 6], v = basiswapen. */
+(function(){
+const WP=LK.WP,G=LK.G,TAU=Math.PI*2,{fx,best,nearest,area,around,freeze,slow,patch,every,rndE,onLine,open,near,drag,push,hit,Z}=WP.lib;
+const pc=x=>Math.round(x*100)+'%',x1=n=>(Math.round(n*100)/100)+'x',s1=n=>n.toFixed(1)+' s',dm=(a,b)=>L=>x1(a+b*L)+' damage';
+/* drie opstellingen; samen met de vormen van de twee wapens ziet geen paar er hetzelfde uit */
+const MAPS=[
+ {n:[[195,0,[]],[70,110,[1]],[320,110,[1]],[120,235,[2]],[270,235,[3]],[195,360,[4,5]]],h:592},
+ {n:[[195,0,[]],[90,105,[1]],[300,165,[2]],[90,235,[3]],[300,300,[4]],[195,400,[5]]],h:632},
+ {n:[[195,0,[]],[62,130,[1]],[328,130,[1]],[195,185,[2,3]],[195,300,[4]],[195,415,[5]]],h:647}];
+const X=WP.FT={},ids=['drone','tesla','inferno','prism','cryo','venom','mortar'];
+const T=(base,met,l,step)=>{const key=WP.fuseKey(base,met),F=WP.FUSE[key],M=MAPS[(ids.indexOf(base)*2+ids.indexOf(met))%3],w=WP.BY[key]={id:key,fuse:F,name:F.n,col:F.col,c:[F.n,0,'',0,0,F.d],node:{},at:[],t:[],card:null,map:M};
+    l.forEach(([n,d,wh,val],i)=>{w.node['c'+(i+1)]={id:'c'+(i+1),flag:'c'+(i+1),n,d,wh,val,max:5,c:[2,3,3,4,5,5][i],from:M.n[i][2].map(q=>'c'+q)};});
+  w.node.end={id:'end',n:'Endless '+F.n,d:'Two weapons, one storm. The whole combine speeds up, up to twice as fast. No maximum.',wh:'Damage',val:L=>'+'+3*L+'%, speed +'+Math.min(100,3*L)+'%',max:1e9,c:5,from:['c6']};X[key]=step;};
+/* vijanden in de gaten houden tot ze sterven, ook als een gewoon schot het afmaakt */
+const watch=(f,e)=>{const l=f.ws=f.ws||[];if(!e.wt&&!e.dead){e.wt=1;l.push(e);}};
+const died=(f,g)=>{const l=f.ws;if(!l)return;let j=0;for(const e of l){if(e.dead)g(e);else if(e.wt)l[j++]=e;}l.length=j;};
+const inR=(r,k)=>r.e.filter(e=>open(e)&&e.d<=r.s.range*(k||1));
+const boom=(r,x,y,R,m,c,g)=>{fx({k:'blast',x,y,r:R,l:.5,cap:14,c});area(r,x,y,R,e=>{Z(r,e,m);if(g)g(e);});};
+const arc=(p,k,cap)=>{if(p.length)fx({k:k||'arc',p,l:.28,cap:cap||8,s:G.rnd()*99});};
+const once=(f,k,v)=>{if(f[k]===v)return false;const o=f[k];f[k]=v;return o!==undefined;};
+const tk=(f,k,s,dt)=>{f[k]=(f[k]===undefined?s:f[k])-dt;if(f[k]>0)return false;f[k]=s;return true;};
+const thick=(r,q,R)=>best(r,R||r.s.range,e=>{let n=0;for(const o of r.e)if((o.x-e.x)**2+(o.y-e.y)**2<q*q)n++;return n-e.d*.01;});
+
+/* ---------- DRONE SWARM ---------- */
+T('drone','tesla',[
+ ['Live Wire','The threads of the web also strike the target of every drone.','Each target',dm(.05,.05)],
+ ['Closed Hunt','Enemies caught between the threads cannot run. They slow down.','Slowed for',L=>s1(.4+.3*L)],
+ ['Spare Current','What the web does not use, it sends around once more.','Second round',dm(.1,.06)],
+ ['Lightning Claws','Charged drones discharge into enemies that touch them.','Discharge',dm(.1,.06)],
+ ['Capacitor','The web stores every hit. After 40 hits lightning falls on every enemy in range.','Lightning',dm(.6,.25)],
+ ['Storm Without End','The web never goes out. Its threads keep burning between two pulses.','Threads',L=>x1(.06+.04*L)+' damage / 0.5 s']],
+(r,w,u,dt,f,c)=>{const pulse=once(f,'n',w.wn),D=w.d.filter(q=>!(q.off>0));const web=m=>{const o=D.slice().sort((a,b)=>Math.atan2(a.y,a.x)-Math.atan2(b.y,b.x)),s=new Set();let n=0;for(let i=0;i<o.length;i++){const a=o[i],b=o[(i+1)%o.length];onLine(r,a.x,a.y,b.x,b.y,3,e=>{if(s.has(e))return;s.add(e);n++;Z(r,e,m);});}return [o,n];};
+  if(pulse){f.hits=(f.hits||0)+D.length;const p=[];for(const q of D)if(q.e&&open(q.e)){p.push(q.x,q.y,q.e.x,q.e.y);if(c[1])Z(r,q.e,.05+.05*c[1]);}if(c[1])arc(p);if(c[2]&&D.length>2){let R=0;for(const q of D)R+=Math.hypot(q.x,q.y)/D.length;area(r,0,0,R,e=>slow(r,e,.4+.3*c[2]));}if(c[3])f.sec=.45;}
+  if(f.sec>0&&(f.sec-=dt)<=0){const [o]=web(.1+.06*c[3]),p=[];for(let i=0;i<o.length;i++){const b=o[(i+1)%o.length];p.push(o[i].x,o[i].y,b.x,b.y);}arc(p);}
+  if(c[4]&&tk(f,'cl',.6,dt))for(const q of D){const e=around(r,q.x,q.y,7,1,()=>false)[0];if(e){arc([q.x,q.y,e.x,e.y]);Z(r,e,.1+.06*c[4]);}}
+  if(c[5]&&f.hits>=40){f.hits=0;const p=[];for(const e of inR(r)){if(p.length<120)p.push(e.x,e.y-26,e.x,e.y);Z(r,e,.6+.25*c[5]);}arc(p,'tesla',6);}
+  if(c[6]&&tk(f,'pm',.5,dt)){const [o]=web(.06+.04*c[6]),p=[];for(let i=0;i<o.length;i++)if((i+Math.floor(r.t*2))%2){const b=o[(i+1)%o.length];p.push(o[i].x,o[i].y,b.x,b.y);}arc(p);}});
+
+T('drone','inferno',[
+ ['Burning Wings','Trails burn hotter where drones cross them again.','Trail',L=>'+'+pc(.03+.02*L)+' damage / 0.25 s'],
+ ['Fire Hunters','The pack knows where it burns. A burning enemy that dies lights the enemies around it.','Reach',L=>(5+1.2*L).toFixed(1)+' m'],
+ ['Ashes','The phoenix sheds feathers of fire along its way.','Each feather',dm(.3,.12)],
+ ['Second Wing','A phoenix rarely flies alone. Another one flies the other way.','Chance',L=>12*L+'%'],
+ ['Rebirth','Every 30 burned enemies call the phoenix at once.','Phoenix power',dm(1,.4)],
+ ['Eternal Flame','Where the phoenix leaves the field, its nest burns on.','Nest',L=>x1(.15+.08*L)+' damage / 0.5 s']],
+(r,w,u,dt,f,c)=>{for(const e of r.e)if(e.brn>0)watch(f,e);died(f,e=>{f.b=(f.b||0)+1;if(c[2]&&e.brn>0){const R=5+1.2*c[2];fx({k:'blast',x:e.x,y:e.y,r:R,l:.45,cap:10,c:'#ff9a4a'});area(r,e.x,e.y,R,o=>{o.brn=Math.max(o.brn||0,2);});}});
+  if(c[1]&&tk(f,'wt',.25,dt)){const s=new Set();for(const q of f.tr||[])area(r,q.x,q.y,2.5,e=>s.add(e));for(const e of s)Z(r,e,.03+.02*c[1]);}
+  f.p2=f.p2||[];const fly=(a,m)=>f.p2.push({a,d:0,m,h:new Set()});if(f.ph&&f.ph!==f.lp){f.lp=f.ph;if(c[4]&&G.rnd()<.12*c[4])fly(f.ph.a+Math.PI,3);}if(!f.ph&&f.lp&&f.lp.x!==undefined){if(c[6])(f.ne=f.ne||[]).push({x:f.lp.x*.85,y:f.lp.y*.85,t:7});f.lp=null;}
+  if(c[5]&&f.b>=30){f.b=0;const e=thick(r,16);if(e)fly(e.a,1+.4*c[5]);}
+  for(const q of f.p2){q.d+=40*dt;const x=Math.cos(q.a)*q.d,y=Math.sin(q.a)*q.d;area(r,x,y,10,e=>{if(q.h.has(e.id))return;q.h.add(e.id);e.brn=Math.max(e.brn||0,2);Z(r,e,q.m);});if((q.k=(q.k||0)-dt)<=0){q.k=.12;fx({k:'cut',x,y,a:q.a+.6,l:.35,cap:14,c:'#ffb870'});fx({k:'cut',x,y,a:q.a-.6,l:.35,cap:14,c:'#ff7a3c'});patch(r,'fire',x,y,6,2,.2);}}f.p2=f.p2.filter(q=>q.d<r.s.range*1.15);
+  if(c[3]&&f.ph&&tk(f,'fe',.25,dt)){const e=around(r,f.ph.x||0,f.ph.y||0,30,1,()=>false)[0];if(e){fx({k:'zap',x:f.ph.x,y:f.ph.y,x2:e.x,y2:e.y,l:.25,cap:12,c:'#ffb870',w:2});e.brn=Math.max(e.brn||0,2);Z(r,e,.3+.12*c[3]);}}
+  if(f.ne){const go=tk(f,'nk',.5,dt);for(const q of f.ne){q.t-=dt;if(go){patch(r,'fire',q.x,q.y,11,1,0);area(r,q.x,q.y,11,e=>Z(r,e,.15+.08*c[6]));}}f.ne=f.ne.filter(q=>q.t>0);}});
+
+T('drone','prism',[
+ ['Double Mirror','A drone passes its beam on to one more enemy.','Second target',L=>pc(.15+.08*L)+' damage'],
+ ['Polished Hulls','Drones hold their heat when they change targets.','Heat kept',L=>pc(.16*L)],
+ ['Light Signals','A beam at full heat calls the others. More beams on one target burn hotter.','For each beam',L=>'+'+4*L+'%'],
+ ['Prism Formation','Every 10 seconds the swarm lines up and fires one wide beam.','Beam',dm(1.2,.4)],
+ ['Glare','Enemies held by two or more beams cannot see. They slow down.','Slowed for',L=>s1(.3+.2*L)],
+ ['Hall of Mirrors','The light keeps bouncing. Beams run from drone to drone and cut what is between them.','Between drones',L=>x1(.04+.03*L)+' damage / 0.25 s']],
+(r,w,u,dt,f,c)=>{const go=tk(f,'kk',.25,dt),n=new Map(),L=w.d.filter(q=>q.lit&&q.e&&open(q.e));for(const q of L)n.set(q.e,(n.get(q.e)||0)+1);
+  for(const q of w.d){if(c[2]){if(q.me!==q.xm){if(q.xh&&q.me)q.mh=Math.max(q.mh||0,q.xh*.16*c[2]);q.xm=q.me;}q.xh=q.mh||0;}}
+  if(go){for(const q of L){const h=1+(u.F-1)*(q.mh||0);if(c[3]&&q.mh>=1)Z(r,q.e,.1*h*.04*c[3]*(n.get(q.e)-1));if(c[1]){const o=around(r,q.e.x,q.e.y,30,1,o=>o===q.e)[0];if(o){fx({k:'zap',x:q.e.x,y:q.e.y,x2:o.x,y2:o.y,l:.25,cap:24,c:'#ff8ae6',w:.8});Z(r,o,.11*h*(.15+.08*c[1]));}}}if(c[5])for(const [e,k] of n)if(k>1)slow(r,e,.3+.2*c[5]);
+    if(c[6]){const o=w.d.filter(q=>!(q.off>0));for(let i=0;i<o.length;i++){const a=o[i],b=o[(i+1)%o.length];if((a.x-b.x)**2+(a.y-b.y)**2>60*60)continue;if((i+Math.floor(r.t*4))%3===0)fx({k:'zap',x:a.x,y:a.y,x2:b.x,y2:b.y,l:.25,cap:24,c:'#d58cff',w:.6});onLine(r,a.x,a.y,b.x,b.y,2,e=>Z(r,e,.04+.03*c[6]));}}}
+  if(c[4])every(r,f,'pf',10,dt,()=>{const e=thick(r,16),R=r.s.range*1.1,x=Math.cos(e.a)*R,y=Math.sin(e.a)*R;for(const k of [0,1,2])fx({k:'zap',x:0,y:0,x2:x,y2:y,l:.5+.1*k,cap:24,c:k?'#ffd6f6':'#ff8ae6',w:6-2*k});onLine(r,0,0,x,y,7,o=>Z(r,o,1.2+.4*c[4]));});});
+
+T('drone','cryo',[
+ ['Cold Trail','Frost sticks. Enemies with frost on them stay slow for longer.','Slowed for',L=>s1(1+.3*L)],
+ ['Ice Claws','The pack breaks what it freezes. Drones hit frozen enemies harder.','Extra hit',dm(.08,.06)],
+ ['Falling Shards','A burst throws shards at enemies nearby. Each one adds 2 layers of frost.','Shards',L=>''+(1+L)],
+ ['White Wings','Every 9 seconds the drones shake off their ice and frost everything around them.','Layers of frost',L=>''+Math.ceil(1+L/2)],
+ ['Deep Bite','Frost gets under the armor. A burst takes part of the health of ordinary enemies.','Health lost',L=>2*L+'%'],
+ ['Winter Hunt','A burst freezes the ground. The drones hunt faster while ice lies on the field.','Fire rate',L=>'+'+6*L+'%']],
+(r,w,u,dt,f,c)=>{for(const e of r.e){if(!open(e))continue;if(e.fs>0){e.fp=1;if(c[1]&&e.sl>0&&!(e.ct>r.t)){e.ct=r.t+1;slow(r,e,1+.3*c[1]);}}
+    if(e.fp&&e.fs===0){e.fp=0;if(c[3]){for(const o of around(r,e.x,e.y,28,1+c[3],o=>o===e)){fx({k:'zap',x:e.x,y:e.y,x2:o.x,y2:o.y,l:.2,cap:24,c:'#dff7ff',w:1.6});o.fs=Math.min(5,(o.fs||0)+2);}}if(c[5]&&!e.T.boss&&!e.T.heavy)Z(r,e,Math.min(8,e.max*.02*c[5]/(r.s.dmg*u.D*u.pw)));if(c[6])patch(r,'ice',e.x,e.y,8,5,0);}}
+  if(c[2]&&tk(f,'ic',.5,dt))for(const q of w.d)if(q.e&&q.e.fz>0&&open(q.e)){fx({k:'cut',x:q.e.x,y:q.e.y,a:q.a+1,l:.2,cap:14,c:'#dff7ff'});Z(r,q.e,.08+.06*c[2]);}
+  if(c[4])every(r,f,'ww',9,dt,()=>{for(const q of w.d)if(!(q.off>0)){fx({k:'ice',x:q.x,y:q.y,r:9,l:.5,cap:14});area(r,q.x,q.y,9,e=>{e.fs=Math.min(5,(e.fs||0)+Math.ceil(1+c[4]/2));slow(r,e,1);});}});
+  if(c[6]&&r.fl.some(q=>q.k==='ice'))for(const q of w.d)q.cd-=dt*.06*c[6];});
+
+T('drone','mortar',[
+ ['Laser Marks','Marked enemies are easy to hit. They take more damage from drones.','Extra hit',dm(.05,.05)],
+ ['Follow-up','The drone that placed the mark dives in right behind the shell.','Dive',dm(.3,.12)],
+ ['Bracketing','Two more shells land left and right of the mark.','Each shell',L=>x1(.2+.1*L)+' damage'],
+ ['Priority Target','A mark on a boss calls the whole battery.','Extra shells',L=>''+(1+L)],
+ ['Smoke Trail','Shells leave a line of fire from the drone to the mark.','Line',dm(.2,.1)],
+ ['Danger Close','Every 14 seconds the swarm marks everything it sees.','Shells',L=>''+(6+2*L)]],
+(r,w,u,dt,f,c)=>{const sh=f.sx=f.sx||[],l=f.mw=f.mw||[];for(const m of f.mk||[])if(!m.x0){m.x0=1;l.push(m);}f.mw=l.filter(m=>m.t<1);/* de inslag ruimt het merk op, daarom een eigen lijst */for(const m of l){if(!m.x1){m.x1=1;m.ox=m.q?m.q.x:0;m.oy=m.q?m.q.y:0;if(c[4]&&m.e.T.boss)for(let i=0;i<=c[4];i++)sh.push({x:m.x+(G.rnd()-.5)*16,y:m.y+(G.rnd()-.5)*16,t:1.1+i*.12,m:1});}
+    if(c[1]&&open(m.e)&&(m.k1=(m.k1||.3)-dt)<=0){m.k1=.3;Z(r,m.e,.05+.05*c[1]);}
+    if(m.t>=1&&!m.x2){m.x2=1;const a=Math.atan2(m.y-m.oy,m.x-m.ox);if(c[3])for(const s of [-1,1])sh.push({x:m.x+Math.cos(a+s*1.57)*u.S*1.4,y:m.y+Math.sin(a+s*1.57)*u.S*1.4,t:.12,m:.2+.1*c[3]});if(c[2]&&m.q){fx({k:'zap',x:m.q.x,y:m.q.y,x2:m.x,y2:m.y,l:.25,cap:24,w:2.4});if(open(m.e))Z(r,m.e,.3+.12*c[2]);}if(c[5]){fx({k:'zap',x:m.ox,y:m.oy,x2:m.x,y2:m.y,l:.45,cap:24,c:'#ffb84a',w:3});onLine(r,m.ox,m.oy,m.x,m.y,3,e=>Z(r,e,.2+.1*c[5]));}}}
+  for(const q of sh)if((q.t-=dt)<=0)boom(r,q.x,q.y,u.S*.9,q.m,'#e6e07a');f.sx=sh.filter(q=>q.t>0);
+  if(c[6])every(r,f,'dc',14,dt,()=>{const l=inR(r);for(let i=0;i<6+2*c[6]&&l.length;i++){const e=l[i%l.length];f.sx.push({x:e.x+(G.rnd()-.5)*6,y:e.y+(G.rnd()-.5)*6,t:.3+i*.09,m:.9});fx({k:'ring',x:e.x,y:e.y,r:8,l:.5,c:'#e6e07a',cap:14});}});});
+
+/* ---------- INFERNO EN TESLA ---------- */
+T('inferno','tesla',[
+ ['Ionized Air','The flame charges the air. Enemies inside it are slower.','Slowed for',L=>s1(.3+.2*L)],
+ ['Plasma Pools','Burning ground turns to plasma and strikes enemies nearby.','Strike',dm(.12,.06)],
+ ['Arc Flash','The last enemy in the chain gets everything that is left.','Flash',dm(.4,.2)],
+ ['Plasma Balls','The chain grows round. A ball of plasma breaks off and drifts along the row.','A ball every',L=>s1(8-.7*L)],
+ ['Fusion','Enemies that burn close together melt into one target. All of them feel every hit.','Shared',dm(.06,.04)],
+ ['Star Core','The core ignites. Every 15 seconds a shell of plasma rolls over the field.','Shell',dm(1.5,.5)]],
+(r,w,u,dt,f,c)=>{const b=r.e.filter(e=>open(e)&&e.brn>0);if(tk(f,'kk',.5,dt)){if(c[1])for(const e of b)slow(r,e,.3+.2*c[1]);if(c[5]&&b.length>2)for(const e of b.slice(0,24)){const n=around(r,e.x,e.y,12,4,o=>o===e||!(o.brn>0)).length;if(n)Z(r,e,(.06+.04*c[5])*n*.5);}}
+  if(c[2]&&tk(f,'pp',.8,dt)){const p=[];for(const q of r.fl)if(q.k==='fire'){const e=around(r,q.x,q.y,q.r+10,1,()=>false)[0];if(e){p.push(q.x,q.y,e.x,e.y);Z(r,e,.12+.06*c[2]);}}arc(p.slice(0,80));}
+  if(c[3]&&b.length&&tk(f,'af',1.6,dt)){const e=b.reduce((a,o)=>o.d>a.d?o:a);fx({k:'ring',x:e.x,y:e.y,r:11,l:.4,c:'#e6d0ff',cap:8});area(r,e.x,e.y,8,o=>Z(r,o,.4+.2*c[3]));}
+  f.bl=f.bl||[];if(c[4])every(r,f,'pb',8-.7*c[4],dt,()=>{const e=b[0]||nearest(r,r.s.range);f.bl.push({x:e.x*.4,y:e.y*.4,a:e.a,t:6,k:0});});for(const q of f.bl){q.t-=dt;q.x+=Math.cos(q.a)*13*dt;q.y+=Math.sin(q.a)*13*dt;if((q.k-=dt)<=0){q.k=.35;fx({k:'ring',x:q.x,y:q.y,r:7,l:.35,c:'#c07bff',cap:14});const p=[];for(const e of around(r,q.x,q.y,18,3,()=>false)){p.push(q.x,q.y,e.x,e.y);e.brn=Math.max(e.brn||0,1.5);Z(r,e,.35);}arc(p);}}f.bl=f.bl.filter(q=>q.t>0);
+  if(c[6])every(r,f,'sc',15,dt,()=>{f.sh={d:4,h:new Set()};});if(f.sh){const q=f.sh;q.d+=55*dt;if((q.k=(q.k||0)-dt)<=0){q.k=.08;fx({k:'ring',x:0,y:0,r:q.d,l:.25,c:'#d9a8ff',cap:8});}for(const e of r.e.slice())if(open(e)&&e.d<=q.d&&!q.h.has(e.id)){q.h.add(e.id);e.brn=Math.max(e.brn||0,2);Z(r,e,1.5+.5*c[6]);}if(q.d>r.s.range*1.15)f.sh=null;}});
+
+T('prism','tesla',[
+ ['Charged Light','The beam itself carries current and jumps to one more enemy.','Jump',dm(.05,.03)],
+ ['Quick Charge','A hot beam charges its target faster.','Charge',L=>'+'+7*L+'% speed'],
+ ['Ground Current','Each discharge leaves the spot charged.','Ground',L=>pc(.08+.05*L)+' damage / s'],
+ ['Resonant Discharge','A discharge that hits the same enemy again hits harder, up to 5 times.','Each time',dm(.05,.05)],
+ ['Orbiting Ions','Ions break loose and circle the target. They strike what comes near.','Ions',L=>''+(1+Math.ceil(L/2))],
+ ['Particle Beam','Every 12 seconds all charge leaves at once, in a straight line through the field.','Beam',dm(2,.6)]],
+(r,w,u,dt,f,c)=>{for(const b of w.b){if(!open(b.e))continue;const e=b.e;if(c[2])b.c=(b.c||0)+dt*.07*c[2]*(1+b.h)/1.6;const was=b.lc||0;b.lc=b.c||0;if(was>b.lc+.3){if(c[3])patch(r,'volt',e.x,e.y,8,4,.08+.05*c[3]);if(c[4]){e.rd=Math.min(5,(e.rd||0)+1);Z(r,e,(.05+.05*c[4])*e.rd*2);}}
+    if(c[1]&&(b.jk=(b.jk||0)-dt)<=0){b.jk=.3;const o=around(r,e.x,e.y,u.J,1,o=>o===e)[0];if(o){arc([e.x,e.y,o.x,o.y]);Z(r,o,(.05+.03*c[1])*(1+b.h));}}}
+  const t=w.b[0];if(c[5]&&t&&open(t.e)){f.io=(f.io||0)+dt*3;const n=1+Math.ceil(c[5]/2);if(tk(f,'ik',.3,dt))for(let i=0;i<n;i++){const a=f.io+i*TAU/n,x=t.e.x+Math.cos(a)*12,y=t.e.y+Math.sin(a)*12,o=around(r,x,y,9,1,()=>false)[0];fx({k:'ring',x,y,r:3,l:.3,c:'#e6b8ff',cap:14});if(o){arc([x,y,o.x,o.y]);Z(r,o,.18);}}}
+  if(c[6])every(r,f,'pb',12,dt,()=>{const e=best(r,r.s.range,e=>e.hp),x=Math.cos(e.a)*112,y=Math.sin(e.a)*112;for(const k of [0,1])fx({k:'zap',x:0,y:0,x2:x,y2:y,l:.55,cap:24,c:k?'#ffffff':'#d58cff',w:k?2:7});arc([0,0,x,y],'tesla',6);onLine(r,0,0,x,y,5,o=>Z(r,o,2+.6*c[6]));});});
+
+T('cryo','tesla',[
+ ['Cold Wires','The colder the wire, the better it conducts. Conductors last longer.','Extra time',L=>s1(L)],
+ ['Ice Lightning','A bolt that hits a frozen enemy splits off to one that is not.','Split',dm(.2,.12)],
+ ['Superfluid','Enemies between two conductors lose their footing and slide back.','Slide',L=>(1+.5*L).toFixed(1)+' m'],
+ ['Levitation','The field lifts what it freezes. Frozen enemies next to a conductor hang in the air and stay frozen.','Longer frozen',L=>s1(.15*L)],
+ ['Persistent Current','The current never stops running between the conductors.','Current',L=>x1(.06+.04*L)+' damage / 0.5 s'],
+ ['Critical Point','With four conductors on the field the circuit collapses and freezes everything inside.','Collapse',dm(2,.7)]],
+(r,w,u,dt,f,c)=>{const l=f.pd||[];if(c[1])for(const q of l)if(!q.x1){q.x1=1;q.t+=c[1];q.l+=c[1];}const o=l.slice().sort((a,b)=>Math.atan2(a.y,a.x)-Math.atan2(b.y,b.x));
+  const pulse=f.on>0&&!(f.was>0);f.was=f.on;if(pulse){if(c[2]){const p=[];for(const e of inR(r).filter(e=>e.fz>0).slice(0,8)){const q=around(r,e.x,e.y,u.J,1,q=>q===e||q.fz>0)[0];if(q){p.push(e.x,e.y,q.x,q.y);Z(r,q,.2+.12*c[2]);}}arc(p);}if(c[4])for(const q of l)area(r,q.x,q.y,q.r+8,e=>{if(e.fz>0)freeze(r,e,Math.min(4,e.fz+.15*c[4]),1);});}
+  if(o.length>1&&(c[3]||c[5])&&tk(f,'pc',.5,dt)){const p=[];for(let i=0;i<o.length-(o.length===2?1:0);i++){const a=o[i],b=o[(i+1)%o.length];if(c[5])p.push(a.x,a.y,b.x,b.y);onLine(r,a.x,a.y,b.x,b.y,3,e=>{if(c[5])Z(r,e,.06+.04*c[5]);if(c[3]&&!(e.sf>r.t)){e.sf=r.t+4;push(e,1+.5*c[3]);}});}arc(p,'arc',4);}
+  f.cp=(f.cp===undefined?10:f.cp)-dt;if(c[6]&&l.length>=4&&f.cp<=0){f.cp=10;let x=0,y=0;for(const q of l){x+=q.x/l.length;y+=q.y/l.length;}let R=0;for(const q of l)R=Math.max(R,Math.hypot(q.x-x,q.y-y));R=Math.min(45,R+6);fx({k:'ice',x,y,r:R,l:.9});arc(l.flatMap(q=>[q.x,q.y,x,y]),'tesla',6);area(r,x,y,R,e=>{freeze(r,e,u.F||1.5,1);Z(r,e,2+.7*c[6]);});l.length=0;}});
+
+T('mortar','tesla',[
+ ['Heavy Thunder','Lightning hits harder where the shell lands.','Strike',dm(.25,.12)],
+ ['Loud and Clear','Thunder follows lightning. Enemies inside a dome are stunned for a moment.','Stun',L=>s1(.1+.07*L)],
+ ['Linked Domes','Domes that see each other pass their current on.','Between domes',dm(.1,.05)],
+ ['Storm Shells','Every 5th shell brings its own cloud. Lightning strikes there three more times.','Each strike',dm(.35,.15)],
+ ['Dome Burst','A dome does not fade. It bursts.','Burst',dm(.4,.2)],
+ ['Thunder Front','Every 16 seconds a front of lightning walks over the field, away from the tower.','Front',dm(.8,.3)]],
+(r,w,u,dt,f,c)=>{f.cl=f.cl||[];f.fr=f.fr||[];const strike=(x,y,m,R)=>{fx({k:'column',x,y,l:.3,c:'#e0c8ff',cap:14,s:G.rnd()*99});area(r,x,y,R||7,e=>Z(r,e,m));};
+  for(const q of f.dm||[]){if(!q.x1){q.x1=1;if(c[1])strike(q.x,q.y,.25+.12*c[1]);if(c[2])area(r,q.x,q.y,q.r,e=>freeze(r,e,.1+.07*c[2]));if(c[4]&&(f.n=(f.n||0)+1)%5===0)f.cl.push({x:q.x,y:q.y,t:.6,n:3});if(c[5])f.fr.push({q,x:q.x,y:q.y,r:q.r});}}
+  if(c[3]&&tk(f,'ld',.6,dt)){const l=f.dm||[],p=[];for(let i=1;i<l.length;i++){const a=l[i-1],b=l[i];if((a.x-b.x)**2+(a.y-b.y)**2>55*55)continue;p.push(a.x,a.y,b.x,b.y);onLine(r,a.x,a.y,b.x,b.y,3,e=>Z(r,e,.1+.05*c[3]));}arc(p);}
+  for(const q of f.cl){if((q.t-=dt)<=0){q.t=.5;q.n--;const e=around(r,q.x,q.y,18,1,()=>false)[0];strike(e?e.x:q.x,e?e.y:q.y,.35+.15*c[4]);}}f.cl=f.cl.filter(q=>q.n>0);
+  f.fr=f.fr.filter(q=>{if(q.q.t>0)return true;fx({k:'ring',x:q.x,y:q.y,r:q.r*1.3,l:.45,c:'#e0c8ff',cap:10});area(r,q.x,q.y,q.r*1.2,e=>Z(r,e,.4+.2*c[5]));return false;});
+  if(c[6])every(r,f,'tf',16,dt,()=>{f.tw={a:thick(r,16).a,d:14,k:0};});if(f.tw){const q=f.tw;if((q.k-=dt)<=0){q.k=.22;for(const i of [-1,0,1])strike(Math.cos(q.a+i*.32)*q.d,Math.sin(q.a+i*.32)*q.d,.8+.3*c[6],9);q.d+=11;}if(q.d>r.s.range*1.2)f.tw=null;}});
+
+/* ---------- INFERNO ---------- */
+T('inferno','prism',[
+ ['Sunspots','Dark spots break open on the sun. Each one spits a flare at an enemy.','Flare',dm(.25,.12)],
+ ['Gravity','The sun has mass. It draws enemies closer.','Pull',L=>(.6+.4*L).toFixed(1)+' m / s'],
+ ['Focused Rays','Rays that hit the same enemy melt its armor.','Each ray',L=>'+'+pc(.03+.02*L)+' damage'],
+ ['Corona','The edge of the sun grows and burns what passes by.','Corona',dm(.06,.04)],
+ ['Red Giant','The sun swells for 5 seconds before every flare ring. Everything it touches keeps burning.','Swollen sun',dm(.1,.06)],
+ ['Second Sun','The forge is ready. Another sun rises on the other side of the tower.','Second sun',L=>pc(.25+.12*L)+' power']],
+(r,w,u,dt,f,c)=>{if(f.x===undefined)return;const sun=(x,y,k)=>{if(c[1]&&tk(f,'s'+k,1.1,dt)){const e=around(r,x,y,45,1,()=>false)[0];if(e){fx({k:'zap',x,y,x2:e.x,y2:e.y,l:.3,cap:12,c:'#ffd08a',w:2.6});area(r,e.x,e.y,5,o=>{o.brn=Math.max(o.brn||0,2);Z(r,o,(.25+.12*c[1])*k);});}}
+    if(c[2])for(const e of around(r,x,y,32,14,()=>false)){const d=Math.hypot(e.x-x,e.y-y);if(d>6)drag(e,x,y,Math.min(1,(.6+.4*c[2])*dt/d));}
+    if(c[4]&&tk(f,'c'+k,.25,dt))area(r,x,y,18,e=>{e.brn=Math.max(e.brn||0,1);Z(r,e,(.06+.04*c[4])*k);});};
+  sun(f.x,f.y,1);if(c[3]&&tk(f,'fr',.25,dt))for(const e of f.ry||[])Z(r,e,.2*(.03+.02*c[3])*Math.min(6,f.ry.length));
+  if(c[5]&&f.fl<5){if(tk(f,'rg',.25,dt)){fx({k:'ring',x:f.x,y:f.y,r:16+10*(1-f.fl/5),l:.3,c:'#ff8a4a',cap:8});area(r,f.x,f.y,16+10*(1-f.fl/5),e=>{e.brn=Math.max(e.brn||0,3);Z(r,e,.1+.06*c[5]);});}}
+  if(c[6]){const k=.25+.12*c[6],x=-f.x,y=-f.y;sun(x,y,k);if(tk(f,'ss',.25,dt)){fx({k:'blast',x,y,r:6,l:.4,cap:14,c:'#ffb86b'});fx({k:'ring',x,y,r:11,l:.3,c:'#ffd08a',cap:8});area(r,x,y,12,e=>{e.brn=Math.max(e.brn||0,2);Z(r,e,.3*k);});for(const e of (f.ry||[]).slice(0,3)){fx({k:'zap',x,y,x2:e.x,y2:e.y,l:.25,cap:24,c:'#ffd08a',w:1});if(open(e))Z(r,e,.2*k);}}}});
+
+T('inferno','cryo',[
+ ['Hot and Cold','Metal hates change. Enemies that were just shocked stay weak.','Extra hit',dm(.2,.12)],
+ ['Steam','Every shock leaves steam. Enemies inside it burn and slow down.','Steam',L=>pc(.08+.05*L)+' damage / s'],
+ ['Hoarfrost','The cold stream covers the ground with ice.','Ice lasts',L=>s1(2+.6*L)],
+ ['Shatterpoint','A shock at the edge of a frozen group runs through all of it.','Shock',dm(.3,.15)],
+ ['Pressure','Steam wants out. After 12 shocks it blows away from the tower.','Blast',dm(1,.4)],
+ ['Balance','Fire and ice turn together. The two streams leave a ring that shocks whoever crosses it.','Ring',dm(.5,.2)]],
+(r,w,u,dt,f,c)=>{for(const e of r.e){if(!open(e))continue;if(e.shk>1.9&&!(e.sx>r.t)){e.sx=r.t+1;f.n=(f.n||0)+1;if(c[1])e.hc=1.5;if(c[2])patch(r,'smoke',e.x,e.y,8,3,.08+.05*c[2]);if(c[4]&&e.fz!==undefined){const l=around(r,e.x,e.y,20,6,o=>o===e||!(o.fz>0));for(const o of l){fx({k:'zap',x:e.x,y:e.y,x2:o.x,y2:o.y,l:.25,cap:24,c:'#dff7ff',w:1.4});Z(r,o,.3+.15*c[4]);}}}
+    if(e.hc>0){e.hc-=dt;if((e.hk=(e.hk||0)-dt)<=0){e.hk=.5;Z(r,e,(.2+.12*c[1])/3);}}}
+  if(c[3]&&f.up>.5&&tk(f,'hf',.5,dt)){const d=r.s.range*(.35+.5*G.rnd()),a=f.a+(G.rnd()-.5)*.5;patch(r,'ice',Math.cos(a)*d,Math.sin(a)*d,8,2+.6*c[3],0);}
+  if(c[5]&&f.n>=12){f.n=0;f.pr={d:6,h:new Set()};}if(f.pr){const q=f.pr;q.d+=60*dt;if((q.k=(q.k||0)-dt)<=0){q.k=.07;fx({k:'ring',x:0,y:0,r:q.d,l:.25,c:'#eef6ff',cap:8});}for(const e of r.e.slice())if(open(e)&&e.d<=q.d&&!q.h.has(e.id)){q.h.add(e.id);push(e,3);Z(r,e,1+.4*c[5]);}if(q.d>r.s.range*.8)f.pr=null;}
+  if(c[6]){const R=r.s.range*.6;if(tk(f,'bl',.3,dt)){for(let i=0;i<4;i++){const a=r.t*1.7+i*TAU/4;fx({k:i%2?'ice':'blast',x:Math.cos(a)*R,y:Math.sin(a)*R,r:4,l:.6,cap:14,c:'#ff9a4a'});}}for(const e of r.e)if(open(e)&&Math.abs(e.d-R)<2&&!(e.bx>r.t)){e.bx=r.t+2;fx({k:'shatter',x:e.x,y:e.y,l:.4,cap:10,s:e.id});Z(r,e,.5+.2*c[6]);}}});
+
+T('mortar','inferno',[
+ ['Burning Tails','Meteors burn on the way down. They light everything under their path.','Path',dm(.15,.08)],
+ ['Fragments','A meteor breaks into pieces that fly on.','Each piece',dm(.2,.1)],
+ ['Deep Pools','Pools eat into the ground. The larger they are, the hotter they burn.','At full size',L=>'+'+pc(.02*L)+' damage / 0.5 s'],
+ ['Magma Bubbles','Bubbles rise in the pools and burst.','Bubble',dm(.3,.12)],
+ ['Meteor Shower','Every 7th meteor opens the sky. A shower of small ones follows.','Meteors',L=>''+(3+L)],
+ ['Extinction','Once every 40 seconds a meteor falls that nobody survives.','Impact',dm(5,2)]],
+(r,w,u,dt,f,c)=>{const fall=(x,y,m,R)=>{fx({k:'zap',x:x+22,y:y-34,x2:x,y2:y,l:.35,cap:24,c:'#ffb84a',w:R/3});boom(r,x,y,R,m,'#ff9d3c',e=>{e.brn=Math.max(e.brn||0,3);});};
+  for(const q of f.mt||[]){if(!q.x0){q.x0=1;f.nm=(f.nm||0)+1;}if(c[1]&&q.t>.5&&!q.x1){q.x1=1;onLine(r,q.x+20,q.y-20,q.x,q.y,4,e=>{e.brn=Math.max(e.brn||0,3);Z(r,e,.15+.08*c[1]);});}if(c[2]&&q.t+dt/.9>=1&&!q.x2){q.x2=1;(f.fg=f.fg||[]).push({x:q.x,y:q.y,t:.35});}}
+  if(f.fg)f.fg=f.fg.filter(q=>{if((q.t-=dt)>0)return true;for(let i=0;i<3;i++){const a=q.x+i*TAU/3;fall(q.x+Math.cos(a)*13,q.y+Math.sin(a)*13,.2+.1*c[2],5);}return false;});
+  const P=f.pl||[];if(c[3]&&tk(f,'dp',.5,dt))for(const q of P)area(r,q.x,q.y,q.r,e=>Z(r,e,.02*c[3]*Math.min(1,q.r/20)));if(c[4]&&P.length&&tk(f,'mb',.7,dt)){const q=P[Math.floor(G.rnd()*P.length)],a=G.rnd()*TAU,d=q.r*.7*G.rnd();boom(r,q.x+Math.cos(a)*d,q.y+Math.sin(a)*d,7,.3+.12*c[4],'#ff7a26');}
+  if(c[5]&&f.nm>=7){f.nm=0;f.sw=3+c[5];}if(f.sw>0&&tk(f,'sk',.18,dt)){f.sw--;const e=rndE(r,r.s.range);if(e)fall(e.x,e.y,1,8);}
+  if(c[6])every(r,f,'ex',40,dt,()=>{const e=thick(r,25);f.big={x:e.x,y:e.y,t:1.4};});if(f.big){if(tk(f,'bw',.2,dt))fx({k:'ring',x:f.big.x,y:f.big.y,r:30*f.big.t,l:.3,c:'#ff7a26',cap:8});if((f.big.t-=dt)<=0){const q=f.big;f.big=null;fall(q.x,q.y,5+2*c[6],30);patch(r,'fire',q.x,q.y,19,6,.4);}}});
+
+/* ---------- PRISM LASER ---------- */
+T('cryo','prism',[
+ ['Clear Ice','The purer the ice, the farther the light goes.','Extra ray',dm(.08,.05)],
+ ['Cold Light','Rays bring frost. An enemy in the light long enough freezes.','Freezes after',L=>s1(3.2-.3*L)],
+ ['Hanging Prisms','Frozen enemies that die leave a prism in the air for 6 seconds.','Prism ray',dm(.12,.06)],
+ ['Curtain','The rays weave a curtain across the field. It moves with the wind.','Curtain',L=>x1(.08+.04*L)+' damage / 0.3 s'],
+ ['Midnight Sun','When everything glows, the light turns inward. Prisms burst after their time.','Burst',dm(.8,.3)],
+ ['Polar Night','Every 18 seconds the sky lights up. Every ray hits every frozen enemy.','Polar light',dm(1,.4)]],
+(r,w,u,dt,f,c)=>{for(const e of r.e)if(e.fz>0)watch(f,e);f.pr=f.pr||[];died(f,e=>{if(c[3]&&f.pr.length<8)f.pr.push({x:e.x,y:e.y,t:6});});const R=r.s.range;
+  if(tk(f,'kk',.3,dt)){const hitBy=new Set();for(const q of f.ry||[])if(q[2])hitBy.add(q[2]);if(c[2])for(const e of hitBy){e.cl=(e.cl||0)+.3;if(e.cl>=3.2-.3*c[2]){e.cl=0;freeze(r,e,u.F?1.2:1,1);}}
+    if(c[1]){const l=[...hitBy].slice(0,3);for(const e of l){const o=around(r,e.x,e.y,50,1,o=>hitBy.has(o))[0];if(o){fx({k:'zap',x:e.x,y:e.y,x2:o.x,y2:o.y,l:.3,cap:24,c:'#b8ffe9',w:1.2});Z(r,o,.08+.05*c[1]);}}}
+    for(const q of f.pr){fx({k:'ring',x:q.x,y:q.y,r:4,l:.35,c:'#a8ffe6',cap:14});const e=around(r,q.x,q.y,40,1,()=>false)[0];if(e){fx({k:'zap',x:q.x,y:q.y,x2:e.x,y2:e.y,l:.3,cap:24,c:'#a8ffe6',w:1});Z(r,e,.12+.06*c[3]);}}
+    if(c[4]){const a=r.t*.25,d=R*(.5+.25*Math.sin(r.t*.4)),n=6;let px,py;for(let i=0;i<=n;i++){const b=a+(i/n-.5)*1.8,k=d+Math.sin(r.t*1.3+i)*6,x=Math.cos(b)*k,y=Math.sin(b)*k;if(i){fx({k:'zap',x:px,y:py,x2:x,y2:y,l:.45,cap:24,c:i%2?'#a8ffe6':'#c9a8ff',w:2.2});onLine(r,px,py,x,y,3,e=>Z(r,e,.08+.04*c[4]));}px=x;py=y;}}}
+  f.pr=f.pr.filter(q=>{if((q.t-=dt)>0)return true;if(c[5]){fx({k:'shatter',x:q.x,y:q.y,l:.5,cap:12,s:q.x});boom(r,q.x,q.y,12,.8+.3*c[5],'#a8ffe6');}return false;});
+  if(c[6])every(r,f,'pn',18,dt,()=>{const l=inR(r).filter(e=>e.fz>0).slice(0,14);for(let i=0;i<l.length;i++){const a=l[i],b=l[(i+1)%l.length];fx({k:'zap',x:a.x,y:a.y,x2:b.x,y2:b.y,l:.6,cap:24,c:i%2?'#a8ffe6':'#c9a8ff',w:3});fx({k:'column',x:a.x,y:a.y,l:.5,c:'#a8ffe6',cap:14,s:i});Z(r,a,1+.4*c[6]);}});});
+
+T('mortar','prism',[
+ ['Impact Point','The laser arrives with a blow.','Blow',dm(.6,.25)],
+ ['Smart Targeting','Lasers no longer waste time. They move faster to the next enemy.','Speed',L=>'+'+15*L+'%'],
+ ['Scorched Path','Where the laser went, the ground keeps burning.','Path',L=>pc(.1+.05*L)+' damage / s'],
+ ['Crossfire','Two lasers near each other close the space between them.','Between lasers',L=>x1(.12+.06*L)+' damage / 0.25 s'],
+ ['Second Satellite','Another satellite passes over.','Chance of one more laser',L=>14*L+'%'],
+ ['Orbital Ring','Every 24 seconds the satellites join and draw a circle around the tower.','Circle',dm(.8,.3)]],
+(r,w,u,dt,f,c)=>{const l=f.b||[],on=l.filter(q=>q.t>=.5);for(const q of l){if(!q.x0){q.x0=1;if(c[5]&&!q.cp&&G.rnd()<.14*c[5]){const e=rndE(r,r.s.range);if(e)l.push({x:e.x,y:e.y,t:0,k:0,e,h:0,cp:1,x0:1});}}if(q.t>=.5&&!q.x1){q.x1=1;if(c[1])boom(r,q.x,q.y,12,.6+.25*c[1],'#ffb0e0');}if(c[2]&&q.t>.5&&q.e&&open(q.e)){const dx=q.e.x-q.x,dy=q.e.y-q.y,d=Math.hypot(dx,dy);if(d>.5){const m=Math.min(d,22*.15*c[2]*dt);q.x+=dx/d*m;q.y+=dy/d*m;}}if(c[3]&&q.t>.5&&(q.pp=(q.pp||0)-dt)<=0){q.pp=.4;patch(r,'fire',q.x,q.y,6,4,.1+.05*c[3]);}}
+  if(c[4]&&on.length>1&&tk(f,'xf',.25,dt))for(let i=1;i<on.length;i++){const a=on[i-1],b=on[i];if((a.x-b.x)**2+(a.y-b.y)**2>70*70)continue;fx({k:'zap',x:a.x,y:a.y,x2:b.x,y2:b.y,l:.26,cap:24,c:'#ffb0e0',w:1.8});onLine(r,a.x,a.y,b.x,b.y,3,e=>Z(r,e,.12+.06*c[4]));}
+  if(c[6])every(r,f,'or',24,dt,()=>{f.oc={a:nearest(r,r.s.range).a,t:0,h:new Set()};});if(f.oc){const q=f.oc,R=r.s.range*.6;q.t+=dt/2.2;const a=q.a+q.t*TAU,x=Math.cos(a)*R,y=Math.sin(a)*R;if((q.k=(q.k||0)-dt)<=0){q.k=.06;fx({k:'column',x,y,l:.3,c:'#ffb0e0',cap:14,s:q.t});}area(r,x,y,11,e=>{if(q.h.has(e.id))return;q.h.add(e.id);e.fz=e.fz||0;Z(r,e,.8+.3*c[6]);});if((q.p=(q.p||0)-dt)<=0){q.p=.18;patch(r,'fire',x,y,7,4,.15);}if(q.t>=1)f.oc=null;}});
+
+/* ---------- CRYO CANNON EN VENOM ---------- */
+T('mortar','cryo',[
+ ['Whirling Ice','Ice in the vortex cuts what it holds.','Cuts',L=>x1(.06+.03*L)+' damage / 0.3 s'],
+ ['Long Reach','The storm pulls from farther away.','Reach',L=>'+'+3*L+' m'],
+ ['Cold Shells','Shells that land in a vortex freeze and hit once more.','Extra blast',dm(.3,.15)],
+ ['Collapse Ring','The collapse throws a ring of snow outward. It pushes the rest back.','Pushed back',L=>(2+L)+' m'],
+ ['Twin Vortex','A collapsing vortex tears open a smaller one nearby.','Chance',L=>13*L+'%'],
+ ['Snowed In','What stays behind is winter. The spot keeps freezing whoever walks in.','Lasts',L=>s1(2+L)]],
+(r,w,u,dt,f,c)=>{const l=f.v||[];for(const q of l){if(c[1]&&(q.c1=(q.c1||0)-dt)<=0){q.c1=.3;area(r,q.x,q.y,16,e=>{Z(r,e,.06+.03*c[1]);});fx({k:'cut',x:q.x+(G.rnd()-.5)*18,y:q.y+(G.rnd()-.5)*18,a:G.rnd()*TAU,l:.3,cap:12,c:'#cfeeff'});}
+    if(c[2])for(const e of around(r,q.x,q.y,30+3*c[2],20,o=>(o.x-q.x)**2+(o.y-q.y)**2<900))drag(e,q.x,q.y,dt*1.5);
+    if(c[3])for(const b of w.sh)if(b.t>.95&&!b.cs&&(b.x-q.x)**2+(b.y-q.y)**2<30*30){b.cs=1;fx({k:'ice',x:b.x,y:b.y,r:9,l:.5,cap:10});area(r,b.x,b.y,9,e=>{freeze(r,e,.6,1);Z(r,e,.3+.15*c[3]);});}
+    if(q.t+dt>=2&&!q.x1){q.x1=1;if(c[4]){fx({k:'ring',x:q.x,y:q.y,r:34,l:.6,c:'#ffffff',cap:8});for(const e of around(r,q.x,q.y,42,30,o=>(o.x-q.x)**2+(o.y-q.y)**2<(u.S*1.7)**2))push(e,2+c[4]);}
+      if(c[5]&&!q.kid&&G.rnd()<.13*c[5]){const e=around(r,q.x,q.y,60,1,o=>(o.x-q.x)**2+(o.y-q.y)**2<900)[0];if(e)(f.nx=f.nx||[]).push({x:e.x,y:e.y,t:.6,s:G.rnd()*9,kid:1});}if(c[6])(f.wn=f.wn||[]).push({x:q.x,y:q.y,t:2+c[6],k:0});}}
+  if(f.nx){l.push(...f.nx);f.nx=null;}if(f.wn){for(const q of f.wn){q.t-=dt;if((q.k-=dt)<=0){q.k=.8;patch(r,'storm',q.x,q.y,13,1,.05);patch(r,'ice',q.x,q.y,13,1,0);area(r,q.x,q.y,13,e=>{if(!(e.fz>0))freeze(r,e,.5,1);});}}f.wn=f.wn.filter(q=>q.t>0);}});
+
+T('venom','drone',[
+ ['Larger Nests','Bigger pools raise stronger hornets.','Each sting',dm(.15,.08)],
+ ['Sting and Run','A hornet that lost its target returns to the tower and repairs it.','Repair',L=>(.03*L).toFixed(2)+'% / hornet / s'],
+ ['Royal Venom','The 5th sting in the same enemy breaks through.','5th sting',dm(.8,.3)],
+ ['Swarm Mind','When one hornet finds a boss, the others follow.','Damage to bosses',dm(.1,.08)],
+ ['Hatching','An infected enemy that dies after a sting releases new hornets.','Chance',L=>8*L+'%'],
+ ['The Queen','A queen rises from the largest pool. She drops eggs that burst into venom.','Egg',dm(.8,.3)]],
+(r,w,u,dt,f,c)=>{const H=f.h||[];f.st=f.st||new Map();const b=r.e.find(e=>open(e)&&e.T.boss&&e.d<r.s.range*1.1);let idle=0;for(const h of H){if(c[4]&&b&&h.e!==b&&G.rnd()<dt*1.5)h.e=b;if(!h.e)idle++;const st=h.cd>(h.lc===undefined?9:h.lc)+.2&&h.e;h.lc=h.cd;if(st&&open(h.e)){const e=h.e;e.sg=(e.sg||0)+1;watch(f,e);if(c[1])Z(r,e,.15+.08*c[1]);if(c[4]&&e.T.boss)Z(r,e,.1+.08*c[4]);if(c[3]&&e.sg%5===0){fx({k:'venom',x:e.x,y:e.y,r:6,l:.4,cap:12});Z(r,e,.8+.3*c[3]);}}}
+  if(c[2]&&idle)r.hp=Math.min(r.s.hp,r.hp+r.s.hp*.0003*c[2]*idle*dt);died(f,e=>{if(c[5]&&e.sg&&H.length<26&&G.rnd()<.08*c[5])for(let i=0;i<2;i++)H.push({x:e.x,y:e.y,a:G.rnd()*TAU,e:null,cd:.4,t:7,o:G.rnd()*TAU});});
+  if(c[6]){const p=w.po.slice().sort((a,b)=>b.r-a.r)[0];if(!f.qn&&p)f.qn={x:p.x,y:p.y,k:2,a:0};const q=f.qn;if(q){q.a+=dt*.7;const R=r.s.range*.5,X=Math.cos(q.a)*R,Y=Math.sin(q.a)*R;q.x+=(X-q.x)*Math.min(1,dt);q.y+=(Y-q.y)*Math.min(1,dt);if((q.d=(q.d||0)-dt)<=0){q.d=.12;fx({k:'cut',x:q.x-3,y:q.y,a:q.a+2+Math.sin(r.t*30)*.5,l:.16,cap:14,c:'#8dff7a'});fx({k:'cut',x:q.x+3,y:q.y,a:q.a+1.1-Math.sin(r.t*30)*.5,l:.16,cap:14,c:'#dfff8a'});}if((q.k-=dt)<=0){q.k=2.6;const e=around(r,q.x,q.y,45,1,()=>false)[0];if(e){fx({k:'spore',x:q.x,y:q.y,x2:e.x,y2:e.y,l:.3,cap:14});fx({k:'venom',x:e.x,y:e.y,r:10,l:.6,cap:12});area(r,e.x,e.y,10,o=>{if(w.dose)w.dose(o,1);Z(r,o,.8+.3*c[6]);});}}}}});
+
+T('venom','tesla',[
+ ['Conductive Venom','Each layer of poison makes an enemy a better wire.','For each layer',dm(.03,.02)],
+ ['Bubbling Current','Charged pools boil. They throw drops at enemies nearby.','A drop every',L=>s1(4-.4*L)],
+ ['Shocked Awake','Lightning keeps the poison working longer.','Extra poison',L=>s1(.3+.2*L)],
+ ['Charged Streams','Current runs down the creeping streams, all the way to the back.','Stream',dm(.12,.07)],
+ ['Swamp Lights','Lights rise from the pools and drift to the enemy. They burst on contact.','Light',dm(.35,.15)],
+ ['Living Circuit','Pools, streams and enemies form one circuit. It discharges every 12 seconds.','Discharge',dm(1,.4)]],
+(r,w,u,dt,f,c)=>{const go=w.po.some(q=>q.el>.45);const pulse=go&&!f.g0;f.g0=go;for(const q of w.po)if(q.el>0)q.el-=dt*.5;
+  if(pulse)for(const e of w.inf)if(open(e)){if(c[1])Z(r,e,(.03+.02*c[1])*e.vl);if(c[3])e.vt+=.3+.2*c[3];}
+  if(c[2]&&w.po.length&&tk(f,'bc',4-.4*c[2],dt)){const q=w.po[Math.floor(G.rnd()*w.po.length)],e=around(r,q.x,q.y,38,1,()=>false)[0];if(e){w.sh.push({x0:q.x,y0:q.y,x:e.x,y:e.y,t:0,s:.7});arc([q.x,q.y,e.x,e.y]);}}
+  if(c[4]&&tk(f,'cs',.8,dt)){const p=[];for(const q of w.st)for(let i=0;i+3<q.p.length;i+=2){if(p.length<80)p.push(q.p[i],q.p[i+1],q.p[i+2],q.p[i+3]);onLine(r,q.p[i],q.p[i+1],q.p[i+2],q.p[i+3],2.5,e=>Z(r,e,.12+.07*c[4]));}arc(p);}
+  f.li=f.li||[];if(c[5]&&w.po.length&&f.li.length<8&&tk(f,'lt',1.3,dt)){const q=w.po[Math.floor(G.rnd()*w.po.length)];f.li.push({x:q.x,y:q.y,t:6,k:0});}for(const q of f.li){q.t-=dt;const e=around(r,q.x,q.y,60,1,()=>false)[0];if(e){const dx=e.x-q.x,dy=e.y-q.y,d=Math.hypot(dx,dy)||1;q.x+=dx/d*15*dt;q.y+=dy/d*15*dt;if(d<3+e.sz*.5){q.t=0;fx({k:'ring',x:q.x,y:q.y,r:9,l:.4,c:'#e2d9ff',cap:10});area(r,q.x,q.y,8,o=>Z(r,o,.35+.15*c[5]));}}if((q.k-=dt)<=0){q.k=.3;fx({k:'ring',x:q.x,y:q.y,r:3,l:.4,c:'#d0c4ff',cap:14});}}f.li=f.li.filter(q=>q.t>0);
+  if(c[6])every(r,f,'lc',12,dt,()=>{const l=w.inf.filter(open).sort((a,b)=>a.a-b.a).slice(0,30),p=[];l.forEach((e,i)=>{const o=l[(i+1)%l.length];p.push(e.x,e.y,o.x,o.y);Z(r,e,1+.4*c[6]);});for(const q of w.po.slice(0,6))p.push(0,0,q.x,q.y);arc(p,'tesla',6);});});
+
+T('venom','inferno',[
+ ['Green Fire','The flames eat the poison. Every layer burns hotter.','For each layer',dm(.02,.015)],
+ ['Fuse','A burning pool lights the streams that touch it. Fire races to the back of the row.','Fuse',dm(.3,.15)],
+ ['Fumes','Smoke from a burned pool poisons whoever breathes it.','Fumes last',L=>s1(2+.6*L)],
+ ['Firedamp','Gas collects under the ground. A pool that explodes near another sets off the gas in between.','Between pools',dm(.5,.2)],
+ ['Fever','Burning and poisoned at once, an enemy carries the fire along.','Spread',L=>(4+L)+' m'],
+ ['Swamp Fire','Every 20 seconds the whole swamp burns at once.','All pools',dm(.8,.3)]],
+(r,w,u,dt,f,c)=>{const on=w.po.filter(q=>q.fire>0);if(on.length&&tk(f,'gf',.25,dt))for(const q of on){if(c[1]||c[5])area(r,q.x,q.y,q.r*1.1,e=>{if(c[1])Z(r,e,(.02+.015*c[1])*(e.vl||1));if(c[5])e.fv=2;});if(c[2])for(const s of w.st)if(!s.lit){for(let i=0;i<s.p.length;i+=2)if((s.p[i]-q.x)**2+(s.p[i+1]-q.y)**2<(q.r+4)**2){s.lit=1;(f.fu=f.fu||[]).push({p:s.p.slice(i),i:0,k:0});break;}}}
+  if(f.fu){for(const q of f.fu){if((q.k-=dt)>0)continue;q.k=.05;const x=q.p[q.i*2],y=q.p[q.i*2+1];q.i++;fx({k:'blast',x,y,r:5,l:.35,cap:18,c:'#c8ff3c'});area(r,x,y,5,e=>{if(e.fz2>r.t)return;e.fz2=r.t+.5;Z(r,e,.3+.15*c[2]);});}f.fu=f.fu.filter(q=>q.i*2+1<q.p.length);}
+  if(c[5]&&tk(f,'fv',.5,dt))for(const e of r.e)if(e.fv>0&&open(e)){e.fv-=.5;Z(r,e,.1);const o=around(r,e.x,e.y,4+c[5],1,o=>o===e||o.fv>0||!(o.vt>0))[0];if(o){o.fv=2;fx({k:'zap',x:e.x,y:e.y,x2:o.x,y2:o.y,l:.25,cap:24,c:'#ffc93c',w:1.4});}}
+  const seen=f.pl||(f.pl=new Set());for(const q of on)seen.add(q);for(const q of seen)if(!(q.fire>0)){seen.delete(q);if(c[3])patch(r,'smoke',q.x,q.y,q.r*1.1,2+.6*c[3],.12);if(c[4]){const o=w.po.filter(o=>o!==q&&o.t>0).sort((a,b)=>(a.x-q.x)**2+(a.y-q.y)**2-(b.x-q.x)**2-(b.y-q.y)**2)[0];if(o){for(let i=1;i<4;i++)fx({k:'blast',x:q.x+(o.x-q.x)*i/4,y:q.y+(o.y-q.y)*i/4,r:7,l:.35+.08*i,cap:18,c:'#ffc93c'});onLine(r,q.x,q.y,o.x,o.y,6,e=>Z(r,e,.5+.2*c[4]));}}}
+  if(c[6])every(r,f,'sf',20,dt,()=>{for(const q of w.po)boom(r,q.x,q.y,q.r*1.2,.8+.3*c[6],'#c8ff3c',e=>{e.fv=2;});});});
+
+T('venom','prism',[
+ ['Corrosive Light','The ray eats armor. Its main target takes a little more every second.','Each second, up to 10',dm(.01,.008)],
+ ['Etched Ground','The ray cuts a groove in the ground. Venom fills it.','Groove',L=>s1(2+.5*L)],
+ ['Bending Rays','Rays curve toward enemies that are not infected yet and infect them.','Extra rays',L=>''+Math.ceil(L/2)],
+ ['Pool Lens','A pool under the ray works like a lens and sends light to the enemies around it.','Lens',dm(.12,.07)],
+ ['Dissolve','Ordinary enemies with little health left dissolve in the light.','Below',L=>3*L+'% health'],
+ ['Acid Star','The ray splits in every direction at once, every 10 seconds.','Star',dm(.8,.3)]],
+(r,w,u,dt,f,c)=>{const e=f.e;if(!e||!open(e))return;if(f.le!==e){f.le=e;f.tm=0;}f.tm=Math.min(10,(f.tm||0)+dt);const go=tk(f,'kk',.25,dt);if(go){if(c[1])Z(r,e,(.01+.008*c[1])*f.tm);if(c[3])for(const o of around(r,e.x,e.y,50,Math.ceil(c[3]/2),o=>o===e||o.vt>0)){fx({k:'zap',x:e.x,y:e.y,x2:o.x,y2:o.y,l:.25,cap:24,c:'#f6a0ff',w:1.2});if(w.dose)w.dose(o,1);Z(r,o,.1);}
+    if(c[4])for(const q of w.po)if((q.x-e.x)**2+(q.y-e.y)**2<(q.r+4)**2){const l=around(r,q.x,q.y,q.r+26,4,o=>o===e);for(const o of l){fx({k:'zap',x:q.x,y:q.y,x2:o.x,y2:o.y,l:.25,cap:24,c:'#e2ff8a',w:1});Z(r,o,.12+.07*c[4]);}break;}
+    if(c[5])for(const o of [e,...(f.ry||[])])if(open(o)&&!o.T.boss&&!o.T.heavy&&o.hp<o.max*.03*c[5]){fx({k:'splat',x:o.x,y:o.y,r:8,l:.45,cap:14});hit(r,o,o.hp*50/r.s.dmg);}}
+  if(c[2]&&tk(f,'eg',1.2,dt)&&w.st.length<14){const a=e.a,n=6,p=[];for(let i=1;i<=n;i++)p.push(Math.cos(a)*e.d*(.35+.65*i/n),Math.sin(a)*e.d*(.35+.65*i/n));w.st.push({x:e.x,y:e.y,a,L:0,sp:0,seen:new Set(),p,g:0,t:2+.5*c[2],k:.2,id:G.rnd()*99});}
+  if(c[6])every(r,f,'as',10,dt,()=>{for(let i=0;i<8;i++){const a=i*TAU/8+r.t,x=e.x+Math.cos(a)*55,y=e.y+Math.sin(a)*55;fx({k:'zap',x:e.x,y:e.y,x2:x,y2:y,l:.5,cap:24,c:i%2?'#f6a0ff':'#e2ff8a',w:3});onLine(r,e.x,e.y,x,y,3,o=>{if(o===e)return;if(w.dose)w.dose(o,1);Z(r,o,.8+.3*c[6]);});}});});
+
+T('venom','cryo',[
+ ['Frozen Sap','Needles stick in what they hit and keep it cold.','Slowed for',L=>s1(.6+.3*L)],
+ ['Thorns','Ice grows thorns while it is solid. Enemies that walk into it get hurt.','Thorns',dm(.15,.08)],
+ ['Cold Storage','A frozen pool saves the poison. Enemies inside take it all when it bursts.','For each layer',dm(.1,.06)],
+ ['Ice Roots','Frost runs from one pool to the next and freezes it as well.','Chance',L=>12*L+'%'],
+ ['Splinter Seeds','Where a needle ends, a new puddle forms.','Chance',L=>6*L+'%'],
+ ['Permafrost Blight','Every 18 seconds the streams freeze and burst from front to back.','Burst',dm(.8,.3)]],
+(r,w,u,dt,f,c)=>{for(const b of f.nd||[]){if(c[1]&&b.h.size>(b.s||0)){b.s=b.h.size;area(r,b.x,b.y,4,e=>slow(r,e,.6+.3*c[1]));}if(c[5]&&b.t<=dt&&!b.x1){b.x1=1;if(G.rnd()<.06*c[5]&&w.sh.length<40)w.sh.push({x0:b.x,y0:b.y,x:b.x,y:b.y,t:.8,s:.6});}}
+  const th=c[2]&&tk(f,'th',.4,dt);for(const q of w.po){if(q.ice>0){if(!q.x1){q.x1=1;q.hold=[];area(r,q.x,q.y,q.r,e=>q.hold.push(e));if(c[4]&&G.rnd()<.12*c[4]){const o=w.po.filter(o=>!(o.ice>0)&&o!==q&&o.r>3).sort((a,b)=>(a.x-q.x)**2+(a.y-q.y)**2-(b.x-q.x)**2-(b.y-q.y)**2)[0];if(o){o.ice=1.6;o.t=Math.max(o.t,1.8);fx({k:'zap',x:q.x,y:q.y,x2:o.x,y2:o.y,l:.5,cap:24,c:'#a6ffd8',w:2.4});area(r,o.x,o.y,o.r,e=>{freeze(r,e,u.F,1);Z(r,e,.6);});}}}if(th)area(r,q.x,q.y,q.r+3,e=>Z(r,e,.15+.08*c[2]));if(q.ice<=dt*1.5&&!q.x2){q.x2=1;if(c[3])for(const e of q.hold)if(open(e))Z(r,e,(.1+.06*c[3])*(e.vl||1)*2);}}}
+  if(c[6])every(r,f,'pb',18,dt,()=>{f.pf=w.st.map(s=>({p:s.p.slice(),i:0,k:0}));});if(f.pf){for(const q of f.pf){if((q.k-=dt)>0)continue;q.k=.07;const x=q.p[q.i*2],y=q.p[q.i*2+1];q.i++;fx({k:'ice',x,y,r:7,l:.45,cap:14});area(r,x,y,7,e=>{if(e.pb>r.t)return;e.pb=r.t+.6;freeze(r,e,.8,1);Z(r,e,.8+.3*c[6]);});}f.pf=f.pf.filter(q=>q.i*2+1<q.p.length);}});
+
+T('venom','mortar',[
+ ['Heavy Drops','The shell pushes venom deep into the armor.','Extra layers',L=>''+Math.ceil(L/2)],
+ ['Rolling Barrel','A shell that lands rolls on, away from the tower, and leaks.','Roll',dm(.2,.1)],
+ ['Delayed Fuse','Puddles from a shell hide a charge that goes off later.','Charge',dm(.35,.15)],
+ ['Toxic Cloud','Blasts leave a cloud. Enemies lose their way and get infected.','Cloud lasts',L=>s1(2+.6*L)],
+ ['Saturation','Every 6th salvo falls on one spot.','Extra shells',L=>''+(1+L)],
+ ['Plague Shell','Every 30 seconds one shell fills a quarter of the field.','Plague',dm(2,.8)]],
+(r,w,u,dt,f,c)=>{f.rl=f.rl||[];f.ch=f.ch||[];for(const q of f.s||[]){if(q.t+dt/1.1>=1&&!q.x1){q.x1=1;f.n=(f.n||0)+1;if(c[1])area(r,q.x,q.y,u.S*1.4,e=>{for(let i=0;i<Math.ceil(c[1]/2);i++)if(w.dose)w.dose(e,1);});if(c[2])f.rl.push({x:q.x,y:q.y,a:Math.atan2(q.y,q.x),d:0,h:new Set(),k:0});if(c[3])for(let i=0;i<5;i++){const a=q.x+i*TAU/5;f.ch.push({x:q.x+Math.cos(a)*u.S*1.7,y:q.y+Math.sin(a)*u.S*1.7,t:1.6+i*.15});}if(c[4])patch(r,'smoke',q.x,q.y,u.S*1.5,2+.6*c[4],.1);if(c[5]&&f.n%6===0)f.sat={x:q.x,y:q.y,n:1+c[5],k:.3};}}
+  for(const q of f.rl){const m=24*dt;q.x+=Math.cos(q.a)*m;q.y+=Math.sin(q.a)*m;q.d+=m;if((q.k-=dt)<=0){q.k=.18;fx({k:'splat',x:q.x,y:q.y,r:5,l:.35,cap:14});}area(r,q.x,q.y,4,e=>{if(q.h.has(e.id))return;q.h.add(e.id);if(w.dose)w.dose(e,1);Z(r,e,.2+.1*c[2]);});}f.rl=f.rl.filter(q=>q.d<40);
+  f.ch=f.ch.filter(q=>{if((q.t-=dt)>0)return true;boom(r,q.x,q.y,7,.35+.15*c[3],'#ffe45c',e=>w.dose&&w.dose(e,1));return false;});
+  if(f.sat&&(f.sat.k-=dt)<=0){const q=f.sat;q.k=.16;q.n--;fx({k:'venom',x:q.x,y:q.y,r:u.S*1.2,l:.5,cap:12});area(r,q.x+(G.rnd()-.5)*8,q.y+(G.rnd()-.5)*8,u.S*1.2,e=>Z(r,e,.8));if(q.n<=0)f.sat=null;}
+  if(c[6])every(r,f,'pl',30,dt,()=>{const e=thick(r,30);f.pg={x:e.x*.9,y:e.y*.9,t:1};});if(f.pg){if(tk(f,'pw',.2,dt))fx({k:'ring',x:f.pg.x,y:f.pg.y,r:34,l:.35,c:'#ffe45c',cap:8});if((f.pg.t-=dt)<=0){const q=f.pg;f.pg=null;for(const [d,n] of [[0,1],[18,6]])for(let i=0;i<n;i++){const a=i*TAU/n;fx({k:'venom',x:q.x+Math.cos(a)*d,y:q.y+Math.sin(a)*d,r:16,l:.8,cap:14});if(w.sh.length<40)w.sh.push({x0:q.x,y0:q.y,x:q.x+Math.cos(a)*d,y:q.y+Math.sin(a)*d,t:.5,s:.95});}area(r,q.x,q.y,34,e=>{if(w.dose){w.dose(e,1);w.dose(e,1);}Z(r,e,2+.8*c[6]);});}}});
+if(typeof module!=='undefined'&&module.exports)module.exports=WP;
+})();
