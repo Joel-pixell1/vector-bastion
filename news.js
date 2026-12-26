@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 83, t: 'No more puzzles', l: ['Excavation, Cipher Lock, Circuit and the weak points on bosses are gone.', 'The choice at the start of a battle returns soon in a new form.', 'Triangle enemies now point where they fly.'] },
     { n: 82, t: 'Less in the way', l: ['Wingman, captured bosses, Lost Escort, Core Burst and Charges are gone. Your tower fights with what you unlocked.'] },
     { n: 81, t: 'Fixed: Expedition', l: ['Choosing a route no longer freezes the game. A battle that got stuck there opens again.'] },
     { n: 80, t: 'New: Stakes', l: ['Opens at level 11. Make a battle harder in up to three ways and earn more coins for it.'] },
@@ -53,7 +54,6 @@
     { n: 23, t: 'New weekly rules', l: ['Three new rules can come up in the Weekly Operation: Chain Reaction, Long Watch and Open Sky.'] },
     { n: 21, t: 'New event: Supply Drop', l: ['From wave 9, two pods bring you supplies. Tap the one you want; the other leaves.'] },
     { n: 20, t: 'Three new early enemies', l: ['The Hopper leaps, the Buckler blocks your shots, and the Kindred comes in pairs.'] },
-    { n: 19, t: 'Weak points', l: ['From wave 20, bosses and Titans open up after each phase. Tap the weak point in time to stun them and deal more damage.'] },
     { n: 18, t: 'New battlefield: Old Rampart', l: ['A broken wall holds enemies back until they break through. Watch out for the Wrecker and the Battering Ram.'] },
     { n: 17, t: 'Pacts and two new towers', l: ['New mode, Pact: after every boss, accept a pact that makes the battle harder and pays you for it.', 'Solaris burns one enemy with a growing beam. Reprisal strikes back when it is hit.'] },
     { n: 16, t: 'Battlefield events', l: ['Every battlefield now has its own event. Destroy the object in time and the battlefield works for you.', 'Some battlefields pay slightly fewer coins.'] },

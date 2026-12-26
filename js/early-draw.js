@@ -1,4 +1,4 @@
-/* VECTOR BASTION - beeld bij early.js. Laden na weak-points-draw.js, voor ui.js. Tekent alleen. */
+/* VECTOR BASTION - beeld bij early.js. Laden na stun-draw.js, voor ui.js. Tekent alleen. */
 (() => {
   const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, { BT, ER } = LK, { ART, COL, SIDES, poly, path, line } = BT.d;
   Object.assign(COL, { hopper: ['#a6e86b', '#0f1709', '#ebffd8'], buckler: ['#8fd0ff', '#0a131b', '#e2f3ff'], kindred: ['#ff9ec4', '#1a0c13', '#ffe5ef'], smuggler: ['#ffd84a', '#1a1507', '#fff6cf'], snare: ['#c79bff', '#130d1b', '#f0e4ff'], pacer: ['#ff9f5a', '#1a1009', '#ffe6d2'] }); Object.assign(SIDES, { hopper: 4, buckler: 4, kindred: 3, smuggler: 4, snare: 3, pacer: 6 });

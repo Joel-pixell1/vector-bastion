@@ -1,4 +1,4 @@
-/* VECTOR BASTION - zes vijanden voor de eerste uren. Laden na weak-points.js. Alleen regels; beeld in early-draw.js.
+/* VECTOR BASTION - zes vijanden voor de eerste uren. Laden na stun.js. Alleen regels; beeld in early-draw.js.
    Ze vullen de gaten tussen de Charger (12), de Volatile (25), de Raider (45), de Carrier (70) en de Blinker (95): elke tien tot vijftien waves komt er iets bij. Ze vervangen een gewone vijand en betalen pay maal zoveel, want ze zijn lastiger.
    Net nieuw zie je ze wat vaker, later nog maar af en toe. Ze staan los van de lijst in battle.js, want daar hangen de gewichten van de andere soorten aan. */
 (function(root){

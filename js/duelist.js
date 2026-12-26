@@ -1,4 +1,4 @@
-/* VECTOR BASTION - de boss Duelist: slaat een energiebal naar de toren, en jij slaat hem terug door erop te klikken. Laden na cipher.js. Alleen regels; beeld en klikken in duelist-draw.js.
+/* VECTOR BASTION - de boss Duelist: slaat een energiebal naar de toren, en jij slaat hem terug door erop te klikken. Laden na field-perks.js. Alleen regels; beeld en klikken in duelist-draw.js.
    Uithalen (een aanval: een verdoving breekt hem af), dan vliegt de bal naar de toren. Klik erop en hij gaat terug; de Duelist slaat hem weer, elke keer sneller. Na genoeg keren mist hij: schade en een verdoving. Raakt de bal de toren, dan doet dat pijn; een muur van Barrier vangt hem op.
    De bal vliegt in echte tijd, dus ook bij x10 is hij te raken. Stand: e.du = {m: rest|wind|out|back, q, n: keren teruggeslagen, need, b: bal of null}. */
 (function(root){

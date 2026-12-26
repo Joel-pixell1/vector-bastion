@@ -1,4 +1,4 @@
-/* VECTOR BASTION - beeld bij tetra.js: Weaver, Stack en Tetra. Laden na excavation-draw.js, voor smooth.js. Tekent alleen. */
+/* VECTOR BASTION - beeld bij tetra.js: Weaver, Stack en Tetra. Laden na shuffle-draw.js, voor smooth.js. Tekent alleen. */
 (() => {
   const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, { BT, TE, OP } = LK, { ART, COL, SIDES, POP, poly, path, line, fill, pop } = BT.d, K = TE.K;
   Object.assign(COL, { weaver: ['#7fd8ff', '#08131a', '#e2f6ff'], stack: ['#ffa36e', '#1a0f09', '#ffe8da'], tetra: ['#b59cff', '#100c1b', '#ece4ff'] }); Object.assign(SIDES, { weaver: 4, stack: 4, tetra: 4 });

@@ -1,4 +1,4 @@
-/* VECTOR BASTION - vormen van turrets, vanaf level 16. Laden na circuit.js en turrets-more.js. Alleen regels; het beeld staat in turrets-draw.js en turret-forms-draw.js.
+/* VECTOR BASTION - vormen van turrets, vanaf level 16. Laden na turrets-more.js. Alleen regels; het beeld staat in turrets-draw.js en turret-forms-draw.js.
    Een turret op zijn hoogste level kan nog een stap: een van twee vormen (q.fo = 1 of 2), met cash uit het gevecht. Wisselen kan door hem weg te halen en opnieuw te bouwen. Per soort onthoudt S.tf je laatste keuze, voor automatisch upgraden. */
 (function(root){
 'use strict';

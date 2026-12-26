@@ -11,7 +11,7 @@
     else if (a.k === 'snap' && snaps.length < 12) snaps.push({ ...a, t: .22 }); }; }
   const MARK = {
     /* twee strepen achter hem aan */
-    stampede(g, e, x, y, q, c) { const a = e.face !== undefined ? e.face : e.a + Math.PI, u = C(a), v = S(a); g.beginPath(); for (const m of [-.55, .55]) { g.moveTo(x - u * q * 1.5 - v * m * q, y - v * q * 1.5 + u * m * q); g.lineTo(x - u * q * 3 - v * m * q, y - v * q * 3 + u * m * q); } line(g, c, 1.5, .5); },
+    stampede(g, e, x, y, q, c) { const a = LKUI.nose(e), u = C(a), v = S(a); g.beginPath(); for (const m of [-.55, .55]) { g.moveTo(x - u * q * 1.5 - v * m * q, y - v * q * 1.5 + u * m * q); g.lineTo(x - u * q * 3 - v * m * q, y - v * q * 3 + u * m * q); } line(g, c, 1.5, .5); },
     golden(g, e, x, y, q, c, t) { poly(g, 4, q * 1.75, t * .8, x, y); line(g, c, 1.8, .9); poly(g, 4, q * .42, 0, x, y); g.globalAlpha = 1; g.fillStyle = c; g.fill(); },
     iron(g, e, x, y, q, c) { const a = e.a; g.beginPath(); for (let i = 0; i < 4; i++) { const b = a + i * TAU / 4 + TAU / 8, r = q * 1.75, k = q * .7; const px = x + C(b) * r, py = y + S(b) * r; g.moveTo(px - C(b - TAU / 8) * k, py - S(b - TAU / 8) * k); g.lineTo(px, py); g.lineTo(px - C(b + TAU / 8) * k, py - S(b + TAU / 8) * k); } line(g, c, 2.2, .85); },
     shatter(g, e, x, y, q, c) { const b = e.a + TAU / 4; g.beginPath(); for (const m of [-1, 1]) { g.moveTo(x + C(b) * m * q * 1.35 - C(e.a) * q * .55, y + S(b) * m * q * 1.35 - S(e.a) * q * .55); g.lineTo(x + C(b) * m * q * 1.75, y + S(b) * m * q * 1.75); g.lineTo(x + C(b) * m * q * 1.35 + C(e.a) * q * .55, y + S(b) * m * q * 1.35 + S(e.a) * q * .55); } line(g, c, 1.8, .85); },

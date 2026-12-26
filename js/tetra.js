@@ -1,4 +1,4 @@
-/* VECTOR BASTION - drie vijanden voor de eerste gevechten, want voor wave 16 kwam er bijna alleen de gewone soort. Laden na excavation.js. Alleen regels; beeld in tetra-draw.js.
+/* VECTOR BASTION - drie vijanden voor de eerste gevechten, want voor wave 16 kwam er bijna alleen de gewone soort. Laden na shuffle.js. Alleen regels; beeld in tetra-draw.js.
    Weaver  zigzagt naar de toren.
    Stack   drie lagen: elke laag die breekt maakt hem kleiner en sneller.
    Tetra   vier blokken aan elkaar, elke keer in een andere vorm. Valt er een, dan laten de andere los. */

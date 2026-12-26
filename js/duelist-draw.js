@@ -1,4 +1,4 @@
-/* VECTOR BASTION - beeld en klikken bij duelist.js. Laden na cipher-draw.js, voor smooth.js. De bal vliegt boven alles, met een spoor en een ring die hem laat opvallen; de ruitjes bij de boss tellen hoe vaak hij nog terug moet. */
+/* VECTOR BASTION - beeld en klikken bij duelist.js. Laden na field-perks-draw.js, voor smooth.js. De bal vliegt boven alles, met een spoor en een ring die hem laat opvallen; de ruitjes bij de boss tellen hoe vaak hij nog terug moet. */
 (() => {
   const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, { G, BT, DU: K, DUEL, OP } = LK, { POP, poly, path, line, fill, pop, push } = BT.d, c0 = '#ff7ad1', INK = '#16060f', W = '#fff2fa', MINE = '#8dffb8';
   Object.assign(LKUI.bossBody, {
