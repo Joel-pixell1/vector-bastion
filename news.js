@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 44, t: 'New mode: Assault', l: ['From level 18, an enemy stronghold stands at the edge of your range. Tap it to attack it. Choose it under Operations.'] },
     { n: 43, t: 'New: Charges', l: ['From level 5, tap an empty spot in battle to place an explosive charge. Three more kinds follow at higher levels.'] },
     { n: 42, t: 'New mode: Rover', l: ['From level 20, command an armored vehicle. Tap the field to send it there. Choose it under Operations.'] },
     { n: 41, t: 'Turret forms', l: ['From level 16, a turret at its highest level can take one of two forms. Tap the turret to choose.'] },
