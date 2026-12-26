@@ -41,7 +41,8 @@ const base=TR.base=r=>{const s=r.s;return s.dmg*(1+s.critC*(s.critD-1))*s.aspd+(
    if(TR.ACT&&TR.ACT[q.k]){TR.ACT[q.k](r,q,p,R,dt);if(r.over)return;continue;}      /* turrets-more.js */
    if(q.k==='frost'){q.cd=K.frost.every;let n=0;for(const e of r.e)if(ok(r,e)&&!e.T.boss&&near(p,e,R)){LK.WP.lib.slow(r,e,K.frost.sl);n++;}q.on=n?1:0;continue;}
    let b=null,bd=1e9;for(const e of r.e){if(!ok(r,e)||e.d>r.s.range||!near(p,e,R)||e.late&&e!==r.tgt)continue;const v=(e.x-p.x)**2+(e.y-p.y)**2-(e===r.tgt?1e6:0);if(v<bd){bd=v;b=e;}}
-   if(!b){q.cd=.15;continue;}q.cd=1/K.gun.rate;q.f=Math.atan2(b.y-p.y,b.x-p.x);fx({k:'tgun',x:p.x,y:p.y,x2:b.x,y2:b.y});G.hurt(r,b,base(r)*K.gun.part*(gar(r)?gar(r).gun:1)*q.l/K.gun.rate,'twr');if(r.over)return;}};}
+   if(!b){q.cd=.15;continue;}q.cd=1/K.gun.rate;q.f=Math.atan2(b.y-p.y,b.x-p.x);fx({k:'tgun',x:p.x,y:p.y,x2:b.x,y2:b.y});const hit=base(r)*K.gun.part*(gar(r)?gar(r).gun:1)*q.l/K.gun.rate;if(q.fo&&TR.shot)TR.shot(r,q,p,R,b,hit);else G.hurt(r,b,hit,'twr');      /* TR.shot: turret-forms.js */
+   if(r.over)return;}};}
 const cash=q=>K.cash.part[Math.min(q.l,K.cash.part.length)-1];
 {const f=G.onKill;G.onKill=(r,e,src)=>{if(f)f(r,e,src);if(!r.tu||r.trial||!(e.T.cash>0))return;let v=0,b=-1;for(let i=0;i<r.tu.length;i++){const q=r.tu[i];if(q&&q.k==='cash'&&!(q.off>0)&&near(TR.at(r,i),e,TR.reach(r,q))&&cash(q)>v){v=cash(q);b=i;}}
   if(b<0)return;const c=e.T.cash*kill(r)*v;r.cash+=c;r.tu[b].got=1;};}

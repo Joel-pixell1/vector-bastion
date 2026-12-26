@@ -1,6 +1,10 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 41, t: 'Turret forms', l: ['From level 16, a turret at its highest level can take one of two forms. Tap the turret to choose.'] },
+    { n: 40, t: 'New event: Circuit', l: ['From wave 22. Tap four nodes in time and the whole field discharges.'] },
+    { n: 39, t: 'Bosses in a new order', l: ['Bosses you have met now appear in a different order in every battle.'] },
+    { n: 38, t: 'New tower: Sickle', l: ['Opens at 14 marks. Its blades fly out in a wide curve and return.', 'Nexus and Solaris are stronger, Vulcan is a little weaker.'] },
     { n: 37, t: 'Smuggler, Snare and Pacer', l: ['The Smuggler carries cash past your tower (wave 4), the Snare hooks onto it (wave 57) and the Pacer drives others forward (wave 82).'] },
     { n: 36, t: 'New mode: Collapse', l: ['From level 17. A field closes in on your tower. Destroy enemies to push it back. Choose it under Operations.'] },
     { n: 35, t: 'Every battle differs', l: ['Attacks now come from new directions and in a new order in every battle.'] },

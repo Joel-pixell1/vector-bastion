@@ -109,6 +109,8 @@
     const show = el => el.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })), hide = () => document.body.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
     /* a free spot: beside the x1 x10 row, or beside Settings on the title screen */
     const place = () => {
+      /* Circuit: on a small phone the quest box lies over one of the four points, so it makes room until the event is over */
+      const cr = window.LK && LK.G && LK.G.run, ce = cr && cr.evs && cr.evs.on; R.classList.toggle('vbroom', !!ce && ce.k === 'circuit');
       const m = document.getElementById('modal'), g = [...document.querySelectorAll('.seg button[data-act=mult]')].filter(e => e.offsetWidth)[0], row = g && !(innerWidth > 700 && document.querySelector('.battle.on')) && g.parentNode.getBoundingClientRect(), home = document.querySelector('.home.on [data-act=settings]'),
         hold = !!document.querySelector('.screen.on [data-hold]'), field = document.querySelector('.battle.on #field'), head = hold && document.querySelector('.screen.on .tabs'), show = m && m.hidden && (row || home || field || head) && !document.querySelector('.opening');
       bar.hidden = !show; if (R.classList.contains('explain') && (!show || !hold)) set(false); if (!show) return; bar.classList.toggle('buy', hold);

@@ -30,13 +30,13 @@ const PACK={basic:1,fast:1,ranged:.5};
 const part=(o,m,x)=>{const k=o.n+'/'+m+x;return TC[k]||(TC[k]={...o,cash:o.cash/m,coin:o.coin/m,q:x?undefined:o.q});};
 BT.pack=(r,k)=>{const p=PACK[k];if(!p)return 1;const w=r.wave,n=(1.5+2*(w-1)/(w+30))*BT.K.many*(r.s.w?BT.K.wmany:1);return Math.max(1,Math.min(7,Math.round(1+(n-1)*p+G.rnd()*.6-.3)));};
 
-/* ---------- AANVALSPLAN ---------- vast per wave binnen een gevecht (ook na hervatten), maar elk gevecht anders: de richting en de vorm hangen ook van het gevecht af */
+/* ---------- AANVALSPLAN ---------- vast per wave binnen een gevecht (ook na hervatten), maar elk gevecht anders: de richting, de vorm en (na een paar gevechten) de waves met een zwerm hangen ook van het gevecht af */
 const hash=(w,s)=>{const v=Math.sin(w*127.1+s*311.7)*43758.5453;return v-Math.floor(v);};
 BT.salt=()=>{const r=G.run;return r&&!r.trial?(G.S.st.runs||0)%97:0;};
 const SHAPES=['front','pincer','spiral','cross','ring','wedge'];
 /* n = aantal groepen, a(j,i,m) = hoek van vijand i van m in groep j, d = extra afstand */
 BT.plan=(w,tier=1)=>{
-  const z=BT.salt()*.37,A=hash(w,1+z)*TAU,boss=w%10===0,swarm=!boss&&(w===3||w===7||w%5===0),k=w===1?'cross':w===2?'pincer':SHAPES[Math.floor(hash(w,2+z)*SHAPES.length)];
+  const z=BT.salt()*.37,A=hash(w,1+z)*TAU,boss=w%10===0,q=BT.salt()>2?Math.floor(hash(Math.floor(w/10),9+z)*3)-1:0,swarm=!boss&&(w<10?w===3+(q&1)||w===5||w===7+q:w%10===5+q),k=w===1?'cross':w===2?'pincer':SHAPES[Math.floor(hash(w,2+z)*SHAPES.length)];
   return {w,k,A,boss,swarm,n:{front:2,pincer:4,spiral:1,cross:4,ring:2,wedge:3}[k],flow:k==='spiral'};
 };
 const groupA=(p,j)=>p.ga?p.ga[j%p.ga.length]:p.k==='pincer'?p.A+(j%2)*Math.PI:p.k==='cross'?p.A+[0,2,1,3][j%4]*TAU/4:p.A+j*2.1;

@@ -36,7 +36,7 @@ function offer(r){const l=Object.keys(PC.L),o=[];while(o.length<3)o.push(l.splic
 
 /* ---------- TORENS ---------- */
 const T=PC.T={
- solaris:{gun:.35,tick:.25,part:.5,max:2.2,up:5,keep:.4,split:.5,line:.45,w:2.6},   /* part = schade van de straal bij het begin, max = maal op volle hitte, up = seconden tot heet */
+ solaris:{gun:.65,tick:.25,part:.62,max:2.2,up:5,keep:.4,split:.5,line:.45,w:2.6},   /* part = schade van de straal bij het begin, max = maal op volle hitte, up = seconden tot heet */
  reprisal:{gun:.7,hp:1.35,hit:.09,idle:.055,part:4,r:1,push:14,mend:.07}};            /* hit = lading per klap, idle = lading per seconde zolang er vijanden in bereik zijn */
 const dps=s=>s.dmg*(1+s.critC*(s.critD-1))*s.aspd,gun=(r,dt,k)=>{r.fire+=dt*r.s.aspd*(r.rapid>0?4:1)*(k-1);},ok=(r,e)=>!e.dead&&!(e.gh>0)&&!(e.po>0)&&e.d<=r.s.range;
 /* waar de straal naartoe gaat: je eigen keuze, dan het sterkste lichaam dichtbij */

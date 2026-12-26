@@ -20,9 +20,12 @@ const KIND=BT.BOSSES=[
 ];
 /* de waves van een Titan tellen niet mee, zodat 10, 20, 30, 40, 60 en 70 allemaal anders zijn */
 const at=w=>Math.max(0,Math.floor(w/10)-1-Math.floor(w/50));
-BT.bossOf=w=>KIND[at(w)%KIND.length];
+/* elk gevecht een andere volgorde, maar alleen met bosses die je al tegenkwam: een nieuwe komt altijd op zijn eigen wave. Binnen een gevecht ligt het vast, ook na hervatten (r.bm) */
+const known=()=>{const r=G.run;if(!r||r.trial)return 1;if(!r.bm){const b=r.best0||0;r.bm=b<20?1:Math.min(KIND.length,at(b)+1);}return r.bm;};
+{const f=G.snap;G.snap=r=>r.bm>1?{...f(r),bm:r.bm}:f(r);}{const f=G.resume;G.resume=o=>{const r=f(o);if(r)r.bm=o.bm||1;return r;};}
+BT.bossOf=w=>{const i=at(w),m=known();return KIND[(m===KIND.length||i<m?(i+BT.salt())%m:i)%KIND.length];};
 /* om en om een Elite: de tweede soort schuift mee, zodat de paren blijven wisselen */
-BT.eliteOf=(w,tier=1,trial)=>{const E=BK.elite,i=at(w);if(trial||w<(tier>1?E.tier:E.w)||i%2!==(E.w/10-1-1)%2)return null;return KIND[(i+1+Math.floor(i/2)%5)%6];};
+BT.eliteOf=(w,tier=1,trial)=>{const E=BK.elite,i=at(w);if(trial||w<(tier>1?E.tier:E.w)||i%2!==(E.w/10-1-1)%2)return null;const j=(i+1+Math.floor(i/2)%5)%6;return KIND[KIND[j]===BT.bossOf(w)?(j+1)%6:j];};
 BT.bossName=(w,tier,trial)=>{const K=BT.bossOf(w),E=BT.eliteOf(w,tier,trial);return E?{n:'Elite '+K.n,d:'Also has the attacks of a '+E.n}:{n:K.n,d:K.d};};
 /* schot met een vast deel van het leven van de toren als doel. wc = wat het van een muur van Barrier afhaalt */
 const shot=(r,e,a,d,m,cap)=>{const s=r.s,H=BK.hit,q=cap*Math.min(1,H.w0+(1-H.w0)*(e.bw||r.wave)/H.w),n0=e.atk*m*(1-s.defP)-s.defA,T=q*s.hp,k=r.eb.length;let u=m;

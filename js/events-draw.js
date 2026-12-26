@@ -33,7 +33,7 @@
       for (const e of o.list) { if (e.dead) continue; const x = e.x * z, y = e.y * z, q = Math.max(9, e.sz * z), c = COL[e.k][0], mine = r.tgt === e;
         if (e.k === 'meteor') { const a = Math.atan2(e.uy, e.ux); g.beginPath(); for (const m of [-.5, 0, .5]) { const k = q * (m ? 1.1 : 1.5); g.moveTo(x - C(a) * k - S(a) * m * q * 1.3, y - S(a) * k + C(a) * m * q * 1.3); g.lineTo(x - C(a) * k * 2.3 - S(a) * m * q * 1.3, y - S(a) * k * 2.3 + C(a) * m * q * 1.3); } line(g, c, 1.6, .5); continue; }
         if (e.k === 'rift' && e.open) { const k = Math.min(1, e.open / .6); LKUI.drawPortal(g, { x: (e.d + 7) * e.c, y: (e.d + 7) * e.s, a: e.a, r: 11 * k, t: 9, l: 99, c }, z, time); g.beginPath(); for (const m of [-1, 1]) { g.moveTo(x, y); g.lineTo((e.d + 7) * e.c * z - e.s * m * 9 * z * k, (e.d + 7) * e.s * z + e.c * m * 9 * z * k); } line(g, c, 1.4, .6); }
-        if (!mine) corners(g, x, y, q * 2 + 2 * S(time * 4), c, .55 + .35 * S(time * 4));
+        if (!mine && e.lit !== 0 && e.lit !== 2) corners(g, x, y, q * 2 + 2 * S(time * 4), c, .55 + .35 * S(time * 4));
         if (e.left !== undefined) { const W = q * 3.2, Y = y + q * 2 + 9; g.globalAlpha = .9; g.fillStyle = '#05060f'; g.fillRect(x - W / 2 - 1, Y - 1, W + 2, 5); g.fillStyle = '#ffffff'; g.fillRect(x - W / 2, Y, W * clamp(e.left), 3); } }
       g.restore(); g.globalAlpha = 1; }
     f0(view, r, time, dt, speed);

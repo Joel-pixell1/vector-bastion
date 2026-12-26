@@ -5,10 +5,10 @@
 'use strict';
 const LK=root.LK,G=LK.G,OP=LK.OP,{fx,near}=OP.x,TAU=Math.PI*2;
 const K=OP.TW={
- vulcan:{lo:-.3,hi:.9,up:14,down:3},                       /* vuursnelheid koud en heet, seconden tot heet en weer koud */
+ vulcan:{lo:-.3,hi:.6,up:14,down:3},                       /* vuursnelheid koud en heet, seconden tot heet en weer koud */
  lancer:{gun:.4,every:1.2,part:.5,w:3.2,range:1.15},       /* part = deel van de schade per seconde dat in de lans zit */
  citadel:{gun:.5,every:3,part:.3,range:.72,hp:1.6},
- nexus:{gun:.4,n:4,at:.42,see:.62,part:.2,rate:3},
+ nexus:{gun:.7,n:4,at:.42,see:.62,part:.36,rate:3},
  reaver:{hp:.7,add:.02,max:1.2,fade:.12,heal:.003}};
 /* gemiddelde schade per seconde van de gewone schoten op een doel */
 const dps=s=>s.dmg*(1+s.critC*(s.critD-1))*s.aspd;
@@ -16,7 +16,7 @@ const gun=(r,dt,k)=>{r.fire+=dt*r.s.aspd*(r.rapid>0?4:1)*(k-1);};
 const ok=(r,e)=>!e.dead&&!(e.gh>0)&&!(e.po>0)&&e.d<=r.s.range;
 const any=r=>{for(const e of r.e)if(ok(r,e))return true;return false;};
 Object.assign(OP.T,{
-vulcan:{n:'Vulcan',marks:4,c:'#ffb347',d:'Starts slow. The longer it keeps firing, the faster it gets, up to almost twice the rate. It cools down without targets.',s:'Builds up speed',
+vulcan:{n:'Vulcan',marks:4,c:'#ffb347',d:'Starts slow. The longer it keeps firing, the faster it gets, up to 60% above normal. It cools down without targets.',s:'Builds up speed',
  step(r,dt){const o=r.op,c=K.vulcan;o.q=Math.max(0,Math.min(1,(o.q||0)+(any(r)?dt/c.up:-dt/c.down)));gun(r,dt,1+c.lo+(c.hi-c.lo)*o.q);}},
 lancer:{n:'Lancer',marks:10,c:'#7fd4ff',d:'Fires fewer shots. Instead, a lance goes straight through every enemy in line. Longer range.',s:'Piercing lance',
  stats(s){s.range=Math.min(120,s.range*K.lancer.range);},
