@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 74, t: 'New charge: Volt', l: ['Opens at level 9. Lightning that jumps between up to eight enemies.'] },
     { n: 73, t: 'New Core Burst: Sweep', l: ['Opens at 2 marks. Two beams circle your tower and hit everything in range.'] },
     { n: 72, t: 'New special waves in your first battles', l: ['Ring, Helix and Tetra Wave. Clear one in time for a bonus.'] },
     { n: 71, t: 'New enemies: Weaver, Stack and Tetra', l: ['They join your first waves. Weaver zigzags, Stack has three layers, Tetra is four blocks in one.'] },

@@ -1,15 +1,16 @@
 /* VECTOR BASTION - Charges: de speler legt zelf ladingen neer. Laden na rover.js. Alleen regels; beeld en besturing in charges-draw.js.
    Klik op een lege plek binnen het bereik: de toren schiet er een lading heen, die ontploft zodra een vijand hem raakt. Een kleine voorraad vult zichzelf aan, dus de plek telt en niet het aantal klikken.
-   Wie niets neerlegt verliest niets. Vier soorten, een vijfde keuze bij Operations (OP.C). Stand in r.ch = {n: voorraad, q: aanvullen 0..1, l: wat er ligt}. Opslag: snap.ch. */
+   Wie niets neerlegt verliest niets. Vijf soorten, een vijfde keuze bij Operations (OP.C). Stand in r.ch = {n: voorraad, q: aanvullen 0..1, l: wat er ligt}. Opslag: snap.ch. */
 (function(root){
 'use strict';
 const LK=root.LK,D=LK.D,G=LK.G,OP=LK.OP,FL=LK.FL,CH=LK.CH={},{fx,free}=OP.x;
 const K=CH.K={lv:5,max:[[5,2],[10,3],[20,4]],every:16,fly:.35,near:12,reach:1,lie:6,touch:2.2,boss:.6,mark:1.35,
-  blast:{r:9,dmg:1.3},cryo:{r:10,dmg:.8,t:2.2},gravity:{r:16,dmg:.9,t:1.1,hit:8},marker:{r:12,dmg:.5,t:6}};
-/* lie = zoveel tegelijk op het veld; every = echte seconden per lading; dmg = seconden vuur van de toren; r = straal; touch = hoe dichtbij een vijand moet komen */
+  blast:{r:9,dmg:1.3},cryo:{r:10,dmg:.8,t:2.2},gravity:{r:16,dmg:.9,t:1.1,hit:8},marker:{r:12,dmg:.5,t:6},volt:{r:9,dmg:1.05,n:8,far:24,keep:.93}};
+/* lie = zoveel tegelijk op het veld; every = echte seconden per lading; dmg = seconden vuur van de toren; r = straal; touch = hoe dichtbij een vijand moet komen; volt: n = zoveel vijanden, far = hooguit zo ver van de vorige, keep = schade die per sprong overblijft */
 D.SYS.push({id:'charges',lv:K.lv,n:'Charges',i:'mine',d:'Tap an empty spot in battle to place an explosive charge there.'});D.SYSL.charges=K.lv;
 const C=OP.C={
  blast:{n:'Blast',lv:K.lv,c:'#ffb86b',i:'mine',d:'Explodes when an enemy touches it and damages everything close by.',s:'Explosion'},
+ volt:{n:'Volt',lv:9,c:'#fff27a',i:'bolt',d:'Lightning jumps from the enemy that touches it to seven more.',s:'Jumps between enemies'},
  cryo:{n:'Cryo',lv:12,c:'#9fe8ff',i:'moon',d:'Freezes the enemies around it for 2 seconds. Less damage than Blast.',s:'Freezes'},
  gravity:{n:'Gravity',lv:15,c:'#c79bff',i:'hole',d:'Pulls enemies together, then explodes in the middle.',s:'Pulls together'},
  marker:{n:'Marker',lv:19,c:'#8dffb8',i:'targets',d:'Enemies it hits take 35% more damage from everything for 6 seconds.',s:'More damage taken'}
@@ -24,7 +25,9 @@ CH.put=(r,x,y)=>{if(!CH.on(r))return false;const o=st(r),d=Math.hypot(x,y);if(o.
   o.n--;o.l.push({x,y,t:K.fly});fx({k:'chput',x,y});return true;};
 const ok=e=>!e.dead&&!(e.gh>0)&&!(e.po>0)&&!e.evt&&!e.late;
 const fire=r=>{const s=r.s;return s.dmg*(1+s.critC*(s.critD-1))*s.aspd;};
-const boom=(r,q,R,dmg,id)=>{fx({k:'chboom',x:q.x,y:q.y,r:R,id});const d=fire(r)*dmg;for(const e of r.e.slice()){if(!ok(e))continue;const w=R+e.sz*.5;if((e.x-q.x)**2+(e.y-q.y)**2>w*w)continue;
+/* Volt: van vijand naar vijand, steeds de dichtstbijzijnde die nog niet geraakt is */
+const volt=(r,q,R,dmg)=>{const v=K.volt,l=[[q.x,q.y]],hit=new Set();let x=q.x,y=q.y,d=fire(r)*dmg;for(let i=0;i<v.n;i++){let b=null,bd=(i?v.far:R+3)**2;for(const e of r.e){if(!ok(e)||hit.has(e))continue;const w=(e.x-x)**2+(e.y-y)**2;if(w<bd){bd=w;b=e;}}if(!b)break;hit.add(b);x=b.x;y=b.y;l.push([x,y]);G.hurt(r,b,d*(b.T.boss?K.boss:1),'twr');d*=v.keep;if(r.over)break;}fx({k:'chvolt',l});};
+const boom=(r,q,R,dmg,id)=>{if(id==='volt'){volt(r,q,R,dmg);if(CH.after&&!r.over)CH.after(r,q,R,dmg,id);return;}fx({k:'chboom',x:q.x,y:q.y,r:R,id});const d=fire(r)*dmg;for(const e of r.e.slice()){if(!ok(e))continue;const w=R+e.sz*.5;if((e.x-q.x)**2+(e.y-q.y)**2>w*w)continue;
   if(id==='cryo')LK.WP.lib.freeze(r,e,K.cryo.t);if(id==='marker')e.chM=r.t+K.marker.t;G.hurt(r,e,d*(e.T.boss?K.boss:1),'twr');if(r.over)return;}if(CH.after)CH.after(r,q,R,dmg,id);};      /* CH.after: field-perks.js */
 CH.boom=boom;
 {const f=G.step;G.step=function(r,dt){f(r,dt);if(!CH.on(r)||G.run!==r)return;const o=st(r),m=CH.max(),id=CH.kind(r).id,v=K[id];
