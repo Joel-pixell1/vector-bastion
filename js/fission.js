@@ -1,4 +1,4 @@
-/* VECTOR BASTION - de modus Fission, open vanaf level 6: elke gewone vijand breekt in twee helften. Laden na sweep.js. Alleen regels; beeld in fission-draw.js.
+/* VECTOR BASTION - de modus Fission, open vanaf level 6: elke gewone vijand breekt in twee helften. Laden na special-waves-early.js. Alleen regels; beeld in fission-draw.js.
    Blijft er een helft alleen over, dan groeit die na een paar seconden weer heel. Een hele uit een helft breekt niet nog eens, dus het houdt altijd op.
    Per helft: pr = de andere, q = seconden alleen, wh = weer heel. */
 (function(root){

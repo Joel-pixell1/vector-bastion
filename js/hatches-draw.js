@@ -1,4 +1,4 @@
-/* VECTOR BASTION - beeld en aanklikken bij hatches.js: de vloer met vier luiken, Welder en Lockmaster. Laden na wingman-draw.js, voor smooth.js. */
+/* VECTOR BASTION - beeld en aanklikken bij hatches.js: de vloer met vier luiken, Welder en Lockmaster. Laden na scavenger-draw.js, voor smooth.js. */
 (() => {
   const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, { G, OP } = LK, { ART, COL, SIDES, POP, poly, path, line, fill, pop } = LK.BT.d, P = OP.P.bay, A = '#8fb4ff', RED = '#ff5d73', W = '#eef4ff', INK = '#04060b';
   COL.welder = ['#ffcf8f', '#17110a', '#fff3e0']; SIDES.welder = 4;

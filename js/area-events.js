@@ -5,7 +5,7 @@
 (function(root){
 'use strict';
 const LK=root.LK,D=LK.D,G=LK.G,BT=LK.BT,FL=LK.FL,EV=LK.EV,OP=LK.OP,X=BT.x,A=BT.api.ACT,{fx,adiff}=OP.x,AE=LK.AE={};
-const K=AE.K={w:24,share:.4,t:16,gun:7,hp:6,cash:22,coin:9,burst:.35,boost:12,all:.45,boss:.012,melt:{atk:2,min:.06,max:.12},vault:{sh:4,every:4,coin:22}};
+const K=AE.K={w:24,share:.4,t:16,gun:7,hp:6,cash:22,coin:9,boost:12,all:.45,boss:.012,melt:{atk:2,min:.06,max:.12},vault:{sh:4,every:4,coin:22}};
 /* at = plek als deel van het bereik; hold = zolang het staat (elke stap), win = vernietigd, fail = te laat */
 const all=(r,k,f)=>{for(const e of r.e.slice())if(!e.dead&&!e.evt&&!(e.gh>0)&&e.d<=r.s.range&&(!f||f(e)))G.hurt(r,e,e.max*(e.T.boss?K.boss:k),'dot');};
 const boost=r=>{r.op.ab=K.boost*FL.pace();};
@@ -48,7 +48,7 @@ function act(r,e,dt,q,a){
   e.q+=dt;e.left=1-e.q/e.T0;if(e.left<=0){e.dead=e.done=true;say('end',{ev:q.id});if(q.fail)q.fail(r,e);return;}
   if(q.hold)q.hold(r,e,dt);
 }
-{const f=G.onKill;G.onKill=(r,e,src)=>{if(f)f(r,e,src);const a=OF[e.evt];if(!a||r.over||!r.op||r.op.a!==a)return;if(KIND[a].win)KIND[a].win(r,e);if(FL.open(r)&&!(r.cbT>0))r.cb=Math.min(.999,(r.cb||0)+K.burst);};}
+{const f=G.onKill;G.onKill=(r,e,src)=>{if(f)f(r,e,src);const a=OF[e.evt];if(!a||r.over||!r.op||r.op.a!==a)return;if(KIND[a].win)KIND[a].win(r,e);};}
 {const f=G.step;G.step=function(r,dt){const o=r.op;if(o&&!r.trial){if(o.ab>0)o.ab-=dt;const n=r.evs&&r.evs.on,e=n&&OF[n.k]&&n.list[0];o.ae=e&&e.on&&!e.dead?1:null;}f(r,dt);};}
 if(typeof module!=='undefined'&&module.exports)module.exports=AE;
 })(typeof window!=='undefined'?window:globalThis);

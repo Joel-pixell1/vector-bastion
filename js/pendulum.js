@@ -1,5 +1,5 @@
 /* VECTOR BASTION - de boss Pendulum: een zwaar blok aan een arm die aan de rand van het bereik vastzit. Laden na monolith.js. Alleen regels; beeld in pendulum-draw.js.
-   Hij zwaait langs de toren en de arm wordt elke zwaai langer. Een paar keer gaat hij rakelings langs, dan is de arm lang genoeg: dat is de klap. De laatste halve zwaai voor de klap telt als aanval (e.bs.cast), dus een Core Burst of een verdoving breekt hem af; de arm trekt dan weer in.
+   Hij zwaait langs de toren en de arm wordt elke zwaai langer. Een paar keer gaat hij rakelings langs, dan is de arm lang genoeg: dat is de klap. De laatste halve zwaai voor de klap telt als aanval (e.bs.cast), dus een verdoving breekt hem af; de arm trekt dan weer in.
    Na elke klap schuift het draaipunt een stuk verder langs de rand. Op elk keerpunt vuurt hij een waaier. In de laatste fase slaat hij twee keer. Een muur van Barrier vangt de klap op.
    Stand: e.pn = {a: hoek van het draaipunt, to: waar het heen schuift, P: afstand ervan, L: armlengte, f: fase van de zwaai, n: zwaaien sinds het intrekken, m: in|swing|hit|back, again}. */
 (function(root){
@@ -37,6 +37,5 @@ BT.OWN.pend=(r,e,dt)=>{
     else if(e.d<=R&&(e.bw||r.wave)>=T.second)for(let i=0;i<K.fan;i++)shot(r,e,e.a+(i-(K.fan-1)/2)*.13,e.d+2,T.salvo.atk,K.fanCap);}
 };
 /* verdoofd: na afloop trekt de arm in, dat regelt 'onderbroken' hierboven. Buitgemaakt zwaait hij een keer rond en raakt alles op zijn weg */
-{const CAP=LK.CAP;CAP.K.pend={r:.5,v:3.4,w:4.6,dmg:.9,push:8};CAP.P.pend='It swings around and knocks your enemies back.';}
 if(typeof module!=='undefined'&&module.exports)module.exports=K;
 })(typeof window!=='undefined'?window:globalThis);

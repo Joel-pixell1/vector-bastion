@@ -7,7 +7,6 @@
   const SIGN = {
     cash(g, x, y, q) { g.beginPath(); g.rect(x - q * .6, y - q * .38, q * 1.2, q * .76); g.moveTo(x + q * .18, y); g.arc(x, y, q * .18, 0, TAU); },
     coins(g, x, y, q) { g.beginPath(); g.arc(x, y, q * .55, 0, TAU); g.moveTo(x, y - q * .28); g.lineTo(x + q * .2, y); g.lineTo(x, y + q * .28); g.lineTo(x - q * .2, y); g.closePath(); },
-    burst(g, x, y, q) { g.beginPath(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6; g.moveTo(x + Math.cos(a) * q * .28, y + S(a) * q * .28); g.lineTo(x + Math.cos(a) * q * .68, y + S(a) * q * .68); } },
     fix(g, x, y, q) { g.beginPath(); g.moveTo(x - q * .5, y); g.lineTo(x + q * .5, y); g.moveTo(x, y - q * .5); g.lineTo(x, y + q * .5); }
   };
   const f0 = LKUI.drawBattle;

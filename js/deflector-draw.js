@@ -14,7 +14,7 @@
     g.globalAlpha = 1; g.restore(); }; }
   POP.dfhit = (g, f, k, z) => { const u = 1 - (1 - k) ** 2; g.beginPath(); for (let i = -1; i < 2; i++) { const a = f.a + i * .55, r0 = (1 + 4 * u) * z, r1 = r0 + 2.4 * z * (1 - k); g.moveTo(f.x * z + C(a) * r0, f.y * z + S(a) * r0); g.lineTo(f.x * z + C(a) * r1, f.y * z + S(a) * r1); } line(g, W, 1.8, .85 * (1 - k)); };
   { const f = OP.show; OP.show = (o, now, at) => { if (o.k === 'dfhit') pop({ k: o.k, x: o.x, y: o.y, a: o.a, l: .3 }); else if (o.k === 'dfstop') pop({ k: 'ring', x: o.x, y: o.y, r: 3, n: 4, c: A, l: .25, w: 1.4 }); else if (f) f(o, now, at); }; }
-  /* sturen: muis erboven, of vinger op het veld. Vlak bij de toren telt niet, daar zit Core Burst */
+  /* sturen: muis erboven, of vinger op het veld. Vlak bij de toren telt niet: daar is de richting niet duidelijk */
   const aim = e => { const r = live(); if (!r || !e.target || e.target.id !== 'cv') return; const b = e.target.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2; if (Math.hypot(x, y) < 34) return; DF.aim(r, Math.atan2(y, x)); };
   window.addEventListener('pointermove', aim, { passive: true }); window.addEventListener('pointerdown', aim, { passive: true });
 })();

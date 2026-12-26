@@ -1,4 +1,4 @@
-/* VECTOR BASTION - de routekeuze van Expedition op het veld, op de plek van de perks. Laden na weekly-draw.js, voor ui.js. */
+/* VECTOR BASTION - de routekeuze van Expedition op het veld, op de plek van de perks. Laden na mastery-ui.js, voor ui.js. */
 (() => {
   'use strict';
   const { G, OP, EX } = LK, TAU = Math.PI * 2;

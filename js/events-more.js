@@ -1,7 +1,7 @@
 /* VECTOR BASTION - drie late events (Siege Line, Rival Tower, Supply Convoy) en elites. Laden na events.js. Alleen regels; beeld in events-more-draw.js.
    Dezelfde afspraken als events.js: alles is een lichaam dat je kunt raken, K.pace houdt een event in echte tijd even lang.
    Siege Line     drie kanonnen graven zich in aan de rand en laden samen een salvo. Elk kanon dat je vernietigt, schiet niet mee.
-   Rival Tower    een vijandelijke toren bouwt zich op aan de rand en schiet terug. Verslaan = Core Burst meteen vol.
+   Rival Tower    een vijandelijke toren bouwt zich op aan de rand en schiet terug. Verslaan levert veel cash en coins op.
    Supply Convoy  vijf vrachtschepen op een rij. Elk volgend schip dat je pakt is meer waard.
    Elite          een gewone vijand met een eigen ring, meer levens en een extra aanval. */
 (function(root){
@@ -9,11 +9,11 @@
 const LK=root.LK,D=LK.D,G=LK.G,BT=LK.BT,FL=LK.FL,EV=LK.EV,X=BT.x,TAU=Math.PI*2,A=BT.api.ACT,K=EV.K;
 Object.assign(K,{
   siege:{w:52,n:3,gap:.42,at:.9,hp:5,gun:5,load:9,rounds:2,shots:5,atk:2.4,cap:.025,cash:14,coin:5},
-  rival:{w:66,at:.84,hp:9,gun:17,t:30,every:1.1,atk:1.8,cap:.03,wall:7,sh:5,cash:40,coin:20},
+  rival:{w:66,at:.84,hp:9,gun:17,t:30,every:1.1,atk:1.8,cap:.03,wall:7,sh:5,cash:55,coin:28},
   convoy:{w:82,n:5,t:15,near:.55,hp:2.6,gun:2.6,cash:6,coin:4,step:7.6}});
 Object.assign(EV.INFO,{
   siege:{n:'Siege Line',k:'siege',c:'#ff8a5c',d:'Three cannons load a volley. Destroy them before they fire.',end:'The siege is lifted',won:'Siege broken'},
-  rival:{n:'Rival Tower',k:'rival',c:'#ff5d73',d:'It shoots back. Destroy it to fill your Core Burst at once.',end:'The rival withdrew',won:'Rival destroyed'},
+  rival:{n:'Rival Tower',k:'rival',c:'#ff5d73',d:'It shoots back. Destroy it for a large reward.',end:'The rival withdrew',won:'Rival destroyed'},
   convoy:{n:'Supply Convoy',k:'hauler',c:'#7fe0c4',d:'Five ships full of coins. Each one pays more than the last.',end:'The convoy passed',won:'Convoy captured'}});
 const base={sides:4,no:1,nw:1,sub:1,heavy:1,atk:1,spd:0};
 Object.assign(D.EN,{
@@ -46,9 +46,8 @@ A.hauler=(r,e,dt)=>{e.cd=9;e.q+=dt*(e.sl>0?.6:1);const c=K.convoy,L=2*e.h+c.n*c.
   if(m>e.h){e.dead=e.done=true;const o=r.evs.on;if(o&&!o.list.some(q=>!q.dead))say('end',{ev:'convoy'});return;}
   put(e,e.px+e.ux*m,e.py+e.uy*m);};
 {const f=G.onKill;G.onKill=(r,e,src)=>{if(f)f(r,e,src);const o=r.evs&&r.evs.on;if(!o||e.evt!==o.k)return;
-  if(e.k==='hauler'){o.got++;for(const q of o.list)if(!q.dead&&q!==e)q.T=pay(o.got);say('catch',{ev:'convoy',x:e.x,y:e.y,n:o.got});}
-  if(e.k==='rival'&&FL.open(r)){r.cb=1;if(!(r.cbT>0))say2(r);}};}
-const say2=r=>{if(G.fx)G.fx('charged',r);},PT={},pay=n=>PT[n]||(PT[n]={...D.EN.hauler,cash:K.convoy.cash*(1+n),coin:K.convoy.coin*(1+n)});
+  if(e.k==='hauler'){o.got++;for(const q of o.list)if(!q.dead&&q!==e)q.T=pay(o.got);say('catch',{ev:'convoy',x:e.x,y:e.y,n:o.got});}};}
+const PT={},pay=n=>PT[n]||(PT[n]={...D.EN.hauler,cash:K.convoy.cash*(1+n),coin:K.convoy.coin*(1+n)});
 /* events.js meldt 'won' voor elk lichaam. Bij meer lichamen telt alleen het laatste; van een konvooi moet je ze allemaal hebben */
 EV.last=o=>{if(o.list.length<2)return true;if(o.fin||o.list.some(e=>!e.dead)||o.k==='convoy'&&o.got<o.list.length)return false;o.fin=1;return true;};
 

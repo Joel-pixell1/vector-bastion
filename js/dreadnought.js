@@ -4,7 +4,7 @@
 (function(root){
 'use strict';
 const LK=root.LK,D=LK.D,G=LK.G,BT=LK.BT,FL=LK.FL,EV=LK.EV,X=BT.x,A=BT.api.ACT,DN=LK.DN={};
-const K=EV.K.dread=DN.K={w:44,t:27,near:.7,gun:[2.6,4.2],hp:[2.6,4.5],every:3.4,atk:.9,cap:.014,spots:[-16,-6,6,16],cash:6,coin:2.5,core:{cash:30,coin:22},burst:.5};   /* gun = seconden gewoon vuur per kanon en voor de kern; t = echte seconden */
+const K=EV.K.dread=DN.K={w:44,t:27,near:.7,gun:[2.6,4.2],hp:[2.6,4.5],every:3.4,atk:.9,cap:.014,spots:[-16,-6,6,16],cash:6,coin:2.5,core:{cash:30,coin:22}};   /* gun = seconden gewoon vuur per kanon en voor de kern; t = echte seconden */
 EV.INFO.dread={n:'Dreadnought',k:'dcore',c:'#a9b4ff',d:'Tap its guns. When all four are gone, its core opens.',won:'Dreadnought destroyed',end:'The Dreadnought passed'};
 const base={sides:4,no:1,nw:1,sub:1,heavy:1,atk:1,spd:0,col:'#a9b4ff'};
 Object.assign(D.EN,{dgun:{...base,n:'Dreadnought Gun',hp:K.hp[0],size:3,cash:K.cash,coin:K.coin,d:'One of four guns on the hull.'},dcore:{...base,sides:6,n:'Dreadnought Core',hp:K.hp[1],size:3.8,cash:K.core.cash,coin:K.core.coin,d:'Opens when all guns are gone.'}});
@@ -24,6 +24,6 @@ A.dcore=(r,e)=>{e.cd=9;};
 {const f=G.step;G.step=function(r,dt){const o=r.evs&&r.evs.on;if(o&&o.k==='dread'&&!r.over){o.q+=dt/(K.t*o.p);const core=o.list[4],shut=o.list.some((e,i)=>i<4&&!e.dead);if(!core.dead){core.gh=shut?1:0;core.shut=shut;}if(shut&&r.tgt===core)r.tgt=o.list.filter((e,i)=>i<4&&!e.dead).sort((a,b)=>a.d-b.d)[0];      /* klik op de dichte kern: het dichtstbijzijnde kanon */if(o.q>=1){for(const e of o.list)if(!e.dead)e.dead=e.done=true;if(!o.fin){o.fin=1;say('end',{});}}else place(r,o);}f(r,dt);if(o&&o.k==='dread'&&!r.over&&o.q<1)place(r,o);};}
 {const f=G.onKill;G.onKill=(r,e,src)=>{if(f)f(r,e,src);const o=r.evs&&r.evs.on;if(!o||o.k!=='dread'||e.evt!=='dread')return;
   if(e.k==='dgun'){const n=o.list.find((q,i)=>i<4&&!q.dead);say('dgun',{x:e.x,y:e.y});if(!n){o.list[4].gh=0;say('dopen',{x:o.list[4].x,y:o.list[4].y});}if(r.tgt===e)r.tgt=n||o.list[4];return;}
-  const p=DN.at(r,o);say('dwreck',{x:p.x,y:p.y,a:p.a});if(!(r.cbT>0)&&FL.open(r))r.cb=Math.min(.999,(r.cb||0)+K.burst);};}
+  const p=DN.at(r,o);say('dwreck',{x:p.x,y:p.y,a:p.a});};}
 if(typeof module!=='undefined'&&module.exports)module.exports=DN;
 })(typeof window!=='undefined'?window:globalThis);

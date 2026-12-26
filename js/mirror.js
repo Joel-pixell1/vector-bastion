@@ -1,5 +1,5 @@
 /* VECTOR BASTION - Titan-aanval Mirror Image. Laden na weekly-more.js. Alleen regels; beeld in mirror-draw.js.
-   De Titan splitst zich in drieen en wisselt van plek. Alle drie schieten. Klik de echte aan (die heeft een gevulde kern) of gebruik een Core Burst: de beelden vallen weg en de Titan staat even stil.
+   De Titan splitst zich in drieen en wisselt van plek. Alle drie schieten. Klik de echte aan (die heeft een gevulde kern): de beelden vallen weg en de Titan staat even stil.
    Niets doen kost alleen tijd: na t seconden lossen de beelden vanzelf op. */
 (function(root){
 'use strict';
@@ -24,6 +24,5 @@ DO.mir=(r,e)=>{
     return false;}};
 };
 ACT.mirror=(r,o)=>{const e=o.own;o.cd=9;if(!e||e.dead||!e.ti||!e.ti.run||e.ti.run.k!=='mir'){o.dead=true;return;}o.d=Math.max(8,e.d-.4);turn(o,e.a+o.off);};
-{const f=FL.burst;FL.burst=r=>{if(!f(r))return false;for(const e of r.e)if(!e.dead&&e.ti&&e.ti.run&&e.ti.run.k==='mir')crack(r,e);return true;};}
 if(typeof module!=='undefined'&&module.exports)module.exports=K;
 })(typeof window!=='undefined'?window:globalThis);

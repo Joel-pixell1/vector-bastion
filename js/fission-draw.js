@@ -1,4 +1,4 @@
-/* VECTOR BASTION - beeld bij fission.js: twee halve zeshoeken met een open snijvlak, en de ontbrekende helft die teruggroeit. Laden na sweep-draw.js, voor smooth.js. Tekent alleen. */
+/* VECTOR BASTION - beeld bij fission.js: twee halve zeshoeken met een open snijvlak, en de ontbrekende helft die teruggroeit. Laden na tetra-draw.js, voor smooth.js. Tekent alleen. */
 (() => {
   const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, { BT, FS, OP } = LK, { ART, COL, SIDES, path, line, fill, pop } = BT.d, K = FS.K, c = ['#8affc1', '#0a1712', '#e3fff1'];
   /* s = kant; de platte zijde ligt op de as naar de toren */

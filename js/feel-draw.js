@@ -1,19 +1,16 @@
 /* VECTOR BASTION - beeld en geluid bij feel.js. Laden na battle-sound.js, dus als laatste van het gevecht. Alles recht en geometrisch, en rustig:
-   elk effect hoort bij een moment en is daarna weg. Kleuren: wit-blauw is de toren, goud is een record, groen is een onderbroken aanval. */
+   elk effect hoort bij een moment en is daarna weg. Kleuren: wit-blauw is de toren, goud is een record. */
 (() => {
   const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, LK = window.LK, { G, D, BT, FL } = LK, L = LK.sndLib, clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
   const rnd = (i, s = 0) => { const v = S(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
   const poly = (g, n, r, a = 0, x = 0, y = 0) => { g.beginPath(); for (let i = 0; i < n; i++) { const q = a + i / n * TAU; g[i ? 'lineTo' : 'moveTo'](x + C(q) * r, y + S(q) * r); } g.closePath(); };
   const line = (g, c, w, a = 1) => { g.globalAlpha = Math.max(0, a); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
-  const POW = '#bfe9ff', GOLD = '#ffd166', FALL = 1.7, BREAK = .55;
+  const GOLD = '#ffd166', FALL = 1.7, BREAK = .55;
   const still = matchMedia('(prefers-reduced-motion: reduce)'), T0 = R => Math.max(20, R * .125), now = () => performance.now() / 1000;
 
   /* ---------- GELUID ---------- */
   const tone = (f, f2, t, type, v, at = 0) => { const ac = L.ac(), n = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), n + t); g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .012); g.gain.exponentialRampToValueAtTime(.0001, n + t); o.connect(g); g.connect(L.out()); o.start(n); o.stop(n + t + .02); };
   const SND = {
-    charged: () => { tone(440, 440, .14, 'triangle', .07); tone(660, 660, .28, 'triangle', .07, .1); },
-    burst: () => { tone(150, 34, .6, 'sine', .34); tone(330, 990, .22, 'triangle', .1); tone(990, 660, .4, 'sine', .05, .16); },
-    broke: () => { tone(880, 440, .12, 'triangle', .1); tone(1319, 1319, .3, 'sine', .06, .08); },
     record: () => [392, 523, 659, 784].forEach((f, i) => tone(f, f, .5, 'triangle', .08, i * .1)),
     beat: () => { tone(62, 40, .2, 'sine', .3); tone(56, 38, .22, 'sine', .22, .19); },
     crack: () => { tone(740, 240, .1, 'square', .04); tone(110, 60, .2, 'sine', .2); },
@@ -26,21 +23,13 @@
   let noteT = 0; const note = (t, s, c) => { noteT = now() + 3; BT.fx.push({ k: 'note', t, s, c, big: 1 }); };
   LKUI.bigNote = note;   /* ook voor events-draw.js */
   const secs = t => t < 60 ? t.toFixed(1) + ' s' : Math.floor(t / 60) + ' min ' + Math.floor(t % 60) + ' s';
-  let hitR = null, readyT = 9, later = [];
+  let later = [];
   { const f = G.fx; G.fx = (t, a, b, c, d, e) => {
     f && f(t, a, b, c, d, e); const r = G.run; if (!r) return;
     if (t === 'ouch') { if (r.duel) r.duel.hurt += a; return; } if (!live()) return;
-    if (t === 'charged') { readyT = 0; play('charged'); const z = G.S.btSeen || (G.S.btSeen = {}); if (!z.burst) { z.burst = 1; note('Core Burst is ready', `Tap your tower: enemies fly back, double damage for ${FL.K.dur}s`, POW); } }
-    else if (t === 'burst') { hitR = { t: 0, r: a.r }; play('burst'); BT.d.shake(.42); BT.d.push(0, 0, 1.8, POW, a.r); }
-    else if (t === 'broke') { play('broke'); BT.d.pop({ k: 'ring', x: a.x, y: a.y, r: 16, n: 8, c: '#8dffb8', l: .55, w: 2 }); }
-    else if (t === 'record') { play('record'); later.push({ r, at: now() + (a.wave % 10 ? 0 : 3.4), t: 'New best wave', s: '', c: GOLD }); /* op een bosswave eerst de naam van de boss */ BT.d.pop({ k: 'ring', x: 0, y: 0, r: r.s.range, n: 6, a: TAU / 12, c: GOLD, l: 1.1, w: 1.6 }); }
+    if (t === 'record') { play('record'); later.push({ r, at: now() + (a.wave % 10 ? 0 : 3.4), t: 'New best wave', s: '', c: GOLD }); /* op een bosswave eerst de naam van de boss */ BT.d.pop({ k: 'ring', x: 0, y: 0, r: r.s.range, n: 6, a: TAU / 12, c: GOLD, l: 1.1, w: 1.6 }); }
     else if (t === 'duel') later.push({ r, at: now() + (a.titan ? 1.1 : .5), t: a.titan ? `${a.n} defeated` : `${a.n} destroyed`, s: a.titan ? a.first ? `First victory in ${secs(a.t)}` : a.fast ? `New fastest time: ${secs(a.t)}` : a.best ? `${secs(a.t)}. Fastest: ${secs(a.best)}` : secs(a.t) : secs(a.t) + (a.clean ? ', no damage taken' : ''), c: a.fast || a.first ? GOLD : a.c });
   }; }
-
-  /* ---------- CORE BURST BEDIENEN ---------- klik op de toren gaat voor het kiezen van een doel, maar alleen als hij klaar is */
-  const fire = () => { const r = G.run; return live() && !fall && G.S.set.speed > 0 && FL.ready(r) && FL.burst(r); };
-  document.addEventListener('click', e => { if (e.target.id !== 'cv' || !FL.ready(G.run)) return; const q = e.target.getBoundingClientRect(), R = Math.min(q.width, q.height) * .43; if (Math.hypot(e.clientX - q.left - q.width / 2, e.clientY - q.top - q.height / 2) <= Math.max(34, T0(R) * 1.6) && fire()) { e.stopPropagation(); e.preventDefault(); } }, true);
-  document.addEventListener('keydown', e => { if (e.key.toLowerCase() !== 'e' || e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.target.matches('input,textarea,select') || !document.querySelector('#modal').hidden) return; fire(); });
 
   /* ---------- HET EINDE ---------- de toren breekt voordat het scherm wisselt. done komt altijd precies een keer */
   let fall = null;
@@ -64,15 +53,6 @@
   }
 
   /* ---------- HET VELD ---------- */
-  /* de lading: een zeshoek om de toren die zijde voor zijde vol loopt */
-  const hexPart = (g, r, k) => { const p = i => [C(-TAU / 4 + i * TAU / 6) * r, S(-TAU / 4 + i * TAU / 6) * r]; g.beginPath(); g.moveTo(...p(0)); for (let i = 0; i < 6 && k * 6 > i; i++) { const q = Math.min(1, k * 6 - i), a = p(i), b = p(i + 1); g.lineTo(a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q); } };
-  function drawBurst(g, r, R, z, t, dt) {
-    const Q = T0(R) * 1.42; readyT += dt;
-    if (r.cbT > 0) { const k = r.cbT / (r.cbD || FL.K.dur); hexPart(g, Q, 1); line(g, POW, 6, .14 + .08 * S(t * 12)); hexPart(g, Q, k); line(g, '#ffffff', 2.6, .95); }
-    else if (r.cb >= 1) { const p = .5 + .5 * S(t * 3.4), e = 1 - clamp(readyT / .5); hexPart(g, Q, 1); line(g, POW, 7, .1 + .12 * p); hexPart(g, Q + Q * .5 * e * e, 1); line(g, '#ffffff', 2, .65 + .35 * p); g.fillStyle = '#ffffff'; for (let i = 0; i < 6; i++) { const a = -TAU / 4 + i * TAU / 6, q = Q + 4 + 3 * p; g.beginPath(); g.moveTo(C(a) * (q + 6), S(a) * (q + 6)); g.lineTo(C(a + .1) * q, S(a + .1) * q); g.lineTo(C(a - .1) * q, S(a - .1) * q); g.closePath(); g.globalAlpha = .9; g.fill(); } }
-    else if (r.cb > 0) { hexPart(g, Q, 1); line(g, '#62c9f2', 1, .16); hexPart(g, Q, r.cb); line(g, '#62c9f2', 1.6, .6); }
-    if (hitR) { hitR.t += dt; const k = hitR.t / .5; if (k >= 1) hitR = null; else { const q = Math.max(T0(R), hitR.r * z * (1 - (1 - k) ** 3)); poly(g, 6, q, TAU / 12); line(g, POW, 12 * (1 - k), .22 * (1 - k)); line(g, '#ffffff', 3.2 * (1 - k) + .4, 1 - k); } }
-  }
   /* de wave voor een Titan: zijn kader schuift dicht en een lage hartslag gaat steeds sneller */
   let beatT = 0, told = null;
   function drawDread(g, r, w, h, dt, spd) {
@@ -80,10 +60,10 @@
     const o = 26 * (1 - k), X = w / 2 - 7 + o, Y = h / 2 - 7 + o, L = 46; g.beginPath(); for (const a of [-1, 1]) for (const b of [-1, 1]) { g.moveTo(a * X, b * (Y - L)); g.lineTo(a * X, b * (Y - 14)); g.lineTo(a * (X - 14), b * Y); g.lineTo(a * (X - L), b * Y); } line(g, q.k.c, 2, .75 * k);
     if (spd > 0 && k > .35) { beatT -= dt; if (beatT <= 0) { beatT = 1.7 - .9 * k; play('beat'); } }
   }
-  let N = 0; { const f = G.newRun; G.newRun = (...a) => { const r = f(...a); if (r) r.id0 = ++N; later = []; hitR = null; return r; }; }
+  let N = 0; { const f = G.newRun; G.newRun = (...a) => { const r = f(...a); if (r) r.id0 = ++N; later = []; return r; }; }
   { const f = LKUI.drawBattle; LKUI.drawBattle = (view, r, time, dt, speed = 1) => {
-    const { g, w, h, d } = view; if (!w || !r || !r.s) return f(view, r, time, dt, speed); const R = Math.min(w, h) * .43, z = R / r.s.range, wrap = q => { g.save(); g.setTransform(d, 0, 0, d, 0, 0); g.translate(w / 2, h / 2); g.lineJoin = 'miter'; g.lineCap = 'butt'; q(); g.restore(); };
-    if (!fall && FL.open(r)) wrap(() => { drawBurst(g, r, R, z, time, dt); drawDread(g, r, w, h, dt, speed); });
+    const { g, w, h, d } = view; if (!w || !r || !r.s) return f(view, r, time, dt, speed); const R = Math.min(w, h) * .43, wrap = q => { g.save(); g.setTransform(d, 0, 0, d, 0, 0); g.translate(w / 2, h / 2); g.lineJoin = 'miter'; g.lineCap = 'butt'; q(); g.restore(); };
+    if (!fall && FL.open(r)) wrap(() => { drawDread(g, r, w, h, dt, speed); });
     if (fall && fall.r === r) wrap(() => drawFall(g, w, h, R, dt)); f(view, r, time, dt, speed);
     /* na f: die maakt BT.fx leeg bij een nieuw gevecht */
     for (let i = later.length - 1; i >= 0; i--) if (later[i].r !== r) later.splice(i, 1); else if (now() >= later[i].at && !fall) { const q = later.splice(i, 1)[0]; note(q.t, q.s, q.c); }

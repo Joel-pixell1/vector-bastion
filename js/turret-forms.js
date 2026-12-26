@@ -2,14 +2,14 @@
    Een turret op zijn hoogste level kan nog een stap: een van twee vormen (q.fo = 1 of 2), met cash uit het gevecht. Wisselen kan door hem weg te halen en opnieuw te bouwen. Per soort onthoudt S.tf je laatste keuze, voor automatisch upgraden. */
 (function(root){
 'use strict';
-const LK=root.LK,G=LK.G,OP=LK.OP,TR=LK.TR,FL=LK.FL,D=LK.D,{fx,near}=OP.x;
+const LK=root.LK,G=LK.G,OP=LK.OP,TR=LK.TR,D=LK.D,{fx,near}=OP.x;
 const K=TR.F={lv:16,cost:160,gar:300,                                         /* cost = gewone kills, zoals in turrets.js; gar = in Garrison */
-  gun1:{reach:1.4,dmg:1.5},gun2:{dmg:.85},frost1:{every:7,t:1.3},frost2:{more:.18},cash1:{burst:.007},cash2:{reach:1.45},
+  gun1:{reach:1.4,dmg:1.5},gun2:{dmg:.85},frost1:{every:7,t:1.3},frost2:{more:.18},cash1:{fast:.12},cash2:{reach:1.45},
   mend1:{hot:.6},mend2:{at:.5,heal:.12,cd:25},arc1:{hits:3},arc2:{last:3.5},amp1:{reach:1.4},amp2:{boss:1.4}};
 const FORM=TR.FORM={
  gun:[{n:'Long Barrel',d:'Reaches further, hits harder'},{n:'Twin Barrel',d:'Fires at two enemies at once'}],
  frost:[{n:'Deep Freeze',d:'Freezes all near it now and then'},{n:'Brittle',d:'Slowed enemies take more damage'}],
- cash:[{n:'Dynamo',d:'Kills near it charge Core Burst'},{n:'Wide Net',d:'Collects from much further away'}],
+ cash:[{n:'Dynamo',d:'Kills near it speed up all turrets'},{n:'Wide Net',d:'Collects from much further away'}],
  mend:[{n:'Field Medic',d:'Also repairs with enemies close'},{n:'Lifeline',d:'Large repair below half health'}],
  arc:[{n:'Long Chain',d:'Jumps to three more enemies'},{n:'Overload',d:'The last enemy is hit much harder'}],
  amp:[{n:'Wide Field',d:'Works in a larger area'},{n:'Boss Focus',d:'Works at full strength on bosses'}]};
@@ -33,8 +33,8 @@ TR.shot=(r,q,p,R,b,d)=>{if(q.fo===1){G.hurt(r,b,d*K.gun1.dmg,'twr');return;}
    if(q.fo===2){for(const e of r.e)if(ok(e)&&(e.sl>0||e.T.boss)&&near(p,e,R))e.tfB=r.t+.15;continue;}
    q.ft=Math.max(0,(q.ft||0)-dt);if(q.ft>0)continue;let n=0;for(const e of r.e)if(ok(e)&&!e.T.boss&&!e.T.heavy&&!e.evt&&near(p,e,R)){LK.WP.lib.freeze(r,e,K.frost1.t);n++;}if(n){q.ft=K.frost1.every;fx({k:'tform',x:p.x,y:p.y,x2:p.x,y2:p.y,r:R,c:TR.KIND.frost.c});}else q.ft=.3;}};}
 {const f=OP.mul;OP.mul=(r,e)=>f(r,e)*(e.tfB>r.t?1+K.frost2.more:1);}
-{const f=G.onKill;G.onKill=(r,e,src)=>{if(f)f(r,e,src);if(!r.tu||r.trial||r.over||r.cbT>0||!FL.open(r)||!(e.T.cash>0)||(r.cb||0)>=.999)return;
-  for(let i=0;i<r.tu.length;i++){const q=r.tu[i];if(q&&q.k==='cash'&&q.fo===1&&!(q.off>0)&&near(TR.at(r,i),e,TR.reach(r,q))){r.cb=Math.min(.999,(r.cb||0)+K.cash1.burst*(e.k==='swarm'?.2:1));break;}}};}
+{const f=G.onKill;G.onKill=(r,e,src)=>{if(f)f(r,e,src);if(!r.tu||r.trial||r.over||!(e.T.cash>0))return;
+  for(let i=0;i<r.tu.length;i++){const q=r.tu[i];if(q&&q.k==='cash'&&q.fo===1&&!(q.off>0)&&near(TR.at(r,i),e,TR.reach(r,q))){const v=K.cash1.fast*(e.k==='swarm'?.2:1);for(const o of r.tu)if(o&&o.cd>0&&!(o.off>0))o.cd-=v;break;}}};}
 {const f=G.snap;G.snap=r=>{const o=f(r);if(o.tu)r.tu.forEach((q,i)=>{if(q&&q.fo&&o.tu[i])o.tu[i][3]=q.fo;});return o;};}
 {const f=G.resume;G.resume=o=>{const r=f(o);if(r&&r.tu&&Array.isArray(o.tu))r.tu.forEach((q,i)=>{const v=o.tu[i];if(q&&Array.isArray(v)&&(v[3]===1||v[3]===2))q.fo=v[3];});return r;};}
 {const f=G.autoRun;G.autoRun=function(r){const z=G.S.tf;if(z&&TR.on(r)&&r.tu)for(let i=0;i<TR.n(r);i++){const c=TR.formCost(r,i);if(c&&z[r.tu[i].k]&&c<r.cash*.3){TR.setForm(r,i,z[r.tu[i].k]);break;}}return f(r);};}

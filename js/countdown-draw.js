@@ -1,4 +1,4 @@
-/* VECTOR BASTION - beeld bij countdown.js: de klok om de toren. Laden na escort-draw.js, dus na ui.js en feel-draw.js: die zetten G.fx en LKUI.overHTML. Tekent alleen. */
+/* VECTOR BASTION - beeld bij countdown.js: de klok om de toren. Laden na events-more-draw.js, dus na ui.js en feel-draw.js: die zetten G.fx en LKUI.overHTML. Tekent alleen. */
 (() => {
   const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, { G, BT, CD } = LK, { line, pop } = BT.d, K = CD.K, CY = '#7df0ff', RED = '#ff5d73', N = 48;
   let gain = 0, gt = 0;

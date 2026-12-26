@@ -4,7 +4,7 @@
 (function(root){
 'use strict';
 const LK=root.LK,D=LK.D,G=LK.G,BT=LK.BT,FL=LK.FL,EV=LK.EV,X=BT.x,A=BT.api.ACT,CI=LK.CI={},TAU=Math.PI*2;
-const K=EV.K.circuit={w:22,at:.8,t:4.5,arc:.4,near:6,all:.35,boss:.015,cash:5,coin:14,burst:.25};   /* t = echte seconden per punt; arc en all = deel van het leven dat een overslag en de ontlading kosten. ANG: de punten blijven onder de cijfers, knoppen en meldingen boven in het beeld, ook op een telefoon */
+const K=EV.K.circuit={w:22,at:.8,t:4.5,arc:.4,near:6,all:.35,boss:.015,cash:5,coin:14};   /* t = echte seconden per punt; arc en all = deel van het leven dat een overslag en de ontlading kosten. ANG: de punten blijven onder de cijfers, knoppen en meldingen boven in het beeld, ook op een telefoon */
 EV.INFO.circuit={n:'Circuit',k:'cnode',c:'#7df0ff',d:'Tap each node while it is lit to shock the field.',won:'Circuit complete',end:'The circuit lost its power'};
 D.EN.cnode={sides:4,no:1,nw:1,sub:1,heavy:1,atk:1,spd:0,n:'Circuit Node',hp:1,size:3,col:'#7df0ff',cash:0,coin:0,d:'Part of a circuit.'};
 const TN={...D.EN.cnode,cash:K.cash},TL={...D.EN.cnode,cash:K.cash,coin:K.coin},ANG=[-.25,.9,2.24,3.39],say=(k,o)=>{if(G.fx)G.fx('event',{k,ev:'circuit',...o});};
@@ -24,7 +24,7 @@ A.cnode=(r,e,dt)=>{const o=r.evs&&r.evs.on;e.cd=9;e.gh=1;if(!o||o.k!=='circuit')
   if(!mine){e.q+=dt;e.left=Math.max(0,1-e.q/e.T0);if(e.left<=0){stop(r,o);say('end',{});}return;}
   /* goed geklikt */
   e.lit=2;e.left=undefined;say('node',{x:e.x,y:e.y,i:e.ci});if(e.ci>0)arc(r,o.list[e.ci-1],e);o.at++;if(r.over)return;if(o.at<4){o.list[o.at].lit=1;return;}
-  arc(r,e,o.list[0]);for(const q of r.e.slice())hit(r,q,K.all);if(!(r.cbT>0)&&FL.open(r))r.cb=Math.min(.999,(r.cb||0)+K.burst);say('full',{r:r.s.range});if(r.over)return;
+  arc(r,e,o.list[0]);for(const q of r.e.slice())hit(r,q,K.all);say('full',{r:r.s.range});if(r.over)return;
   for(const q of o.list){q.gh=0;q.done=q.ci<3;G.hurt(r,q,q.hp*10+1,'dot');q.dead=true;}};
 if(typeof module!=='undefined'&&module.exports)module.exports=CI;
 })(typeof window!=='undefined'?window:globalThis);

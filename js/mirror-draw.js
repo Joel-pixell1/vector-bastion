@@ -1,4 +1,4 @@
-/* VECTOR BASTION - beeld bij mirror.js. Laden na escort-draw.js, voor ui.js. Tekent alleen. */
+/* VECTOR BASTION - beeld bij mirror.js. Laden na events-more-draw.js, voor ui.js. Tekent alleen. */
 (() => {
   const TAU = Math.PI * 2, { BT } = LK, { ART, COL, SIDES, poly, line, fill, pop } = BT.d;
   COL.mirror = ['#c9d6ff', '#0b0e18', '#ffffff']; SIDES.mirror = 6; ART.mirror = () => { };

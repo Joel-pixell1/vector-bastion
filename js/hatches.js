@@ -1,4 +1,4 @@
-/* VECTOR BASTION - het gebied Hatch Bay: vier luiken in de vloer, elk op een baan naar de toren. Laden na wingman.js. Alleen regels; beeld en aanklikken in hatches-draw.js.
+/* VECTOR BASTION - het gebied Hatch Bay: vier luiken in de vloer, elk op een baan naar de toren. Laden na scavenger.js. Alleen regels; beeld en aanklikken in hatches-draw.js.
    Vijanden trekken naar de dichtste baan en lopen over het luik. Een klik zet het open: wie erop staat valt, raakt een deel van zijn leven kwijt en klimt aan de rand van het veld weer naar boven. Daarna laadt het luik op.
    Wie niet klikt: een vol luik gaat na een tijd vanzelf open als er genoeg op staan. Bosses en vliegers vallen niet. Eigen vijand: Welder, last het luik dicht waar hij op staat. Eigen event: Lockmaster, alle luiken op slot; versla je hem, dan blijven ze alle vier een tijd open.
    Stand: r.op.hb = [{q: seconden tot hij weer kan, o: nog zo lang open, j: dichtgelast, w: zo lang al klaar}]. */

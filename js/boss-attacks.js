@@ -1,6 +1,6 @@
 /* VECTOR BASTION - drie nieuwe aanvallen voor Titans en twee nieuwe soorten bosses. Laden na expedition.js. Alleen regels; beeld in boss-attacks-draw.js.
-   Seekers: langzame bommen die je tower moet neerschieten; een Core Burst vernietigt ze allemaal. Suppressors: palen om de tower die je kanonnen vertragen tot ze kapot zijn.
-   Siphon: de Titan trekt health uit de tower en geneest ervan, tot je genoeg schade doet of een Core Burst gebruikt. ALLE sterktes staan in K.
+   Seekers: langzame bommen die je tower moet neerschieten. Suppressors: palen om de tower die je kanonnen vertragen tot ze kapot zijn.
+   Siphon: de Titan trekt health uit de tower en geneest ervan, tot je genoeg schade doet. ALLE sterktes staan in K.
    Titans krijgen ze op diepte (wave + 100 per hogere tier): de eerste keer steeds een nieuwe, later twee. De volgorde van de Titans zelf blijft, want de relics hangen eraan. */
 (function(root){
 'use strict';
@@ -11,7 +11,7 @@ const K=BT.AK={from:150,TIER:100,
   sip:{t:5,dps:.024,heal:.005,brk:.03,floor:.05,tell:1.6},
   boss:{w:120,seek:.02,min:.02,max:.04,sup:.03,bolt:.075,three:.034}};
 Object.assign(D.EN,{
- seeker:{n:'Seeker',hp:1,atk:1,spd:K.seek.v,size:2,sides:4,col:'#ff9f5a',cash:0,coin:0,no:1,nw:1,sub:1,d:'Explodes when it reaches the tower. A Core Burst destroys it.'},
+ seeker:{n:'Seeker',hp:1,atk:1,spd:K.seek.v,size:2,sides:4,col:'#ff9f5a',cash:0,coin:0,no:1,nw:1,sub:1,d:'Explodes when it reaches the tower.'},
  suppressor:{n:'Suppressor',hp:1,atk:.3,spd:0,size:2.2,sides:4,col:'#b48cff',cash:0,coin:0,no:1,nw:1,sub:1,heavy:1,stop:1,d:'Slows the guns of your tower until it is destroyed.'}});
 /* seekers waaieren uit vanaf de boss en worden daarna een voor een neergehaald */
 const seek=(r,e,n,hp,min,max)=>{for(let i=0;i<n;i++){const o=add(r,r.bt,'seeker',e.a+(i-(n-1)/2)*.32,Math.max(16,e.d-2),1);if(!o)break;o.hp=o.max=e.max*hp;o.own=e;o.bm=[min,max];o.elc=1;}fx({k:'launch',x:e.x,y:e.y});};
@@ -22,7 +22,7 @@ BT.api.ACT.seeker=(r,e)=>{if(e.d>9)return;const s=r.s,w=r.bar&&G.barAt?G.barAt(r
 BT.api.ACT.suppressor=(r,e,dt)=>{e.q-=dt;e.cd=1;if(!e.own||e.own.dead||e.q<=0)e.dead=true;};
 /* ---------- TITANS ---------- */
 Object.assign(NAME,{seek:'Seekers',sup:'Suppressors',sip:'Siphon'});
-Object.assign(TIP,{seek:'Shoot them down or use your Core Burst',sup:'Your guns are slower until they are destroyed',sip:'Deal damage or use your Core Burst to break it'});
+Object.assign(TIP,{seek:'Shoot them down before they arrive',sup:'Your guns are slower until they are destroyed',sip:'Deal damage to break it'});
 for(const k of ['seek','sup','sip'])TELL[k]=()=>K[k].tell;
 DO.seek=(r,e)=>seek(r,e,K.seek.n+e.ti.ph,K.seek.hp,K.seek.min,K.seek.max);
 DO.sup=(r,e)=>sup(r,e,K.sup.n+(e.ti.ph>1?1:0),K.sup.hp);
@@ -42,7 +42,6 @@ BO.lance={A(r,e){bolt(r,e,0,J.bolt);},B(r,e){run(e,3,.5,()=>bolt(r,e,0,J.three))
 BO.harb={A(r,e){seek(r,e,2+e.ph,J.seek,J.min,J.max);},B(r,e){run(e,3,.4,i=>fan(r,e,5,.14,BT.BK.salvo.cap,(i%2)*.07));},C(r,e){seek(r,e,6,J.seek,J.min,J.max);}};
 {const f=BT.bossOf;BT.bossOf=w=>{const i=Math.floor(w/10)-1-Math.floor(w/50);return w>=J.w&&i%5===1?NEW[0]:w>=J.w&&i%5===3?NEW[1]:f(w);};}
 /* ---------- CORE BURST EN DE KANONNEN ---------- */
-{const f=FL.burst;FL.burst=r=>{if(!f(r))return false;for(const e of r.e){if(e.dead)continue;if(e.k==='seeker'){e.dead=true;sfx({k:'boom',x:e.x,y:e.y,c:'#8dffb8'});}else if(e.ti&&e.ti.run&&e.ti.run.k==='sip')broken(e);}return true;};}
 {const f=G.step;G.step=function(r,dt){if(r.s&&!r.over){let n=0;for(const e of r.e)if(e.k==='suppressor'&&!e.dead)n++;if(n)r.fire=Math.max(-1,r.fire-dt*r.s.aspd*Math.min(.52,K.sup.slow*n));}f(r,dt);};}
 if(typeof module!=='undefined'&&module.exports)module.exports=K;
 })(typeof window!=='undefined'?window:globalThis);

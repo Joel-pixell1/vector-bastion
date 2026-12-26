@@ -1,4 +1,4 @@
-/* VECTOR BASTION - beeld en bediening bij turrets.js: de plekken op de grond, de torens, en de keuze als je er een aanklikt. Laden na escort-draw.js.
+/* VECTOR BASTION - beeld en bediening bij turrets.js: de plekken op de grond, de torens, en de keuze als je er een aanklikt. Laden na events-more-draw.js.
    Een lege plek is niet meer dan vier hoeken. De keuze staat op het veld zelf, bij de plek: per knop een teken, een naam en een prijs. */
 (() => {
   'use strict';

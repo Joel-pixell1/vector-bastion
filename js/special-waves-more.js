@@ -1,4 +1,4 @@
-/* VECTOR BASTION - drie bijzondere waves erbij: Spiral (17), Echo (27) en Magnetic (38). Laden na openings.js en special-waves.js. Alleen regels; beeld in special-waves-more-draw.js.
+/* VECTOR BASTION - drie bijzondere waves erbij: Spiral (17), Echo (27) en Magnetic (38). Laden na assault.js en special-waves.js. Alleen regels; beeld in special-waves-more-draw.js.
    Spiral: iedereen draait dezelfde kant op om de toren terwijl hij nadert. Echo: wie valt, komt een keer zwakker terug op dezelfde plek. Magnetic: steeds vier vijanden trekken naar elkaar toe, dus alles wat een gebied raakt telt zwaar. */
 (function(root){
 'use strict';
