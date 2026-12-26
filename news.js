@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 63, t: 'New battlefield: Hatch Bay', l: ['Opens at level 19. Tap a hatch in the floor to drop the enemies on it.'] },
     { n: 62, t: 'Wingman', l: ['From level 8 a small ship fights along. Five kinds, choose one under Operations.'] },
     { n: 61, t: 'Three new enemies', l: ['Scavenger from wave 40, Sweeper from 108 and Splicer from 145.'] },
     { n: 60, t: 'New event: Tug of War', l: ['From wave 19. Pull the cargo to your tower before the enemy drags it away.'] },
