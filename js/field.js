@@ -81,7 +81,7 @@ window.LKUI = window.LKUI || {};
       if (this.key !== K) { this.key = K; this.bg = floor(w, h, d, cx, cy, R, [.33, .66]); }
       g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.bg, 0, 0); g.setTransform(d, 0, 0, d, 0, 0); g.save(); g.translate(cx, cy); if (LKUI.ground) LKUI.ground(this, g, z, R, t, dt);
       for (const e of S.enemies) {
-        const x = e.x * z, y = e.y * z, r = Math.max(7, e.r * z); if (Math.abs(x) > cx + r * 2 || Math.abs(y) > cy + r * 2) continue;
+        const x = e.x * z, y = e.y * z, r = Math.max(7, e.r * z); if (Math.abs(x) > cx + r * 2 || Math.abs(y) > cy + r * 2 || e.type === 'quarry') continue; /* excavation-draw.js tekent zijn eigen blok */
         const s = this.sprite(e.type, r, ((t * .8 + e.id * .37) % 1 * FR) | 0), k = s.sz * (1 + (e.hit > 0 ? e.hit * .16 : 0)); g.globalAlpha = (e.ghost ? .25 : 1) * (e.boss || !this.calm ? 1 : LKUI.calm.foe());
         g.save(); g.translate(x, y); g.rotate(e.face === undefined ? Math.atan2(-y, -x) : e.face); g.drawImage(s, -k / 2, -k / 2, k, k); if (e.hit > .3) { g.globalCompositeOperation = 'lighter'; g.globalAlpha *= e.hit * (this.calm ? .4 - .25 * LKUI.calm.load : .7); g.drawImage(s, -k / 2, -k / 2, k, k); } g.restore(); g.globalAlpha = 1;
         if (e.hp < e.maxHp && e.type !== 'coil') { const W = Math.max(S.exec ? 26 : 18, r * 1.9), p = Math.max(0, e.hp / e.maxHp), Y = y - r * 1.4 - 6; g.fillStyle = '#05060f'; g.fillRect(x - W / 2 - 1, Y - 1, W + 2, 4); g.fillStyle = (COL[e.type] || COL.basic)[0]; g.fillRect(x - W / 2, Y, W * p, 2); if (S.exec) { g.fillStyle = '#fff'; g.fillRect(x - W / 2 + W * S.exec - .5, Y - 2, 1, 6); } }
