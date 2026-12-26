@@ -22,11 +22,13 @@ const DO={
  brood(r,o,p){const l=aims(r,K.brood.n);l.forEach((e,i)=>o.l.push({k:'brood',x:p.x,y:p.y,e,w:i*.1,t:5,a:i*TAU/4}));return !!l.length;},
  guard(r){if(r.block>=K.guard.n)return false;r.block=K.guard.n;fx({k:'capguard'});return true;},
  twin(r,o,p){if(!aims(r,1).length)return false;for(const m of [0,Math.PI])o.l.push({k:'twin',a:r.t*K.spin+m,x:p.x,y:p.y,d:K.orbit,t:K.twin.t,h:new Map()});return true;},
+ pend(r,o,p){if(!aims(r,1).length)return false;const a=r.t*K.spin;o.l.push({k:'pend',a,a0:a,x:p.x,y:p.y,d:K.orbit,h:[]});return true;},
  phase(r){const R=r.s.range,l=r.e.filter(e=>ok(r,e)&&!e.T.boss&&!e.T.heavy&&!e.T.stop&&free(e)&&e.d<R*K.phase.in).sort((a,b)=>a.d-b.d).slice(0,K.phase.n);
   for(const e of l){const x=e.x,y=e.y;e.d=R*K.phase.to;X.turn(e,e.a);fx({k:'blink',x,y,x2:e.x,y2:e.y});}return !!l.length;}};
 /* elk ding onderweg: false = klaar */
 const MOVE={
  ram(r,q,dt){q.d+=K.ram.v*dt;q.x=Math.cos(q.a)*q.d;q.y=Math.sin(q.a)*q.d;for(const e of r.e.slice())if(ok(r,e)&&!q.h.includes(e.id)&&(e.x-q.x)**2+(e.y-q.y)**2<(K.ram.w+e.sz*.5)**2){q.h.push(e.id);if(!e.T.boss&&!e.T.heavy&&!e.T.stop&&free(e)){e.d+=K.ram.push;X.turn(e,e.a);}hit(r,e,K.ram.dmg);if(r.over)return false;}return q.d<r.s.range;},
+ pend(r,q,dt){const c=K.pend;q.a+=c.v*dt;q.d+=(r.s.range*c.r-q.d)*Math.min(1,dt*4);q.x=Math.cos(q.a)*q.d;q.y=Math.sin(q.a)*q.d;for(const e of r.e.slice())if(ok(r,e)&&!q.h.includes(e.id)&&(e.x-q.x)**2+(e.y-q.y)**2<(c.w+e.sz*.5)**2){q.h.push(e.id);if(!e.T.boss&&!e.T.heavy&&!e.T.stop&&free(e)){e.d+=c.push;X.turn(e,e.a);}hit(r,e,c.dmg);if(r.over)return false;}return q.a-q.a0<TAU;},
  fly(r,q,dt,v,f){if(q.w>0){q.w-=dt;return true;}q.t-=dt;if(q.e.dead||!ok(r,q.e)){const n=aims(r,1)[0];if(!n)return false;q.e=n;}const X=q.e.x-q.x,Y=q.e.y-q.y,l=Math.hypot(X,Y),m=v*dt;q.a=Math.atan2(Y,X);if(l<=m+q.e.sz*.4){f(q.e);return false;}q.x+=X/l*m;q.y+=Y/l*m;return q.t>0;},
  salvo(r,q,dt){return MOVE.fly(r,q,dt,K.salvo.v,e=>{fx({k:'capx',x:e.x,y:e.y,id:'salvo'});hit(r,e,K.salvo.dmg);});},
  brood(r,q,dt){return MOVE.fly(r,q,dt,K.brood.v,e=>{fx({k:'capx',x:e.x,y:e.y,id:'brood'});if(!e.T.boss)L.freeze(r,e,K.brood.hold);hit(r,e,K.brood.dmg);});},

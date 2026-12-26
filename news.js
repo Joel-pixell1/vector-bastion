@@ -1,6 +1,9 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 56, t: 'New battlefield: Turntable', l: ['Opens at level 16. Turning rings carry enemies through the Grinders.'] },
+    { n: 55, t: 'Titans change their attacks', l: ['They start each battle differently, and have a new attack: Clamp.'] },
+    { n: 54, t: 'New boss: Pendulum', l: ['It swings on an arm and comes closer each time. First on wave 30.'] },
     { n: 53, t: 'New enemy tactics', l: ['Pincer from wave 14, Spearhead from 27 and Encirclement from 64.'] },
     { n: 52, t: 'New tower: Monolith', l: ['Opens at 2 marks. It grows with every wave. Choose it under Operations.'] },
     { n: 51, t: 'New event: Dreadnought', l: ['From wave 44. Destroy its four guns, then its core.'] },

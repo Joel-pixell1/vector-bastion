@@ -88,7 +88,7 @@ let inFx = false; for (const n of ['shot', 'kill', 'crit', 'boom']) { const f = 
 /* elke korte animatie die erbij komt, is ook het moment voor het geluid */
 const hear = (list, f) => { const add = list.push; list.push = function (...o) { for (const q of o) if (q && live()) f(q); return add.apply(this, o); }; };
 /* effecten van titans.js: het geluid dat er het dichtst bij ligt */
-const NEAR = { t_enter: 'phase', t_beam: 'boom', t_pulse: 'nova', t_ring: 'swarm', t_leap: 'blink', t_broken: 'heavy', t_boom: 'boom', t_bolt: 'slam', t_plant: 'blink' };
+const NEAR = { t_enter: 'phase', t_beam: 'boom', t_pulse: 'nova', t_ring: 'swarm', t_leap: 'blink', t_broken: 'heavy', t_boom: 'boom', t_bolt: 'slam', t_plant: 'blink', t_jawhit: 'slam', t_jawx: 'heavy' };
 if (BT && BT.fx) hear(BT.fx, q => { if (q.k === 'arrive') B.play(q.titan ? 'titan' : 'boss'); else if (q.k === 'ringgo') B.play('swarm'); else if (q.k === 'warn') { if (q.l > 1) B.play('swarm'); } else { const n = NEAR[q.k] || q.k; if (S[n]) B.play(n, q.x); } });
 /* de Howitzer klinkt als het wapen Mortar */
 if (LK.OP && LK.OP.fx) hear(LK.OP.fx, q => { if (q.k === 'howgun') B.play('mortar'); else if (q.k === 'chboom') B.play('boom', q.x); else if (q.k === 'asfire') B.play('mortar'); else if (q.k === 'asdown') B.play('heavy', q.x); else if (q.k === 'howz' && q.r > 9) B.play('shell', q.x); });

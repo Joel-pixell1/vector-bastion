@@ -8,13 +8,13 @@ const PT=BT.PT={on:true,boss:1.5,       /* boss: seconden waarin hij uit zijn po
  front:1.35,rear:.6,lead:2.2,guard:.75,near:.8,amb:.55};   /* kracht per rol; amb = afstand van de kleine portalen, als deel van het bereik */
 /* w = wave waarop hij voor het eerst komt (de eerste twee gevechten zeker); daarna mag hij vaker, per gevecht op andere waves */
 const T=BT.TACTICS={
- pincer:{w:14,n:'Pincer',d:'Two groups attack from opposite sides at once',c:'#ffb86b'},
+ pincer:{w:14,n:'Pincer',d:'Two groups from opposite sides',c:'#ffb86b'},
  wall:{w:22,n:'Shield Wall',d:'Tough enemies in front, shooters behind them',c:'#d08cff'},
  spear:{w:27,n:'Spearhead',d:'A fast wedge heads straight for your tower',c:'#8dffb8'},
  decoy:{w:33,n:'Decoy',d:'A swarm distracts you while others attack from behind',c:'#ff7d95'},
  ambush:{w:43,n:'Ambush',d:'Small portals open close to your tower',c:'#f07ad8'},
  escort:{w:54,n:'Escort',d:'Destroy the guards first, their leader is protected',c:'#7fb2ff'},
- ring:{w:64,n:'Encirclement',d:'They surround you, then close in together',c:'#ff5d73'}
+ ring:{w:64,n:'Encirclement',d:'They surround you, then close in',c:'#ff5d73'}
 };
 /* Encirclement: at = afstand van de ring (net buiten bereik), wait = hooguit zoveel seconden wachten, v = snelheid daarna */
 const RING=PT.ring={at:1.07,wait:9,v:1.35};
