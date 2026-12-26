@@ -64,7 +64,7 @@ window.LKUI = window.LKUI || {};
   const DROP = { coins: ['coin', '#e3bf62'], gems: ['gem', '#7cc3e6'], stones: ['stones', '#e29dc0'], shards: ['shards', '#9ad098'] };
   class FieldView {
     constructor(canvas) { this.c = canvas; this.g = canvas.getContext('2d'); this.fx = []; this.sprites = new Map(); this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(canvas); this.resize(); }
-    resize() { const d = Math.min(2, devicePixelRatio || 1), w = this.c.clientWidth, h = this.c.clientHeight; if (!w || !h) return; Object.assign(this, { w, h, d, key: '' }); this.c.width = w * d; this.c.height = h * d; this.sprites.clear(); }
+    resize() { const d = Math.min(LKUI.res || 2, devicePixelRatio || 1), w = this.c.clientWidth, h = this.c.clientHeight; if (!w || !h) return; Object.assign(this, { w, h, d, key: '' }); this.c.width = w * d; this.c.height = h * d; this.sprites.clear(); }
     sprite(type, px, f) {
       const q = Math.max(6, Math.round(px / 2) * 2), k = type + q + '_' + f; let s = this.sprites.get(k);
       if (!s) { s = document.createElement('canvas'); const S = Math.ceil((q * 3.3 + 24) * this.d); s.width = s.height = S; LKUI.drawEnemy(s.getContext('2d'), type, S / 2, S / 2, q * this.d, 0, f / FR, (this.calm && !/^(boss|titan|fugitive|meteor|rift)$/.test(type) ? 5 : 9) * this.d); s.sz = S / this.d; this.sprites.set(k, s); }

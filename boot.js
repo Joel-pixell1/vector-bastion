@@ -81,7 +81,7 @@
   async function go() {
     const pick = get(K + '_adopt') && get(K); saves = saves.sort((a, b) => (b.t === pick) - (a.t === pick) || b.last - a.last).filter((o, i, a) => !i || o.t !== a[i - 1].t); base = saves.length ? saves[0].last : 0; put(K + '_by', SID); window.LKDEV = false;
     for (const s of window.VB_SCRIPTS) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = s; e.onload = ok; e.onerror = () => no(new Error(s)); document.body.append(e); }).catch(e => { screenMsg('Loading failed', 'Check your connection. Your progress is safe.', [['Try again', () => location.reload()]]); throw e; });
-    live = true; began = Date.now(); up(); setInterval(status, 500); const m = document.getElementById('vbmsg'); if (m) m.remove(); touch(); smooth();
+    live = true; began = Date.now(); up(); setInterval(status, 500); const m = document.getElementById('vbmsg'); if (m) m.remove(); touch();
   }
   function screenMsg(h, p, b) {
     let m = document.getElementById('vbmsg'); if (!m) { m = document.createElement('div'); m.id = 'vbmsg'; document.body.append(m); }
@@ -131,12 +131,6 @@
     for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => clearTimeout(t), true); addEventListener('scroll', () => clearTimeout(t), true);
     addEventListener('click', e => { if (ate && e.isTrusted) { ate = false; e.stopPropagation(); e.preventDefault(); } }, true);
     addEventListener('contextmenu', e => { if (!e.target.closest('textarea,input')) e.preventDefault(); });
-  }
-  /* ---- a phone that cannot keep up draws fewer pixels, never fewer enemies ---- */
-  function smooth() {
-    const real = Math.min(2, devicePixelRatio || 1), steps = [real, 1.5, 1.2, 1].filter((d, i) => !i || d < real); let at = +get(K + '_q') || 0, n = 0, t0 = performance.now();
-    const use = () => { at = Math.min(at, steps.length - 1); Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => steps[at] }); dispatchEvent(new Event('resize')); };
-    if (at) use(); const f = now => { requestAnimationFrame(f); n++; const d = now - t0; if (d < 4000) return; const fps = n / d * 1000; n = 0; t0 = now; if (d < 5000 && fps < 38 && !document.hidden && at < steps.length - 1 && document.querySelector('.screen.battle')) { at++; put(K + '_q', at); use(); } }; requestAnimationFrame(f);
   }
   addEventListener('DOMContentLoaded', start);
 })();
