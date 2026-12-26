@@ -259,7 +259,7 @@ function step(r,dt){
 /* ---------- zegens ---------- */
 G.offerPerks=function(r){const p=D.PERKS.filter(x=>(r.perks[x.id]||0)<x.max&&(!x.x||r.wave>=60)&&(x.id!=='p_uw'&&x.id!=='p_uwc'||Object.keys(G.S.uw).length>0));if(!p.length){r.perkQ=0;return;}const o=[];const n=3+G.M.perkN;while(o.length<n&&p.length)o.push(p.splice(Math.floor(G.rnd()*p.length),1)[0].id);r.perkPick=o;G.emit('perk',r);};
 G.pickPerk=function(r,id){if(!r.perkPick||!r.perkPick.includes(id))return false;r.perks[id]=Math.min(D.PERK[id].max,(r.perks[id]||0)+(G.M.xPerk2&&G.rnd()<G.M.xPerk2?2:1));r.perkPick=null;r.perkQ--;r.dirty=true;G.S.st.perksGot++;G.misAdd('perksGot',1);G.emit('perkdone',id);return true;};
-const PO=['t_calm','p_coin','p_dmg','p_hp','p_uw','p_aspd','p_def','p_skip','p_crit','p_boss','p_uwc','p_regen','p_orb','p_abs','p_free','t_wall','t_slow','p_cash','p_int','t_blood','t_greed','t_glass'];
+const PO=['t_calm','p_coin','p_dmg','p_hp','p_uw','p_aspd','p_def','p_skip','p_crit','f_panic','f_wing','f_shatter','f_trophy','f_twin','f_turret','f_chain','f_stock','p_boss','p_uwc','p_regen','p_orb','p_abs','p_free','t_wall','t_slow','p_cash','p_int','t_blood','t_greed','t_glass'];
 G.autoPerk=function(r){const w=G.S.permW;G.pickPerk(r,r.perkPick.slice().sort((a,b)=>(w[b]||0)-(w[a]||0)||PO.indexOf(a)-PO.indexOf(b))[0]);};
 G.catchComet=function(r){if(!r.comet)return 0;r.comet=null;r.cometT=240+G.rnd()*240;const g=2+Math.floor(G.rnd()*4)+Math.floor(G.S.maxTier/4);G.S.gems+=g;r.gems+=g;G.S.st.comets++;G.misAdd('comets',1);G.checkGoals();return g;};
 /* ---------- einde ---------- */

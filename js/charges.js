@@ -25,7 +25,8 @@ CH.put=(r,x,y)=>{if(!CH.on(r))return false;const o=st(r),d=Math.hypot(x,y);if(o.
 const ok=e=>!e.dead&&!(e.gh>0)&&!(e.po>0)&&!e.evt&&!e.late;
 const fire=r=>{const s=r.s;return s.dmg*(1+s.critC*(s.critD-1))*s.aspd;};
 const boom=(r,q,R,dmg,id)=>{fx({k:'chboom',x:q.x,y:q.y,r:R,id});const d=fire(r)*dmg;for(const e of r.e.slice()){if(!ok(e))continue;const w=R+e.sz*.5;if((e.x-q.x)**2+(e.y-q.y)**2>w*w)continue;
-  if(id==='cryo')LK.WP.lib.freeze(r,e,K.cryo.t);if(id==='marker')e.chM=r.t+K.marker.t;G.hurt(r,e,d*(e.T.boss?K.boss:1),'twr');if(r.over)return;}};
+  if(id==='cryo')LK.WP.lib.freeze(r,e,K.cryo.t);if(id==='marker')e.chM=r.t+K.marker.t;G.hurt(r,e,d*(e.T.boss?K.boss:1),'twr');if(r.over)return;}if(CH.after)CH.after(r,q,R,dmg,id);};      /* CH.after: field-perks.js */
+CH.boom=boom;
 {const f=G.step;G.step=function(r,dt){f(r,dt);if(!CH.on(r)||G.run!==r)return;const o=st(r),m=CH.max(),id=CH.kind(r).id,v=K[id];
   if(o.n<m){o.q+=dt/(K.every*FL.pace());if(o.q>=1){o.n++;o.q=o.n<m?o.q-1:0;}}
   for(let i=o.l.length-1;i>=0;i--){const q=o.l[i];if(q.t>0){q.t-=dt;continue;}

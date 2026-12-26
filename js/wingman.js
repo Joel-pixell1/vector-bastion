@@ -31,7 +31,7 @@ striker(r,o,dt){const c=K.striker,t=r.tgt&&ok(r,r.tgt)?r.tgt:pickNear(r,e=>!e.la
   if(o.q>0||d>c.reach)return;const w=Math.abs(((Math.atan2(t.y-o.y,t.x-o.x)-o.h)%TAU+TAU*1.5)%TAU-Math.PI);if(w>.6)return;o.q=1/c.rate;fx({k:'wmshot',x:o.x,y:o.y,x2:t.x,y2:t.y});G.hurt(r,t,dps(r)*c.part/c.rate*(1+1.2),'twr');},      /* 1.2: hij schiet nog niet de helft van de tijd */
 guard(r,o,dt){const c=K.guard;let b=null,bd=c.reach;for(const q of r.eb)if(q.d<bd&&!q.cut){bd=q.d;b=q;}if(b){const a=Math.atan2(b.y,b.x);fly(o,Math.cos(a)*K.home*.8,Math.sin(a)*K.home*.8,dt,K.v*1.2,6);}else idle(r,o,dt);
   if(o.q>0||!b)return;o.q=c.every;b.cut=1;r.eb.splice(r.eb.indexOf(b),1);fx({k:'wmcut',x:o.x,y:o.y,x2:b.x,y2:b.y});},
-scout(r,o,dt){const c=K.scout;if(!o.e||o.e.dead||o.e.d>r.s.range||o.e.wmk)o.e=null;if(!o.e&&!(o.q>0)){let b=null,bm=0;for(const e of r.e)if(ok(r,e)&&!e.wmk&&!e.evt&&(e.T.cash>0||e.T.coin>0)&&e.hp>bm){bm=e.hp;b=e;}o.e=b;}
+scout(r,o,dt){const c=K.scout;if(!o.e||o.e.dead||o.e.d>r.s.range||o.e.wmk)o.e=null;if(!o.e&&!(o.q>0)){let b=null,bm=0;for(const e of r.e)if(ok(r,e)&&!e.wmk&&e!==other(r,o)&&!e.evt&&(e.T.cash>0||e.T.coin>0)&&e.hp>bm){bm=e.hp;b=e;}o.e=b;}
   if(!o.e){idle(r,o,dt);return;}fly(o,o.e.x,o.e.y,dt,K.v*1.15,5);if(dist(o,o.e)>c.near+o.e.sz*.5)return;o.e.wmk=1;o.e.T=pay(o.e.T);fx({k:'wmmark',x:o.e.x,y:o.e.y});o.e=null;o.q=c.every;},
 bomber(r,o,dt){const c=K.bomber;if(o.run){const p=o.run;if(!p.on){fly(o,p.x,p.y,dt,c.v,5);if(dist(o,p)<5){p.on=1;o.h=p.a;}return;}
    o.x+=Math.cos(p.a)*c.v*dt;o.y+=Math.sin(p.a)*c.v*dt;p.s+=c.v*dt;if(p.s>=c.gap*(.5+p.n)){p.n++;(o.b=o.b||[]).push({x:o.x,y:o.y,t:.5});}if(p.n>=c.n){o.run=null;o.q=c.every;}return;}
@@ -39,11 +39,14 @@ bomber(r,o,dt){const c=K.bomber;if(o.run){const p=o.run;if(!p.on){fly(o,p.x,p.y,
   if(!b){o.q=.5;return;}const a=b.a+Math.PI/2,L=c.gap*c.n/2,s=(b.x-o.x)*Math.cos(a)+(b.y-o.y)*Math.sin(a)>0?1:-1,g=s>0?a:a+Math.PI;o.run={a:g,x:b.x-Math.cos(g)*L,y:b.y-Math.sin(g)*L,s:0,n:0};},
 tractor(r,o,dt){const c=K.tractor,e=o.e;if(e&&(e.dead||!can(e)||e.gh>0))o.e=null;
   if(o.e&&o.on){const to=r.s.range*c.to;fly(o,o.x+e.c*30,o.y+e.s*30,dt,c.v,6);e.d=Math.min(to,Math.hypot(o.x,o.y)-1);if(e.d<9)e.d=9;X.turn(e,Math.atan2(o.y,o.x));e.cd=Math.max(e.cd||0,.4);if(Math.hypot(o.x,o.y)>=to){o.e=null;o.on=0;o.q=c.every;fx({k:'wmdrop',x:e.x,y:e.y});}return;}
-  o.on=0;if(!o.e&&!(o.q>0))o.e=pickNear(r,q=>can(q)&&q.d<r.s.range*.5);if(!o.e){idle(r,o,dt);return;}fly(o,o.e.x,o.e.y,dt,K.v*1.3,7);if(dist(o,o.e)<c.near+o.e.sz*.4){o.on=1;}}
+  o.on=0;if(!o.e&&!(o.q>0))o.e=pickNear(r,q=>can(q)&&q!==other(r,o)&&q.d<r.s.range*.5);if(!o.e){idle(r,o,dt);return;}fly(o,o.e.x,o.e.y,dt,K.v*1.3,7);if(dist(o,o.e)<c.near+o.e.sz*.4){o.on=1;}}
 };
-{const f=G.step;G.step=function(r,dt){f(r,dt);if(!WM.on(r)||G.run!==r)return;const o=st(r),k=WM.kind(r).id;if(o.q>0)o.q-=dt;ACT[k](r,o,dt);if(r.over)return;
+/* r.wm2 = het tweede schip (field-perks.js) */
+const other=(r,o)=>((o===r.wm2?r.wm:r.wm2)||{}).e;
+{const f=G.step;G.step=function(r,dt){f(r,dt);if(!WM.on(r)||G.run!==r)return;one(r,dt,st(r));if(r.wm2&&!r.over)one(r,dt,r.wm2);};}
+function one(r,dt,o){const k=WM.kind(r).id;if(o.q>0)o.q-=dt*(o===r.wm2?LK.FP.K.wing:1);ACT[k](r,o,dt);if(r.over)return;
   const m=r.s.range*1.1,d=Math.hypot(o.x,o.y);if(d>m){o.x*=m/d;o.y*=m/d;}
-  if(o.b)for(let i=o.b.length-1;i>=0;i--){const b=o.b[i];b.t-=dt;if(b.t>0)continue;o.b.splice(i,1);const c=K.bomber;fx({k:'wmboom',x:b.x,y:b.y,r:c.r});for(const e of r.e.slice())if(ok(r,e)&&!e.evt&&(e.x-b.x)**2+(e.y-b.y)**2<(c.r+e.sz*.5)**2){G.hurt(r,e,dps(r)*c.dmg,'twr');if(r.over)return;}}};}
+  if(o.b)for(let i=o.b.length-1;i>=0;i--){const b=o.b[i];b.t-=dt;if(b.t>0)continue;o.b.splice(i,1);const c=K.bomber;fx({k:'wmboom',x:b.x,y:b.y,r:c.r});for(const e of r.e.slice())if(ok(r,e)&&!e.evt&&(e.x-b.x)**2+(e.y-b.y)**2<(c.r+e.sz*.5)**2){G.hurt(r,e,dps(r)*c.dmg,'twr');if(r.over)return;}}}
 {const f=G.opens;G.opens=l=>{const o=f(l);for(const q of Object.values(W))if(q.lv===l&&l>K.lv)o.push({n:q.n+' wingman',d:q.d,i:q.i});return o;};}
 {const f=G.snap;G.snap=r=>{const o=f(r);if(o.op&&r.op.wi)o.op.wi=r.op.wi;return o;};}
 {const f=G.resume;G.resume=o=>{const r=f(o);if(r&&r.op)r.op.wi=W[(o.op||{}).wi]?o.op.wi:'striker';return r;};}
