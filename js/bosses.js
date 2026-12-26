@@ -55,7 +55,7 @@ const DO={
   B(r,e){e.gh=0;run(e,3,.55,()=>blink(r,e,.8));},
   C(r,e){e.gh=0;run(e,5,.4,()=>blink(r,e,.75));}}
 };
-BT.BX={DO,fan,shot,run};
+BT.BX={DO,fan,shot,run};BT.OWN={};
 /* de volgende aanval: eigen soort A en B om en om, een Elite wisselt ook van soort, in de laatste fase komt C erbij */
 const next=(r,e)=>{const s=e.bs,w=e.bw||r.wave,l=w>=BK.second||r.tier>1?(e.ph>1?['C','A','B']:['A','B']):['A'],id=e.el&&s.n%2?e.el:e.bid;s.at=[id,l[(e.el?s.n>>1:s.n)%l.length]];s.n++;if(e.ph>1&&s.c3===undefined){s.c3=1;s.at=[e.bid,l.includes('C')?'C':'A'];}};
 /* snelheid tussen de aanvallen: een schutter blijft op afstand */
@@ -64,7 +64,7 @@ BT.boss=(r,e,dt,b)=>{
   if(!e.bs){const w=e.bw||r.wave,K=BT.bossOf(w),E=BT.eliteOf(w,r.tier,r.trial);e.bk=e.bid=K.id;e.tn=BT.bossName(w,r.tier,r.trial).n;if(E){e.el=E.id;e.ec=E.c;}e.v0=e.sp;e.ph=0;e.st=0;
     {const s=r.s,k=Math.min(1,(w+(r.tier-1)*BK.TIER)/BK.ramp),lp=q=>q[0]+(q[1]-q[0])*k,F=lp(BK.fight),m=r.trial?0:s.dmg*s.aspd*(1+s.critC*(s.critD-1))*s.bossD*F*(K.id==='guard'||e.el==='guard'?.6:1),o=e.max*BK.hp*(E?BK.elite.hp:1),h=m>o?Math.max(o*Math.pow(m/o,BK.over),m*lp(BK.least)/F):o;e.hp*=h/e.max;e.max=h;}
     e.atk*=BK.atk;e.bs={c:K.c,cd:1,t:0,cast:0,run:null,hold:K.hold||0,n:0,at:[K.id,'A']};}
-  const s=e.bs,id=e.bid;
+  const s=e.bs,id=e.bid;if(BT.OWN[id])return BT.OWN[id](r,e,dt,b);      /* eigen beweging, serpent.js */
   if(s.hold&&e.st!==2&&e.sp>0&&!go(r,e))speed(e,0);
   /* dichtbij klaar met wachten: zware schoten in plaats van tegen de toren aan staan, even hard en even vaak als die klappen */
   if(s.hold&&s.t2>=30&&!go(r,e)&&(s.cl=(s.cl||0)+dt)>=1.4){s.cl=0;shotAt(r,e,e.a,e.d,1,BK.heavy);}
