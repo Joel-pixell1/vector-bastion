@@ -6,7 +6,7 @@ const LK=root.LK,D=LK.D,G=LK.G,BT=LK.BT,TAU=Math.PI*2,{note,speed,turn}=BT.x;
 const PT=BT.PT={on:true,boss:1.5,       /* boss: seconden waarin hij uit zijn portaal stapt, onkwetsbaar */
  share:.35,                             /* deel van de gewone waves met een tactiek, als alles vrij is */
  front:1.35,rear:.6,lead:2.2,guard:.75,near:.8,amb:.55};   /* kracht per rol; amb = afstand van de kleine portalen, als deel van het bereik */
-/* w = wave waarop hij voor het eerst komt; daarna mag hij vaker */
+/* w = wave waarop hij voor het eerst komt (de eerste twee gevechten zeker); daarna mag hij vaker, per gevecht op andere waves */
 const T=BT.TACTICS={
  wall:{w:22,n:'Shield Wall',d:'Tough enemies in front, shooters behind them',c:'#d08cff'},
  decoy:{w:33,n:'Decoy',d:'A swarm distracts you while others attack from behind',c:'#ff7d95'},
@@ -15,8 +15,8 @@ const T=BT.TACTICS={
 };
 const IDS=Object.keys(T),hash=(w,s)=>{const v=Math.sin(w*91.7+s*271.3)*43758.5453;return v-Math.floor(v);};
 BT.tacticOf=w=>{
-  if(w%5===0)return null;for(const k of IDS)if(T[k].w===w)return k;      /* zwermen en bosses hebben hun eigen wave */
-  const l=IDS.filter(k=>w>T[k].w);if(!l.length||hash(w,1)>=PT.share*Math.min(1,.5+l.length/8))return null;return l[Math.floor(hash(w,2)*l.length)];
+  if(w%5===0)return null;const z=BT.salt()*.37,S=G.S&&G.S.btSeen||{};for(const k of IDS)if(T[k].w===w&&!(S['tc_'+k]>=2))return k;      /* zwermen en bosses hebben hun eigen wave */
+  const l=IDS.filter(k=>w>T[k].w);if(!l.length||hash(w,1+z)>=PT.share*Math.min(1,.5+l.length/8))return null;return l[Math.floor(hash(w,2+z)*l.length)];
 };
 {const f=BT.plan;BT.plan=(w,tier)=>{
   const p=f(w,tier),k=PT.on?BT.tacticOf(w):null;if(!k)return p;const A=p.A;p.tac=k;p.flow=false;p.k=k;
@@ -28,7 +28,7 @@ BT.tacticOf=w=>{
 };}
 BT.portal=(r,o)=>{const b=r.bt;b.po=b.po||[];if(b.po.length<12)b.po.push({t:0,...o,x:Math.cos(o.a)*o.d,y:Math.sin(o.a)*o.d});};
 const told={};
-BT.tacStart=(r,b)=>{const p=b.p,q=T[p.tac];b.po=[];if(!q)return;told[p.tac]=(told[p.tac]||0)+1;note(q.n,told[p.tac]<3?q.d:'',q.c);
+BT.tacStart=(r,b)=>{const p=b.p,q=T[p.tac];b.po=[];if(!q)return;told[p.tac]=(told[p.tac]||0)+1;{const S=G.S.btSeen||(G.S.btSeen={}),k='tc_'+p.tac;S[k]=Math.min(9,(+S[k]||0)+1);}note(q.n,told[p.tac]<3?q.d:'',q.c);
   if(p.tac==='decoy'){b.sw=Math.min(26,8+Math.floor(r.wave*.15));b.swT=1.6;b.swA=p.A;b.swW=0;}
   if(p.tac==='ambush')b.am=p.ga.map((a,j)=>({a,j}));};
 /* het portaal van een hinderlaag gaat open voor zijn groep komt */

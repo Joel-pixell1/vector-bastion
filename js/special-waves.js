@@ -17,7 +17,9 @@ const hash=(a,b)=>{const v=Math.sin(a*91.7+b*47.3)*43758.5453;return v-Math.floo
 const seen=()=>G.S.btSeen||(G.S.btSeen={});
 /* welke soort hoort bij deze wave, of null. Vast per gevecht, dus ook na hervatten hetzelfde */
 SV.of=(r,w=r.wave)=>{if(r.trial||w<12)return null;const z=EV.salt(r)%97,T=Math.floor(w/10),l=Object.keys(N).filter(k=>w>=N[k].w),fresh=l.find(k=>!seen()['sv_'+k]);
-  if(w%10!==SPOT[Math.floor(hash(T,z)*SPOT.length)]&&!(fresh&&w%10===SPOT[1]))return null;
+  /* hooguit een per tien waves, op een wave zonder aanvalsplan */
+  const o=Math.floor(hash(T,z)*SPOT.length);let at=-1;for(let i=0;i<SPOT.length&&at<0;i++){const d=SPOT[(o+i)%SPOT.length];if(T*10+d>=12&&!BT.plan(T*10+d,r.tier).tac)at=d;}
+  if(w%10!==at)return null;
   if(fresh)return fresh;if(hash(T+.5,z)>K.p)return null;return l[(T+Math.floor(z))%l.length];};
 const TT=new Map(),paid=(T,m,lo)=>{let a=TT.get(T);if(!a)TT.set(T,a={});return a[m]||(a[m]={...T,cash:T.cash*(m>1?1+(m-1)*.5:1),coin:Math.max(T.coin,lo||0)*m});};
 const SKIP={mini:1,saboteur:1,weak:1,half:1,node:1,mirror:1,swarm:1};
@@ -28,6 +30,8 @@ function open(r){const k=SV.of(r),p=r.bt&&r.bt.p;r.sv={w:r.wave,k:null,id:r.id,n
   if(G.fx)G.fx('special',{k:'start',s:k});}
 function mark(r,e,s){const q=N[s.k];e.sv='';if(s.n>=70||q.each&&(s.i++%q.each))return;e.sv=s.k;s.n++;e.hp*=q.hp;e.max*=q.hp;e.atk*=q.atk;e.sz*=q.sz;X.speed(e,(e.w0!==undefined?e.w0:e.sp)*q.sp);if(q.pay>1)e.T=paid(e.T,q.pay,q.each?.75:0);
   if(s.k==='linked'){const o=s.p;if(o&&!o.dead&&!o.sv2){o.sv2=e;e.sv2=o;s.p=null;}else s.p=e;}}
+/* geen event op een bijzondere wave: een ding tegelijk */
+{const f=EV.fits;EV.fits=r=>f(r)&&!(r.sv&&r.sv.w===r.wave?r.sv.k:SV.of(r));}
 {const f=G.step;G.step=function(r,dt){f(r,dt);if(r.trial||r.over)return;if(!r.sv||r.sv.w!==r.wave)open(r);const s=r.sv;if(!s.k)return;
   for(let i=0;i<r.e.length;i++){const e=r.e[i];if(e.sv===undefined&&e.id>s.id&&fits(e))mark(r,e,s);}};}
 {const f=G.onKill;G.onKill=(r,e,src)=>{if(f)f(r,e,src);const s=r.sv,k=e.sv;if(!k||r.over)return;
