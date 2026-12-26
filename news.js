@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 81, t: 'Fixed: Expedition', l: ['Choosing a route no longer freezes the game. A battle that got stuck there opens again.'] },
     { n: 80, t: 'New: Stakes', l: ['Opens at level 11. Make a battle harder in up to three ways and earn more coins for it.'] },
     { n: 79, t: 'New mode: Deflector', l: ['Opens at level 10. Steer a shield around your tower with your finger and throw enemies back.'] },
     { n: 78, t: 'New turret: Piercer', l: ['Opens at level 9. Fires straight through a whole row of enemies.'] },

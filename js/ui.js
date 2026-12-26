@@ -447,7 +447,9 @@ LK.errors = []; window.addEventListener('error', e => { LK.errors.push(e.message
 /* ---------- start ---------- */
 const had = G.load(); let away = null;
 if (had) { const sec = (Date.now() - G.S.last) / 1000; if (sec > 60) away = G.offline(sec); if (G.S.run) try { G.resume(G.S.run); } catch (e) { G.run = null; } G.recalc(); G.checkDay(); }
-last = Date.now(); scr = G.run ? 'battle' : 'home'; build(true); bdg = badge(); drawBar(); LK.music(); if (away && (away.c > 0 || away.g || away.labs)) offDlg(away);
+last = Date.now(); scr = G.run ? 'battle' : 'home';
+/* een gevecht dat niet getekend kan worden mag het spel nooit op slot zetten: dan stopt alleen dat gevecht, met een kopie van de save */
+let lost = 0; try { build(true); } catch (e) { if (!G.run) throw e; lost = 1; LK.errors.push('battle not drawn: ' + e.message); try { if (window.LKFile) LKFile.special('before-battle-stopped', JSON.stringify(G.S)); } catch (x) { } try { G.endRun(false, true); } catch (x) { } G.run = null; G.S.run = null; scr = 'home'; build(true); G.save(true); } bdg = badge(); drawBar(); LK.music(); if (away && (away.c > 0 || away.g || away.labs)) offDlg(away);
 if (G.loose) { G.loose = 0; G.save(true); toast('missile', 'Your weapon is ready to fuse', 'Open Cards and put it in your tower.'); }
 if (G.gave) { G.gave = 0; G.save(true); toast('pack', '2 free card packs', 'Open them on the Cards screen.'); }
 /* een aanpassing aan iets dat je al had: een keer uitleggen, en pas weg als je op Continue klikt */
@@ -459,6 +461,7 @@ if (G.gave) { G.gave = 0; G.save(true); toast('pack', '2 free card packs', 'Open
     + (cu ? `${b || f.p || fr ? '<h3>Attack chances</h3>' : ''}<p>Critical, Multishot, Rapid Fire, Bounce and Super Crit Chance now add less per level and can be upgraded further. You get one card pack for every 1% you lost.</p><div class="end">${cu.l.map(([id, x, y]) => cell(D.UP[id].n, `${G.fval(x, D.UP[id].f)} \u2192 ${G.fval(y, D.UP[id].f)}`)).join('')}${cell('Compensation', `+${cu.p} card pack${cu.p > 1 ? 's' : ''}`)}</div>` : '')
     + (b ? '<p class="mutep">A copy of your old progress is kept.</p>' : '') + '<div class="acts"><button class="btn go" data-act="close">Continue</button></div>', { onClose: () => { delete G.S.fix.show; G.save(true); } }); }, 300); } }
 if (G.fromDemo) { G.save(true); toast('check', 'Progress loaded', 'You continue where you left off.'); }
+if (lost) toast('skull', 'Your last battle was stopped', 'It could not be loaded. The rest of your progress is safe.', 'var(--danger)');
 if (G.loadBad) toast('skull', 'A save file was damaged', had ? 'You continue from a backup.' : 'A new game was started.', 'var(--danger)');
 LKUI.modal = modal;   /* voor operations-ui.js */
 LK.ui = { modal, pack, act: ACT, show, build, get scr() { return scr; }, refresh, tick, advance, toast, tab: (k, v) => ACT[k](v), tv: () => tv, view: () => view, close, resetClock: () => { last = Date.now(); } }; requestAnimationFrame(frame);

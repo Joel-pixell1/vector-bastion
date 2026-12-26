@@ -11,7 +11,8 @@
   }
   const imp = G.imp; G.imp = t => { const old = JSON.parse(JSON.stringify(st())); imp(t); if (!G.S.giftW) { G.S.giftW = old; old.got.forEach(add); G.recalc(); } };
   const words = () => left() === 1 ? '1 gift pack' : left() + ' gift packs';
-  function offer() { LK.ui.modal(`<h2 data-swipe>${words()} for you</h2><p>Each pack holds one special weapon: a rare card that becomes the core of your tower.</p><div class="acts"><button class="btn" data-act="close">Later</button><button class="btn go" data-act="gift">Open</button></div>`); }
+  /* asked once by itself; after that the button on the title screen and the Cards screen is enough */
+  function offer() { st().asked = 1; G.save(true); LK.ui.modal(`<h2 data-swipe>${words()} for you</h2><p>Each pack holds one special weapon: a rare card that becomes the core of your tower.</p><div class="acts"><button class="btn" data-act="close">Later</button><button class="btn go" data-act="gift">Open</button></div>`); }
   function choose() { LK.ui.modal(`<h2>Your special weapons</h2><p>Choose one to put in your tower. You can switch at any time.</p><div class="gpick">${own().map(w => `<button class="btn" style="--c:${w.col}" data-act="card" data-id="${w.card}">${w.name}</button>`).join('')}</div><div class="acts"><button class="btn" data-act="close">Close</button></div>`); }
   LK.gift = { left, draw, done: () => { G.save(true); if (!left()) choose(); } };
   LK.ui.act.gift = () => { LK.ui.close(); if (left()) LK.ui.pack(1, 'gift'); else choose(); };
@@ -23,6 +24,6 @@
     if (!at) btn.remove(); else { if (btn.parentNode !== at) { if (at === home) at.append(btn); else at.firstElementChild.after(btn); } btn.classList.toggle('fix', at === home); const t = left() ? `Open ${words()}` : 'Special weapons'; if (btn.textContent !== t) btn.textContent = t; }
     /* the offline version first asks where to keep the progress (boot.js) */
     const first = window.VB_APP && LK.sync && !LK.sync.on() && !localStorage.getItem('vectorbastion_phone_told');
-    if (!asked && !first && left() && free && Date.now() - t0 > 1500) { asked = 1; offer(); }
+    if (!asked && !st().asked && !first && left() && LK.ui.scr === 'home' && free && Date.now() - t0 > 1500) { asked = 1; offer(); }
   }, 250);
 })();
