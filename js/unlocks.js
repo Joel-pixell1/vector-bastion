@@ -29,6 +29,7 @@ window.LKUI = window.LKUI || {};
     daily: { name: 'Daily Contracts', icon: 'check', what: 'Three new tasks every day for gems, and a card pack for all three. You find them under Quests.' },
     packb: { name: 'Pack Battles', icon: 'pack', what: 'Short boss fights with a twist. Win a card pack with every stage. You find them under Quests.',
       intro: ['Each stage is one short fight, without battle upgrades. Your normal battle waits and continues afterwards.', 'You win each pack once. If you lose, you can try again for free.'] },
+    stakes: { name: 'Stakes', icon: 'thorns', what: 'Make a battle harder in up to three ways and earn more coins for it. Choose them under Operations, above the Battle button.' },
     ops: { name: 'Operations', icon: 'battle', what: 'Choose a mode and a battlefield for every battle. Going deeper earns marks: they make your tower permanently stronger and unlock special towers. You find it above the Battle button.' },
     wingman: { name: 'Wingman', icon: 'targets', what: 'A small ship flies along in every battle and fires at your target. From level 11 on you can choose other wingmen under Operations.' },
     charges: { name: 'Charges', icon: 'mine', what: 'Tap an empty spot in battle to place an explosive charge. It goes off when an enemy touches it. New charges come by themselves.' },

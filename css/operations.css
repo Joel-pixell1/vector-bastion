@@ -39,3 +39,4 @@
 @media (min-width: 761px) { .field .perks.route.opening0, .hasboss .perks.route.opening0 { top: auto; bottom: 10px; } }
 @media (max-width: 1100px) { .perks.opening0 { width: calc(100% - 340px); } }
 @media (max-width: 760px) { .field .perks.route.opening0, .hasboss .perks.route.opening0 { top: auto; bottom: 8px; left: 8px; right: 8px; width: auto; min-width: 0; transform: none; gap: 6px; z-index: 3; } .perks.opening0 header { width: 100%; } .perks.opening0 header .btn { min-height: 44px; } .perks.opening0 > [data-n="3"] { display: grid; gap: 6px; } .perks.route.opening0 > [data-n="3"] .perk { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; align-content: center; gap: 10px; min-height: 48px; padding: 6px 12px; animation: none; } .perks.route.opening0 .perk > b { grid-column: 1; } .perks.route.opening0 .perk > span { grid-column: 2; } }
+.opt .skc { color: var(--coins); margin-top: 2px; }

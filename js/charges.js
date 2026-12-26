@@ -10,7 +10,7 @@ const K=CH.K={lv:5,max:[[5,2],[10,3],[20,4]],every:16,fly:.35,near:12,reach:1,li
 D.SYS.push({id:'charges',lv:K.lv,n:'Charges',i:'mine',d:'Tap an empty spot in battle to place an explosive charge there.'});D.SYSL.charges=K.lv;
 const C=OP.C={
  blast:{n:'Blast',lv:K.lv,c:'#ffb86b',i:'mine',d:'Explodes when an enemy touches it and damages everything close by.',s:'Explosion'},
- volt:{n:'Volt',lv:9,c:'#fff27a',i:'bolt',d:'Lightning jumps from the enemy that touches it to seven more.',s:'Jumps between enemies'},
+ volt:{n:'Volt',lv:7,c:'#fff27a',i:'bolt',d:'Lightning jumps from the enemy that touches it to seven more.',s:'Jumps between enemies'},
  cryo:{n:'Cryo',lv:12,c:'#9fe8ff',i:'moon',d:'Freezes the enemies around it for 2 seconds. Less damage than Blast.',s:'Freezes'},
  gravity:{n:'Gravity',lv:15,c:'#c79bff',i:'hole',d:'Pulls enemies together, then explodes in the middle.',s:'Pulls together'},
  marker:{n:'Marker',lv:19,c:'#8dffb8',i:'targets',d:'Enemies it hits take 35% more damage from everything for 6 seconds.',s:'More damage taken'}
