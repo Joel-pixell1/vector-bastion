@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 36, t: 'New mode: Collapse', l: ['From level 17. A field closes in on your tower. Destroy enemies to push it back. Choose it under Operations.'] },
     { n: 35, t: 'Every battle differs', l: ['Attacks now come from new directions and in a new order in every battle.'] },
     { n: 34, t: 'Three new turrets', l: ['Mender repairs your tower (level 10), Arc throws lightning (level 13) and Amplifier makes enemies take more damage (level 18).'] },
     { n: 33, t: 'New boss: Serpent', l: ['At wave 90. Break its body piece by piece, and watch out for its bite.'] },
