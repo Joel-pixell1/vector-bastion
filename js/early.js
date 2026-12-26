@@ -47,6 +47,7 @@ pacer(r,e,dt){const c=K.pace;if(e.st===0){e.st=5;e.q=c.every;e.pu=0;}if(e.d<=r.s
   if(e.pu>0){e.pu-=dt;for(const o of r.e){if(o===e||o.dead||o.gh>0||o.st!==0||o.T.boss||o.k==='swarm'||o.fo||o.evt||o.gid||o.k==='tether'||o.fz>0||o.d<18||Math.hypot(o.x-e.x,o.y-e.y)>c.r)continue;o.d-=c.v*dt;X.turn(o,o.a);}}}
 });
 const TT=new Map(),twin=T=>{let t=TT.get(T);if(!t)TT.set(T,t={...T,cash:0,coin:0,q:undefined});return t;};
+ER.wrap=wrap;
 for(const k in N)X.ACT[k]=wrap(X.ACT[k]);
 {const f=G.onKill;G.onKill=(r,e,src)=>{if(f)f(r,e,src);const o=e.k==='kindred'&&e.kin;if(!o||o.dead||o.rage)return;o.rage=1;o.atk*=K.kin.atk;X.speed(o,(o.w0!==undefined?o.w0:o.sp)*K.kin.spd);X.fx({k:'phase',x:o.x,y:o.y,c:'#ff9ec4'});};}
 if(typeof module!=='undefined'&&module.exports)module.exports=ER;
