@@ -1,0 +1,24 @@
+/* VECTOR BASTION - beeld en besturing bij rover.js. Laden na turret-forms-draw.js. */
+(() => {
+  const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, { G, OP, RV } = LK, { path, poly, line, fill, pop, POP } = LK.BT.d, c0 = '#7dffcf', W = '#eafff7', INK = '#08130f'; let ha = 0, ga = 0, tr = 0, kick = 0, last = null;
+  const live = () => { const r = G.run; return RV.on(r) && !r.over && LK.ui && LK.ui.scr === 'battle' ? r : null; };
+  const to = (a, b, k) => a + (((b - a) % TAU + TAU * 1.5) % TAU - Math.PI) * Math.min(1, k);
+  const body = (g, u, h, f, t, c, back) => { g.save(); g.rotate(h); for (const m of [-1, 1]) { g.beginPath(); g.rect(-u * 1.1, m * u * .78 - u * .24, u * 2.2, u * .48); fill(g, INK, 1); line(g, c, 1.4, 1); g.beginPath(); for (let i = 0; i < 5; i++) { const x = -u * 1.1 + ((i / 5 + t) % 1 + 1) % 1 * u * 2.2; g.moveTo(x, m * u * .78 - u * .2); g.lineTo(x, m * u * .78 + u * .2); } line(g, c, 1, .6); }
+    path(g, [u * 1.25, 0, u * .7, -u * .55, -u * .95, -u * .55, -u * .95, u * .55, u * .7, u * .55]); g.closePath(); fill(g, INK, 1); line(g, c, 1.8, 1); g.restore();
+    g.save(); g.rotate(f); g.translate(-u * .25 * back, 0); g.beginPath(); g.rect(u * .2, -u * .16, u * 1.25, u * .32); fill(g, INK, 1); line(g, W, 1.4, 1); poly(g, 6, u * .48, 0, 0, 0); fill(g, INK, 1); line(g, W, 1.6, 1); poly(g, 6, u * .18, 0, 0, 0); fill(g, W, 1); g.restore(); };
+  { const f = LKUI.drawBattle; LKUI.drawBattle = (view, r, time, dt, speed) => { f(view, r, time, dt, speed); if (!view.w || r !== live() || !r.op.rov) return; const q = r.op.rov, { g, w, h, d } = view, z = Math.min(w, h) * .43 / r.s.range, u = Math.max(9, 3.3 * z), x = q.x * z, y = q.y * z;
+    if (last !== q) { last = q; ha = q.h; ga = q.f; } ha = to(ha, q.h, dt * 10); ga = to(ga, q.f, dt * 14); if (q.mv) tr += dt * 1.6; kick = Math.max(0, kick - dt * 6);
+    g.save(); g.setTransform(d, 0, 0, d, 0, 0); g.translate(w / 2, h / 2); g.lineJoin = 'miter'; g.lineCap = 'butt';
+    if (q.down > 0) { const k = 1 - q.down / RV.K.back, Y = RV.K.home * z; poly(g, 6, u * 1.2, 0, 0, Y); line(g, c0, 1.2, .3); g.beginPath(); g.arc(0, Y, u * 1.5, -TAU / 4, -TAU / 4 + TAU * k); line(g, c0, 2.2, .8); }
+    else {
+      if (q.gx !== null && q.man) { const X = q.gx * z, Y = q.gy * z; if (Math.hypot(X - x, Y - y) > u) { g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.setLineDash([4, 7]); line(g, c0, 1.2, .4); g.setLineDash([]); g.beginPath(); for (let i = 0; i < 4; i++) { const sx = i & 1 ? 1 : -1, sy = i & 2 ? 1 : -1; g.moveTo(X + sx * 8, Y + sy * 3); g.lineTo(X + sx * 8, Y + sy * 8); g.lineTo(X + sx * 3, Y + sy * 8); } line(g, c0, 1.6, .85); } }
+      g.beginPath(); g.arc(x, y, r.s.range * RV.K.reach * z, 0, TAU); fill(g, c0, .02); line(g, c0, 1, .16);
+      g.globalAlpha = 1; g.save(); g.translate(x, y); body(g, u, ha, ga, tr, q.hit ? '#ff9aa8' : c0, kick); g.restore();
+      if (q.hp < .995) { const L = u * 2.6; g.globalAlpha = .9; g.fillStyle = '#05060f'; g.fillRect(x - L / 2 - 1, y + u * 1.7 - 1, L + 2, 5); g.fillStyle = q.hp < .3 ? '#ff6b7d' : c0; g.fillRect(x - L / 2, y + u * 1.7, L * q.hp, 3); } }
+    g.globalAlpha = 1; g.restore(); }; }
+  POP.rovgun = (g, f, k, z) => { const a = Math.max(0, k * 1.5 - .5), b = Math.min(1, k * 1.5), X = f.x2 - f.x, Y = f.y2 - f.y; g.beginPath(); g.moveTo((f.x + X * a) * z, (f.y + Y * a) * z); g.lineTo((f.x + X * b) * z, (f.y + Y * b) * z); line(g, W, 2.4, .9 * (1 - k * .5)); if (k > .5) { poly(g, 6, RV.K.splash * z * (k - .3), 0, f.x2 * z, f.y2 * z); line(g, c0, 1.4, .6 * (1 - k)); } };
+  { const f = OP.show; OP.show = (o, now, at) => { if (o.k === 'rovgun') { kick = 1; pop({ k: 'rovgun', x: o.x, y: o.y, x2: o.x2, y2: o.y2, l: .22 }); } else if (o.k === 'rovdown' || o.k === 'rovup') { pop({ k: 'ring', x: o.x, y: o.y, r: o.k === 'rovdown' ? 12 : 8, n: 6, c: o.k === 'rovdown' ? '#ff9aa8' : c0, l: .6, w: 2.2 }); if (o.k === 'rovdown') LK.BT.fx.push({ k: 'note', t: 'Rover disabled', s: '', c: '#ff9aa8' }); } else if (f) f(o, now, at); }; }
+  /* na de gewone klik op het veld (die een vijand kiest): lege plek = rijden */
+  document.addEventListener('click', e => { if (e.target.id !== 'cv') return; const r = live(); if (!r || r.tgt) return; const b = e.target.getBoundingClientRect(), z = Math.min(b.width, b.height) * .43 / r.s.range, x = (e.clientX - b.left - b.width / 2) / z, y = (e.clientY - b.top - b.height / 2) / z; if (Math.hypot(x, y) < 11 || Math.hypot(x, y) > r.s.range * 1.15) return; if (RV.go(r, x, y) && !LK.quiet && LK.snd) LK.snd('tab'); });
+  let told = 0; { const f = LKUI.drawBattle; LKUI.drawBattle = (view, r, ...a) => { f(view, r, ...a); if (told || r !== live() || r.t < 2) return; const z = G.S.btSeen || (G.S.btSeen = {}); told = 1; if (!z.rover) { z.rover = 1; LKUI.bigNote('Rover', 'Tap the field to send it there.', c0); } }; }
+})();

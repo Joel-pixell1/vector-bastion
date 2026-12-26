@@ -1,0 +1,27 @@
+/* VECTOR BASTION - beeld en besturing bij charges.js. Laden na rover-draw.js. */
+(() => {
+  const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, { G, OP, CH } = LK, { path, poly, line, fill, pop, POP } = LK.BT.d, INK = '#0b0f18', W = '#f4f8ff', K = CH.K;
+  const live = () => { const r = G.run; return CH.on(r) && LK.ui && LK.ui.scr === 'battle' ? r : null; };
+  /* elke soort een eigen kern, allemaal in dezelfde ruit */
+  const core = { blast: (g, u) => { poly(g, 4, u * .42, 0, 0, 0); }, cryo: (g, u) => { g.beginPath(); for (let i = 0; i < 3; i++) { const a = i * TAU / 6 + TAU / 12; g.moveTo(C(a) * u * .5, S(a) * u * .5); g.lineTo(-C(a) * u * .5, -S(a) * u * .5); } }, gravity: (g, u) => { poly(g, 6, u * .5, 0, 0, 0); g.moveTo(u * .16, 0); g.arc(0, 0, u * .16, 0, TAU); }, marker: (g, u) => { g.beginPath(); g.moveTo(-u * .5, 0); g.lineTo(u * .5, 0); g.moveTo(0, -u * .5); g.lineTo(0, u * .5); } };
+  const body = (g, x, y, u, id, c, a, lit) => { poly(g, 4, u, 0, x, y); fill(g, INK, a); line(g, c, 1.6, a); g.save(); g.translate(x, y); core[id](g, u); line(g, lit ? W : c, 1.4, a * (lit ? 1 : .75)); g.restore(); };
+  { const f = LKUI.drawBattle; LKUI.drawBattle = (view, r, time, dt, speed) => { f(view, r, time, dt, speed); if (!view.w || r !== live()) return; const o = CH.st(r), q = CH.kind(r), { g, w, h, d } = view, z = Math.min(w, h) * .43 / r.s.range, u = Math.max(7, 2.1 * z);
+    g.save(); g.setTransform(d, 0, 0, d, 0, 0); g.translate(w / 2, h / 2); g.lineJoin = 'miter'; g.lineCap = 'butt';
+    for (const m of o.l) { if (m.t > 0) { const k = 1 - m.t / K.fly, e = 1 - (1 - k) ** 2, x = m.x * z * e, y = m.y * z * e; g.beginPath(); g.moveTo(m.x * z * e * .8, m.y * z * e * .8); g.lineTo(x, y); line(g, q.c, 1.6, .5); body(g, x, y, u * (.6 + .4 * e), q.id, q.c, 1, 1); continue; }
+      const p = .5 + .5 * S(time * 2.4 + m.x), x = m.x * z, y = m.y * z; if (m.g > 0) { const k = m.g / K.gravity.t; for (let i = 0; i < 3; i++) { poly(g, 6, K.gravity.r * z * ((k + i / 3) % 1), time * .6, x, y); line(g, q.c, 1.3, .4); } }
+      else { g.beginPath(); for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + TAU / 8, R = u * 1.55; g.moveTo(x + C(a - .28) * R, y + S(a - .28) * R); g.lineTo(x + C(a + .28) * R, y + S(a + .28) * R); } line(g, q.c, 1.2, .25 + .25 * p); }
+      body(g, x, y, u, q.id, q.c, .95, p > .75 || m.g > 0); }
+    /* de voorraad: ruiten op de onderkant van de bereikring, de volgende loopt vol */
+    const n = CH.max(), R = r.s.range * z, s = 6.5, gap = 20 / R; for (let i = 0; i < n; i++) { const a = TAU / 4 - (i - (n - 1) / 2) * gap, x = C(a) * R, y = S(a) * R, full = i < o.n; poly(g, 4, s, 0, x, y); fill(g, INK, 1); if (full) { poly(g, 4, s - 2.6, 0, x, y); fill(g, q.c, .95); } else if (i === o.n) { const k = o.q; g.save(); g.beginPath(); g.rect(x - s, y + s - 2 * s * k, 2 * s, 2 * s * k); g.clip(); poly(g, 4, s - 2.6, 0, x, y); fill(g, q.c, .5); g.restore(); } poly(g, 4, s, 0, x, y); line(g, q.c, 1.3, full ? .95 : .4); }
+    /* gemarkeerde vijanden */
+    { let any = 0; g.beginPath(); for (const e of r.e) if (e.chM > r.t && !e.dead) { any = 1; const x = e.x * z, y = e.y * z, v = Math.max(8, e.sz * z * 1.2); for (const sx of [-1, 1]) for (const sy of [-1, 1]) { g.moveTo(x + sx * v, y + sy * v * .5); g.lineTo(x + sx * v, y + sy * v); g.lineTo(x + sx * v * .5, y + sy * v); } } if (any) line(g, OP.C.marker.c, 1.3, .7); }
+    g.globalAlpha = 1; g.restore(); }; }
+  POP.chboom = (g, f, k, z) => { const e = 1 - (1 - k) ** 3, x = f.x * z, y = f.y * z, R = f.r * z, n = { blast: 4, cryo: 6, gravity: 6, marker: 4 }[f.id], c = OP.C[f.id].c; poly(g, n, R * e, f.id === 'blast' ? TAU / 8 : 0, x, y); fill(g, c, .12 * (1 - k)); line(g, c, 2.6 * (1 - k) + .6, .85 * (1 - k)); poly(g, n, R * e * .62, 0, x, y); line(g, c, 1.2, .5 * (1 - k)); g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + TAU / 16, q = R * (.25 + .75 * e); g.moveTo(x + C(a) * q * .8, y + S(a) * q * .8); g.lineTo(x + C(a) * q, y + S(a) * q); } line(g, W, 1.6, .7 * (1 - k)); };
+  const say = n => { if (!LK.quiet && LK.snd) LK.snd(n); };
+  { const f = OP.show; OP.show = (o, now, at) => { if (o.k === 'chboom') { pop({ k: 'chboom', x: o.x, y: o.y, r: o.r, id: o.id, l: .5 }); } else if (o.k === 'chpull' || o.k === 'chput') return; else if (f) f(o, now, at); }; }
+  /* na de gewone klik op het veld, die een vijand kiest: alleen een lege plek krijgt een lading */
+  document.addEventListener('click', e => { if (e.target.id !== 'cv') return; const r = live(); if (!r) return; const b = e.target.getBoundingClientRect(), z = Math.min(b.width, b.height) * .43 / r.s.range, x = (e.clientX - b.left - b.width / 2) / z, y = (e.clientY - b.top - b.height / 2) / z; 
+    /* de gewone klik grijpt ruim om zich heen; duidelijk naast een vijand is een lading bedoeld. Doelen van een event en zwakke plekken gaan altijd voor */
+    const t = r.tgt; if (t && (t.evt || t.k === 'weak' || Math.hypot(t.x - x, t.y - y) < Math.max(5, t.sz + 2))) return; if (CH.put(r, x, y)) { r.tgt = null; say('tab'); const s = G.S.btSeen || (G.S.btSeen = {}); s.charges = 1; } });
+  let told = 0; { const f = LKUI.drawBattle; LKUI.drawBattle = (view, r, ...a) => { f(view, r, ...a); if (told || r !== live() || r.t < 4 || !r.e.length) return; const z = G.S.btSeen || (G.S.btSeen = {}); told = 1; if (!z.charges) { z.charges = 1; LKUI.bigNote('Charges', 'Tap an empty spot in the path of enemies.', CH.kind(r).c); } }; }
+})();
