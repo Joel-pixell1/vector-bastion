@@ -30,7 +30,7 @@
   LKUI.drawBattle = (view, r, time, dt, speed = 1) => {
     const { g, w, h, d } = view, o = w && r && r.s && r.evs && r.evs.on;
     if (o) { const R = Math.min(w, h) * .43, z = R / r.s.range; g.save(); g.setTransform(d, 0, 0, d, 0, 0); g.translate(w / 2, h / 2); g.lineJoin = 'miter'; g.lineCap = 'butt';
-      for (const e of o.list) { if (e.dead) continue; const x = e.x * z, y = e.y * z, q = Math.max(9, e.sz * z), c = COL[e.k][0], mine = r.tgt === e;
+      for (const e of o.list) { if (e.dead || e.shut) continue; const x = e.x * z, y = e.y * z, q = Math.max(9, e.sz * z), c = COL[e.k][0], mine = r.tgt === e;
         if (e.k === 'meteor') { const a = Math.atan2(e.uy, e.ux); g.beginPath(); for (const m of [-.5, 0, .5]) { const k = q * (m ? 1.1 : 1.5); g.moveTo(x - C(a) * k - S(a) * m * q * 1.3, y - S(a) * k + C(a) * m * q * 1.3); g.lineTo(x - C(a) * k * 2.3 - S(a) * m * q * 1.3, y - S(a) * k * 2.3 + C(a) * m * q * 1.3); } line(g, c, 1.6, .5); continue; }
         if (e.k === 'rift' && e.open) { const k = Math.min(1, e.open / .6); LKUI.drawPortal(g, { x: (e.d + 7) * e.c, y: (e.d + 7) * e.s, a: e.a, r: 11 * k, t: 9, l: 99, c }, z, time); g.beginPath(); for (const m of [-1, 1]) { g.moveTo(x, y); g.lineTo((e.d + 7) * e.c * z - e.s * m * 9 * z * k, (e.d + 7) * e.s * z + e.c * m * 9 * z * k); } line(g, c, 1.4, .6); }
         if (!mine && e.lit !== 0 && e.lit !== 2) corners(g, x, y, q * 2 + 2 * S(time * 4), c, .55 + .35 * S(time * 4));

@@ -2,7 +2,7 @@
 (() => {
   const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, { G, OP, CAP, BT } = LK, { path, poly, line, fill, pop, POP } = BT.d, W = '#f4f8ff', K = CAP.K, INK = '#0b0f18';
   const of = id => BT.BOSSES.find(b => b.id === id), body = (g, id, x, y, u, a, t, q = 0, al = 1) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(u, u); g.globalAlpha = al; (LKUI.bossBody[id] || LKUI.bossBody.ram)(g, of(id).c, t, q, 0, { sh: 1 }); g.restore(); };
-  { const f = LKUI.drawBattle; LKUI.drawBattle = (view, r, time, dt, speed) => { f(view, r, time, dt, speed); const o = r && r.cap; if (!view.w || !o || r.over || r !== G.run) return; const { g, w, h, d } = view, z = Math.min(w, h) * .43 / r.s.range, u = Math.max(5.5, 1.7 * z), id = CAP.kind(r);
+  { const f = LKUI.drawBattle; LKUI.drawBattle = (view, r, time, dt, speed) => { f(view, r, time, dt, speed); const o = r && r.cap; if (!view.w || !o || r.over || r !== G.run) return; const { g, w, h, d } = view, z = Math.min(w, h) * .43 / r.s.range, u = Math.max(7.5, 1.7 * z), id = CAP.kind(r);
     g.save(); g.setTransform(d, 0, 0, d, 0, 0); g.translate(w / 2, h / 2); g.lineJoin = 'miter'; g.lineCap = 'butt';
     for (const q of o.l) { if (q.w > 0) continue; const x = q.x * z, y = q.y * z;
       if (q.k === 'ram') { const n = Math.max(12, 3.4 * z); g.beginPath(); for (const m of [-.6, 0, .6]) { g.moveTo(x - C(q.a) * n * 1.4 - S(q.a) * n * m, y - S(q.a) * n * 1.4 + C(q.a) * n * m); g.lineTo(x - C(q.a) * n * (3 - Math.abs(m)) - S(q.a) * n * m, y - S(q.a) * n * (3 - Math.abs(m)) + C(q.a) * n * m); } line(g, of('ram').c, 1.6, .45); body(g, 'ram', x, y, n, q.a, time, 1); }

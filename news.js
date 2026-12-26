@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 51, t: 'New event: Dreadnought', l: ['From wave 44. Destroy its four guns, then its core.'] },
     { n: 50, t: 'New mode: Momentum', l: ['From level 15. Plates around your tower light up as you destroy enemies and go out when it is hit. Choose it under Operations.'] },
     { n: 49, t: 'Captured bosses', l: ['Defeated bosses now fight for you, until you capture the next one.'] },
     { n: 48, t: 'New battlefield: Power Grid', l: ['From level 13. The floor itself fires. Choose it under Operations.'] },
