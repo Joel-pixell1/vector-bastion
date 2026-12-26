@@ -31,7 +31,7 @@ const put=(e,x,y)=>{e.d=Math.max(.1,Math.hypot(x,y));X.turn(e,Math.atan2(y,x));}
 const gun=r=>{const s=r.s;return Math.max(s.dmg*s.aspd*(1+s.critC*(s.critD-1)),(r.evs&&r.evs.dps)||0);};
 /* de eerste keer hoort elk event bij zijn eigen wave; daarna wisselen ze elkaar af */
 EV.pick=r=>{const l=Object.keys(INFO).filter(k=>r.tier>1||r.wave>=K[k].w);if(!l.length)return null;const z=G.S.btSeen||{},n=l.find(k=>!z['ev_'+k]);if(n)return n;const o=l.filter(k=>k!==(r.evs||{}).last);return (o.length?o:l)[Math.floor(hash(r.wave+salt(r),r.tier+3)*(o.length||l.length))];};
-EV.fits=r=>r.wave%5!==0&&r.wave%50!==49&&!(r.bt&&r.bt.p&&r.bt.p.tac)&&!r.e.some(e=>e.T.boss&&!e.dead);
+EV.fits=r=>r.wave%5!==0&&r.wave%50!==49&&!r.e.some(e=>e.T.boss&&!e.dead);
 /* een lichaam van een event; p = hoeveel trager het event in speltijd loopt */
 function body(r,k,a,d,p,min){const e=X.add(r,r.bt,k,a,d,1);if(!e)return null;const m=min||0;e.hp=e.max=Math.max(e.max,m)*p;e.evt=k;e.late=k!=='meteor';e.p=p;   /* late: de toren schiet er uit zichzelf pas op als er niets anders is */
   e.cd=9;e.q=0;e.sp=0;return e;}

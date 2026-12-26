@@ -6,7 +6,7 @@
 (function(root){
 'use strict';
 const LK=root.LK,D=LK.D,G=LK.G,OP=LK.OP,WP=LK.WP,{fx,free}=OP.x,TAU=Math.PI*2,ON=LK.ON={};
-const K=ON.K={lv:4,until:2,not:['pact','draft','voyage'],
+const K=ON.K={lv:4,until:2,look:15,not:['pact','draft','voyage'],
   heavy:{rate:.6,dmg:1.75,through:.6,wide:5,far:34},
   heat:{kill:.025,max:.5,hit:.5},
   near:{in:1.4,out:.85},
@@ -15,7 +15,8 @@ const K=ON.K={lv:4,until:2,not:['pact','draft','voyage'],
   horde:{many:1.6,hp:[.4,.15,.72],atk:.33,sz:.86,pay:.8},
   hunt:{from:25,best:30,hp:.25,atk:.5,coin:2.5},
   core:{every:15,on:5,dmg:1.6}};
-/* heavy: through = deel van de klap voor de vijand erachter; heat: per kill erbij, hit = wat er na een klap overblijft; near: schade vlak bij de toren en aan de rand;
+/* until en look: de keuze verdwijnt na zoveel waves, maar nooit binnen zoveel echte seconden (waves overslaan mag hem niet onder je vinger wegtrekken).
+   heavy: through = deel van de klap voor de vijand erachter; heat: per kill erbij, hit = wat er na een klap overblijft; near: schade vlak bij de toren en aan de rand;
    vein: w = halve breedte, turn = radialen per seconde; pulse: dmg = seconden vuur; horde: hp = leven in tier 1, erbij per tier, hoogstens; pay = wat elke vijand nog betaalt; core: dmg = maal schade van het wapen terwijl hij heet is */
 ON.L={
  heavy:{n:'Heavy Rounds',c:'#ffcf7a',d:()=>'Slower fire, but every shell hits hard and flies on into the enemy behind.'},
@@ -54,7 +55,7 @@ ON.inVein=(r,e)=>{let d=Math.abs(e.a-r.st0.a)%TAU;if(d>Math.PI)d=TAU-d;return d<
   const o=r.st0,id=o&&o.id;if(id==='heat')r.fire+=dt*r.s.aspd*o.h*K.heat.max;const hit=r.sinceHit;
   f(r,dt);if(r.over||G.run!==r||r.trial)return;
   if(!o){if(!(r.wave>0))return;if(ON.can(r))ON.offer(r);else r.st0={off:0,id:0,a:0,h:0,t:0};return;}
-  if(o.off){if(r.wave>o.e)o.off=0;else if(G.M.aPerk&&G.S.auto.perk)ON.take(r,0);return;}
+  if(o.off){if(o.n===undefined)o.n=r.real||0;if(r.wave>o.e&&(r.real||0)-o.n>=K.look)o.off=0;else if(G.M.aPerk&&G.S.auto.perk)ON.take(r,0);return;}
   if(!id)return;o.t+=dt;
   if(id==='heat'){if(r.sinceHit<hit+dt*.5)o.h*=K.heat.hit;}
   else if(id==='vein')o.a=(o.a+K.vein.turn*dt)%TAU;

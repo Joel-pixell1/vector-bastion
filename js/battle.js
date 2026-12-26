@@ -142,17 +142,16 @@ function birth(r,e,b){
   if(e.T.boss){turn(e,b.p.A);if(BT.bossIn&&BT.bossIn(r,e))return;e.d=Math.min(e.d,B+6);turn(e,e.a);fx({k:'arrive',x:e.x,y:e.y,c:e.T.col,titan:e.k==='titan'});return;}
   const p=b.p,c=b.c++,[j,i,m]=p.flow?[0,c,r.tot]:slot(p,c,r.tot),[a,d]=place(p,j,i,m);
   e.d=Math.min(118,B+d);turn(e,a+(G.rnd()-.5)*.05);
-  if(p.tac&&BT.tacBirth(r,e,b,j,i,m,B))return;
-  if(BT.early&&p.tac!=='ambush'&&!e.gold){const k=BT.early(r,w);if(k){become(r,e,k);return;}}      /* early.js */
-  if(w>=12&&p.tac!=='ambush'&&G.rnd()<share(w)){become(r,e,BT.choose?BT.choose(r,w):choose(w));return;}
+  if(BT.early&&!e.gold){const k=BT.early(r,w);if(k){become(r,e,k);return;}}      /* early.js */
+  if(w>=12&&G.rnd()<share(w)){become(r,e,BT.choose?BT.choose(r,w):choose(w));return;}
   const o=e.T,k=Math.min(e.gold?1:BT.pack(r,e.k),CAP-r.e.length);if(k<2)return;const v=Math.pow(k,BT.K.pow);
   e.hp/=v;e.max=e.hp;e.atk/=v;e.T=part(o,k,'');e.sz*=.9;
   for(let i=1;i<k;i++){const x=G.rnd()<.5?-1:1,y={...e,id:++r.id,T:part(o,k,'x'),ex:1,sp:e.sp*(.88+G.rnd()*.24)};y.d=Math.min(118,e.d+i*2.6+G.rnd()*4);turn(y,e.a+x*(.03+G.rnd()*.13));r.e.push(y);b.more++;}
 }
 function after(r,dt){
   const b=r.bt||fresh(r),E=r.e;
-  if(b.w!==r.wave){wave(r,b);if(BT.tacStart)BT.tacStart(r,b);}
-  if(BT.tacStep)BT.tacStep(r,b,dt,j=>start(b.p,j,D.WAVE_T));
+  if(b.w!==r.wave){wave(r,b);b.po=[];}
+  if(BT.portStep)BT.portStep(b,dt);
   for(let i=0,n=E.length;i<n;i++)if(!E[i].bt)birth(r,E[i],b);
   /* zwerm: eerst een waarschuwing, dan in één klap */
   if(b.sw>0){b.swT-=dt;if(!b.swW&&b.swT<1.4){b.swW=1;fx({k:'warn',a:b.swA,c:'#ff7d95',l:1.4});if(r.wave<=7||r.wave%25===0)note('Swarm','','#ff7d95');}

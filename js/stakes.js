@@ -1,4 +1,4 @@
-/* VECTOR BASTION - Stakes, vanaf level 11: tot drie nadelen die je zelf kiest voor het volgende gevecht, elk voor een vast deel meer coins. Laden na deflector.js. Alleen regels; de regel in het keuzescherm staat in stakes-draw.js.
+/* VECTOR BASTION - Stakes, vanaf level 11: tot drie nadelen die je zelf kiest voor het volgende gevecht, elk voor een vast deel meer coins. Laden na fission.js. Alleen regels; de regel in het keuzescherm staat in stakes-draw.js.
    Ze werken in elke modus, elk gebied en met elke toren, behalve in de Weekly Operation (die ligt vast), uitdagingen en Pack Battles.
    Keuze: S.op.sk = lijst ids. Een gevecht onthoudt zijn eigen keuze in r.op.sk, ook in de opslag. */
 (function(root){

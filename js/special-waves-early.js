@@ -15,8 +15,8 @@ const hash=(a,b)=>{const v=Math.sin(a*63.1+b*29.7)*43758.5453;return v-Math.floo
 {const f=SV.of;SV.of=(r,w=r.wave)=>{
   if(r.trial||w>=12||r.tier>1){const l=EARLY.map(k=>[k,N[k]]);for(const [k] of l)delete N[k];try{return f(r,w);}finally{for(const [k,q] of l)N[k]=q;}}
   const z=EV.salt(r)%97,i=K.slot.findIndex(s=>s.includes(w));if(i<0)return null;
-  /* valt de gekozen wave samen met een zwerm of aanvalsplan, dan de andere van dit slot */
-  const good=v=>{const p=BT.plan(v,r.tier);return !p.boss&&!p.swarm&&!p.tac;},s=hash(i+1,z)<.5?K.slot[i]:K.slot[i].slice().reverse();if(w!==s.find(good))return null;
+  /* valt de gekozen wave samen met een zwerm, dan de andere van dit slot */
+  const good=v=>{const p=BT.plan(v,r.tier);return !p.boss&&!p.swarm;},s=hash(i+1,z)<.5?K.slot[i]:K.slot[i].slice().reverse();if(w!==s.find(good))return null;
   const l=EARLY.filter(k=>w>=N[k].w&&!(N[k].not&&N[k].not(r)));if(!l.length)return null;
   const z0=G.S.btSeen||{},n=l.find(k=>!z0['sv_'+k]);if(n)return n;if(hash(i+5,z)>K.p[i])return null;return l[(i+Math.floor(z))%l.length];};}
 {const f=G.step;G.step=function(r,dt){f(r,dt);if(r.over||!r.rgs||!r.rgs.length)return;      /* los van r.sv, want een kring kan nog dichtgaan als de volgende wave al begint */

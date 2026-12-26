@@ -1,4 +1,4 @@
-/* VECTOR BASTION - de regel Stakes in het keuzescherm: aan en uit tikken, hoogstens drie. Laden na deflector-draw.js; operations-ui.js zet de regel onderaan de lijst. */
+/* VECTOR BASTION - de regel Stakes in het keuzescherm: aan en uit tikken, hoogstens drie. Laden na fission-draw.js; operations-ui.js zet de regel onderaan de lijst. */
 (() => {
   const { G, SK } = LK, I = n => LKUI.icon(n), pc = v => `+${Math.round(v * 100)}%`, c = '#ff8f7a';
   LKUI.stakeRow = on => { if (!SK.open()) return ''; const l = SK.list(), full = l.length >= SK.K.max;

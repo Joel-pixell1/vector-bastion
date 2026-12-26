@@ -1,6 +1,6 @@
 /* VECTOR BASTION - bijzondere waves: ongeveer een op de tien waves heeft een eigen karakter. Laden na gate.js. Alleen regels; beeld in special-waves-draw.js.
    Stampede (12), Golden (22), Linked (33), Iron (43), Shatter (53). Een nieuwe soort komt de eerste keer op haar eigen moment, daarna wisselen ze af.
-   Ben je klaar voor de volgende wave begint, dan betaalt de laatste vijand een bonus. Nooit op een bosswave, een zwermwave of een wave met een aanvalsplan.
+   Ben je klaar voor de volgende wave begint, dan betaalt de laatste vijand een bonus. Nooit op een bosswave, een zwermwave.
    Stand: r.sv = {w: wave, k: soort, id: hoogste id bij het begin, n: aantal gemerkt, p: vorige om te koppelen}; op vijanden e.sv = soort, e.sv2 = partner. */
 (function(root){
 'use strict';
@@ -17,15 +17,15 @@ const hash=(a,b)=>{const v=Math.sin(a*91.7+b*47.3)*43758.5453;return v-Math.floo
 const seen=()=>G.S.btSeen||(G.S.btSeen={});
 /* welke soort hoort bij deze wave, of null. Vast per gevecht, dus ook na hervatten hetzelfde */
 SV.of=(r,w=r.wave)=>{if(r.trial||w<12)return null;const z=EV.salt(r)%97,T=Math.floor(w/10),l=Object.keys(N).filter(k=>w>=N[k].w).sort((a,b)=>N[a].w-N[b].w),fresh=l.find(k=>!seen()['sv_'+k]);
-  /* hooguit een per tien waves, op een wave zonder aanvalsplan */
-  const o=Math.floor(hash(T,z)*SPOT.length);let at=-1;for(let i=0;i<SPOT.length&&at<0;i++){const d=SPOT[(o+i)%SPOT.length];if(T*10+d>=12&&!BT.plan(T*10+d,r.tier).tac)at=d;}
+  /* hooguit een per tien waves */
+  const o=Math.floor(hash(T,z)*SPOT.length);let at=-1;for(let i=0;i<SPOT.length&&at<0;i++){const d=SPOT[(o+i)%SPOT.length];if(T*10+d>=12)at=d;}
   if(w%10!==at)return null;
   if(fresh)return fresh;if(hash(T+.5,z)>K.p)return null;return l[(T+Math.floor(z))%l.length];};
 const TT=new Map(),paid=(T,m,lo)=>{let a=TT.get(T);if(!a)TT.set(T,a={});return a[m]||(a[m]={...T,cash:T.cash*(m>1?1+(m-1)*.5:1),coin:Math.max(T.coin,lo||0)*m});};
 const SKIP={mini:1,half:1,node:1,mirror:1,swarm:1};
 const fits=e=>!e.dead&&e.bt&&!e.T.boss&&!e.T.sub&&!SKIP[e.k]&&!e.evt&&!e.gid&&!e.elt&&!OP.x.flies(e);
-function open(r){const k=SV.of(r),p=r.bt&&r.bt.p;r.sv={w:r.wave,k:null,id:r.id,n:0,i:0};if(!k||p&&(p.tac||p.boss||p.swarm))return;const q=N[k],s=r.sv;s.k=k;seen()['sv_'+k]=1;
-  if(q.mix){r.mix=q.mix;r.mixS=q.mix.reduce((a,m)=>a+m[1],0);if(p&&!p.ga&&!p.flow)r.bt.p={...p,k:'front',ga:[p.A,p.A+.12,p.A-.12]};}
+function open(r){const k=SV.of(r),p=r.bt&&r.bt.p;r.sv={w:r.wave,k:null,id:r.id,n:0,i:0};if(!k||p&&(p.boss||p.swarm))return;const q=N[k],s=r.sv;s.k=k;seen()['sv_'+k]=1;
+  if(q.mix){r.mix=q.mix;r.mixS=q.mix.reduce((a,m)=>a+m[1],0);if(p&&!p.ga)r.bt.p={...p,k:'front',flow:false,n:p.flow?2:p.n,ga:[p.A,p.A+.12,p.A-.12]};}
   if(q.half&&r.left===r.tot){r.left=r.tot=Math.max(4,Math.ceil(r.tot/2));}
   if(G.fx)G.fx('special',{k:'start',s:k});}
 function mark(r,e,s){const q=N[s.k];e.sv='';if(s.n>=70||q.each&&(s.i++%q.each))return;e.sv=s.k;s.n++;e.hp*=q.hp;e.max*=q.hp;e.atk*=q.atk;e.sz*=q.sz;X.speed(e,(e.w0!==undefined?e.w0:e.sp)*q.sp);if(q.pay>1)e.T=paid(e.T,q.pay,q.each?.75:0);

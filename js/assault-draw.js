@@ -1,4 +1,4 @@
-/* VECTOR BASTION - beeld bij assault.js: het fort met zijn poort, kanonnen en levensband. Laden na rover-draw.js. Tekent alleen. */
+/* VECTOR BASTION - beeld bij assault.js: het fort met zijn poort, kanonnen en levensband. Laden na collapse-draw.js. Tekent alleen. */
 (() => {
   const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, { G, OP, AS, BT } = LK, { ART, COL, SIDES, POP, path, poly, line, fill, pop, push } = BT.d, c0 = '#ff9a6b', INK = '#170d09', W = '#fff0e6', K = AS.K; let kick = 0, lit = 0, last = null, hurt = 1;
   COL.stronghold = [c0, INK, W]; SIDES.stronghold = 6;

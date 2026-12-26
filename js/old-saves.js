@@ -1,5 +1,5 @@
 /* VECTOR BASTION - wat er in de opslag kan staan van onderdelen die eruit zijn. Laden na openings.js. Alleen regels.
-   Turrets (tot 26 december): wat ze in een lopend gevecht kostten komt terug als cash, en de keuzes die onthouden werden gaan weg. De marks van Garrison blijven meetellen (OP.GONE in operations.js). */
+   Turrets (tot 26 december): wat ze in een lopend gevecht kostten komt terug als cash, en de keuzes die onthouden werden gaan weg. De marks van Garrison, Rover, Deflector, Shuffle, Bumper Yard en Hatch Bay blijven meetellen (OP.GONE in operations.js). */
 (function(root){
 'use strict';
 const LK=root.LK,G=LK.G;

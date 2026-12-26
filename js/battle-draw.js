@@ -189,7 +189,6 @@ poison(g, x, Y, H, t, a) { path(g, [x - 34, Y, x, Y, x, Y + H, x - 20, Y + H]); 
     if (f.k === 'note') { hint(f); if (f.big) { const n = notes[0]; if (!n || !n.big && n.tt < .1) notes.unshift({ ...f, tt: 0 }); else { n.cut = Math.max(1.6, n.tt + .25); const i = notes.findIndex((q, i) => i && !q.big); notes.splice(i < 0 ? notes.length : i, 0, { ...f, tt: 0 }); if (notes.length > 3) notes.length = 3; } } else if (notes.length < 3) notes.push({ ...f, tt: 0 }); }
     else if (f.k === 'warn') warns.push({ a: f.a, c: f.c, l: f.l, t: 0 });
     else if (f.k === 'boom') { pop({ k: 'burst', x: f.x, y: f.y, r: f.r, c: '#ff5a3c', l: .45 }); push(f.x, f.y, 1.1, '#ff7a4c', 42); shake(.16); }
-    else if (f.k === 'ringgo') pop({ k: 'ring', x: 0, y: 0, r: 112, n: 24, c: '#ff5d73', l: .6, w: 2 });
     else if (f.k === 'arrive') { pop({ k: 'ring', x: f.x, y: f.y, r: 34, n: f.titan ? 6 : 8, c: f.c, l: .9, w: 2.6 }); push(f.x, f.y, 2.6, f.c, 110); shake(f.titan ? .8 : .55); }
     else if (f.k === 'phase') { pop({ k: 'burst', x: f.x, y: f.y, r: 22, c: f.c, l: .5 }); push(f.x, f.y, 2, f.c, 90); shake(.5); }
     else if (f.k === 'splat') { shatter(f.x, f.y, 'swarm', 1.35, 5, 30, .8); shake(.03); }

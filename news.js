@@ -1,32 +1,28 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 87, t: 'Plainer waves', l: ['Announced enemy tactics such as Shield Wall are gone, and so are Bumper Yard, Hatch Bay and Shuffle. Marks you earned there still count.', 'See your weapon level up during a battle.', ...(LK.gift ? ['Every update now gives you a free card pack.'] : [])] },
+    { n: 86, t: 'Less to click', l: ['Supply Drop, Tug of War, Rover and Deflector are gone. Marks you earned in those modes still count.'] },
     { n: 85, t: 'Turrets are gone', l: ['Cash you spent on them in a running battle is returned, and marks from Garrison still count.', 'Battles are a little easier and pay a little more, to make up for what was removed.'] },
     { n: 84, t: 'Openings are back in a new form', l: ['Eight ways to start a battle, and each one makes it play differently.', ...(LK.gift ? ['A gift: two card packs of your own level, once.'] : [])] },
     { n: 83, t: 'No more puzzles', l: ['Excavation, Cipher Lock, Circuit and the weak points on bosses are gone.', 'Triangle enemies now point where they fly.'] },
     { n: 82, t: 'Less in the way', l: ['Wingman, captured bosses, Lost Escort, Core Burst and Charges are gone. Your tower fights with what you unlocked.'] },
     { n: 81, t: 'Fixed: Expedition', l: ['Choosing a route no longer freezes the game. A battle that got stuck there opens again.'] },
     { n: 80, t: 'New: Stakes', l: ['Opens at level 11. Make a battle harder in up to three ways and earn more coins for it.'] },
-    { n: 79, t: 'New mode: Deflector', l: ['Opens at level 10. Steer a shield around your tower with your finger and throw enemies back.'] },
-    { n: 77, t: 'New battlefield: Bumper Yard', l: ['Opens at level 8. Six bumpers throw enemies back; tap one for a shockwave.'] },
     { n: 76, t: 'New mode: Fission', l: ['Opens at level 6. Enemies break into two halves, and a half left alone grows back.'] },
     { n: 72, t: 'New special waves in your first battles', l: ['Ring, Helix and Tetra Wave. Clear one in time for a bonus.'] },
     { n: 71, t: 'New enemies: Weaver, Stack and Tetra', l: ['They join your first waves. Weaver zigzags, Stack has three layers, Tetra is four blocks in one.'] },
-    { n: 69, t: 'New mode: Shuffle', l: ['Opens at level 13. Every 5 waves your tower turns into another special tower.'] },
     { n: 68, t: 'New: Trophies', l: ['Under Quests, Enemies: gems for every boss you defeat and every event you win.'] },
     { n: 67, t: 'New tower: Loom', l: ['Opens at 6 marks. Threads link enemies, so damage to one hurts the others.'] },
     { n: 66, t: 'New boss: Duelist', l: ['From wave 60. Tap his ball to strike it back until he misses.'] },
     { n: 64, t: 'New: Field Perks', l: ['From level 9 every perk choice has an extra option that changes the battlefield.'] },
-    { n: 63, t: 'New battlefield: Hatch Bay', l: ['Opens at level 19. Tap a hatch in the floor to drop the enemies on it.'] },
     { n: 61, t: 'Three new enemies', l: ['Scavenger from wave 40, Sweeper from 108 and Splicer from 145.'] },
-    { n: 60, t: 'New event: Tug of War', l: ['From wave 19. Pull the cargo to your tower before the enemy drags it away.'] },
     { n: 59, t: 'New tower: Grapnel', l: ['Opens at 12 marks. Its hook catches an enemy and swings it through the others.'] },
     { n: 58, t: 'New mode: Perimeter', l: ['Opens at level 21. Four posts hold back enemies and fire at them. Tap a post to shield it.'] },
     { n: 57, t: 'New enemies: Champions', l: ['One large opponent on wave 6 and one on wave 16, different each battle.'] },
     { n: 56, t: 'New battlefield: Turntable', l: ['Opens at level 16. Turning rings carry enemies through the Grinders.'] },
     { n: 55, t: 'Titans change their attacks', l: ['They start each battle differently, and have a new attack: Clamp.'] },
     { n: 54, t: 'New boss: Pendulum', l: ['It swings on an arm and comes closer each time. First on wave 30.'] },
-    { n: 53, t: 'New enemy tactics', l: ['Pincer from wave 14, Spearhead from 27 and Encirclement from 64.'] },
     { n: 52, t: 'New tower: Monolith', l: ['Opens at 2 marks. It grows with every wave. Choose it under Operations.'] },
     { n: 51, t: 'New event: Dreadnought', l: ['From wave 44. Destroy its four guns, then its core.'] },
     { n: 50, t: 'New mode: Momentum', l: ['From level 15. Plates around your tower light up as you destroy enemies and go out when it is hit. Choose it under Operations.'] },
@@ -34,7 +30,6 @@
     { n: 47, t: 'Three new special waves', l: ['Spiral, Echo and Magnetic.'] },
     { n: 45, t: 'Smoother on slower phones', l: ['On a phone that cannot keep up, the battlefield is drawn a little less sharp so that it keeps running smoothly.'] },
     { n: 44, t: 'New mode: Assault', l: ['From level 18, an enemy stronghold stands at the edge of your range. Tap it to attack it. Choose it under Operations.'] },
-    { n: 42, t: 'New mode: Rover', l: ['From level 20, command an armored vehicle. Tap the field to send it there. Choose it under Operations.'] },
     { n: 39, t: 'Bosses in a new order', l: ['Bosses you have met now appear in a different order in every battle.'] },
     { n: 38, t: 'New tower: Sickle', l: ['Opens at 14 marks. Its blades fly out in a wide curve and return.', 'Nexus and Solaris are stronger, Vulcan is a little weaker.'] },
     { n: 37, t: 'Smuggler, Snare and Pacer', l: ['The Smuggler carries cash past your tower (wave 4), the Snare hooks onto it (wave 57) and the Pacer drives others forward (wave 82).'] },
@@ -49,7 +44,6 @@
     { n: 25, t: 'New mode: Countdown', l: ['From level 14, choose Countdown under Operations. Destroy bosses to keep the clock running.'] },
     { n: 24, t: 'New Titan attack: Mirror Image', l: ['From wave 100, a Titan can split into three. Tap the one with the solid core to stun it.'] },
     { n: 23, t: 'New weekly rules', l: ['Three new rules can come up in the Weekly Operation: Chain Reaction, Long Watch and Open Sky.'] },
-    { n: 21, t: 'New event: Supply Drop', l: ['From wave 9, two pods bring you supplies. Tap the one you want; the other leaves.'] },
     { n: 20, t: 'Three new early enemies', l: ['The Hopper leaps, the Buckler blocks your shots, and the Kindred comes in pairs.'] },
     { n: 18, t: 'New battlefield: Old Rampart', l: ['A broken wall holds enemies back until they break through. Watch out for the Wrecker and the Battering Ram.'] },
     { n: 17, t: 'Pacts and two new towers', l: ['New mode, Pact: after every boss, accept a pact that makes the battle harder and pays you for it.', 'Solaris burns one enemy with a growing beam. Reprisal strikes back when it is hit.'] },
@@ -70,7 +64,7 @@
     { n: 2, t: 'New in battle', l: ['Titans announce themselves, and new records are celebrated.', 'Swipe a notice sideways or up to remove it.'] },
     { n: 1, t: 'What is new', l: ['x10 speed: in battle, tap + until it says x10. Tap - to go back.', 'Attack chances add less per level. Some can be upgraded further, and several cost less.', 'Defense % is cheaper. Health Regen and Defense Absolute now grow with all your Health bonuses.', 'Enemies in higher tiers hit less hard, so Health stays useful.', 'Your progress is saved online. Use the same link on your phone and your computer.'] }
   ];
-  const G = LK.G, top = NEWS[0].n; if (G.S.news === undefined && !G.S.st.runs) G.S.news = top;
+  const G = LK.G, top = NEWS[0].n; LK.news = top; /* gift.js: every number is one update and gives one pack */ if (G.S.news === undefined && !G.S.st.runs) G.S.news = top;
   const imp = G.imp; G.imp = t => { const s = G.S.news || 0; imp(t); G.S.news = Math.max(s, G.S.news || 0); };
   const t0 = Date.now(), t = setInterval(() => {
     if ((G.S.news || 0) >= top) { clearInterval(t); return; }

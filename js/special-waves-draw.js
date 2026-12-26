@@ -21,7 +21,7 @@
   const f0 = LKUI.drawBattle; LKUI.drawBattle = (view, r, time, dt, speed) => {
     f0(view, r, time, dt, speed); if (!view.w || !r || !r.s) { snaps = []; return; } let any = snaps.length; for (const e of r.e) if (e.sv && !e.dead) { any = 1; break; } if (!any) return;
     const { g, w, h, d } = view, z = Math.min(w, h) * .43 / r.s.range; g.save(); g.setTransform(d, 0, 0, d, 0, 0); g.translate(w / 2, h / 2); g.lineJoin = 'miter'; g.lineCap = 'butt';
-    for (const e of r.e) if (e.sv && !e.dead && !(e.gh > 0)) MARK[e.sv](g, e, e.x * z, e.y * z, Math.max(5, e.sz * z), SV.N[e.sv].c, time, z);
+    for (const e of r.e) if (e.sv && !e.dead && !(e.gh > 0) && MARK[e.sv]) MARK[e.sv](g, e, e.x * z, e.y * z, Math.max(5, e.sz * z), SV.N[e.sv].c, time, z);
     for (const s of snaps) { s.t -= dt; const k = Math.max(0, s.t / .22), x = s.x + (s.X - s.x) * (1 - k), y = s.y + (s.Y - s.y) * (1 - k); g.beginPath(); g.moveTo(x * z, y * z); g.lineTo(s.X * z, s.Y * z); line(g, SV.N.linked.c, 2.6, .9 * k); } snaps = snaps.filter(s => s.t > 0);
     g.globalAlpha = 1; g.restore();
   };

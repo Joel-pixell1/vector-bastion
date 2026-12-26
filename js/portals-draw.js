@@ -1,4 +1,4 @@
-/* VECTOR BASTION - beeld van portalen en van de leider met zijn lijfwachten. Laden na arena-draw.js; tekent onder de bosses. */
+/* VECTOR BASTION - beeld van portalen. Laden na arena-draw.js; tekent onder de bosses. */
 (() => {
   const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, BT = LK.BT;
   const line = (g, c, w, a = 1) => { g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
@@ -18,10 +18,7 @@
     if (b) { const R = Math.min(w, h) * .43, z = R / r.s.range, P = (b.po || []).slice(); g.save(); g.setTransform(d, 0, 0, d, 0, 0); g.translate(w / 2, h / 2);
       for (const e of r.e) {
         if (e.ti && e.ti.enter > 0) P.push({ x: e.x, y: e.y, a: e.a, r: Math.max(24, e.sz * 1.7), t: BT.TK.enter - e.ti.enter, l: BT.TK.enter + .5, c: e.ti.c, big: 1 });
-        if (e.gl && e.gn > 0 && !e.dead) { g.beginPath(); for (const o of r.e) if (o.gd === e && !o.dead) { g.moveTo(e.x * z, e.y * z); g.lineTo(o.x * z, o.y * z); } line(g, '#7fb2ff', 1.2, .4); }
       }
-      /* Encirclement: een gebroken lijn van de een naar de volgende, zolang ze op elkaar wachten */
-      if (b.rg) { const l = r.e.filter(e => e.rg && !e.dead).sort((x, y) => x.a - y.a); if (l.length > 2) { g.beginPath(); l.forEach((e, i) => g[i ? 'lineTo' : 'moveTo'](e.x * z, e.y * z)); g.closePath(); g.setLineDash([4, 10]); g.lineDashOffset = -time * 14; line(g, BT.TACTICS.ring.c, 1.4, .45); g.setLineDash([]); } }
       for (const q of P) LKUI.drawPortal(g, q, z, time); g.restore(); g.globalAlpha = 1; }
     f0(view, r, time, dt, speed);
   };

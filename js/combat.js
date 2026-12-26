@@ -145,7 +145,7 @@ function chain(r,e){let c=e;const n=G.uwVal('chain',2),d=r.s.dmg*G.uwVal('chain'
 /* elk schot gaat naar de vijand die op dat moment het dichtst bij de toren is; is die al dood als het schot aankomt, dan vliegt het door naar de dan dichtstbijzijnde */
 /* Swarmlings zijn voor de nabije verdediging (battle.js): een gewoon schot kiest ze alleen als er niets anders in bereik is */
 const tD=e=>e.k==='swarm'&&e.sk!=='lead'||e.late?e.d+1e4:e.d;
-/* een dichte Supply Pod (supply.js) telt niet als iets op het veld: de volgende wave wacht er niet op */
+/* iets van een event dat nog dicht is telt niet als iets op het veld: de volgende wave wacht er niet op */
 /* waves ver onder je beste wave: is het veld leeg, dan komt meteen de volgende */
 G.EASY=.35;
 const EMPTY=e=>e.evt&&e.gh>0;

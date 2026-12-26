@@ -1,4 +1,4 @@
-/* VECTOR BASTION - drie vijanden voor de gaten rond wave 40, 108 en 145. Laden na tug.js. Alleen regels; beeld in scavenger-draw.js.
+/* VECTOR BASTION - drie vijanden voor de gaten rond wave 40, 108 en 145. Laden na grapnel.js. Alleen regels; beeld in scavenger-draw.js.
    Scavenger  raapt op wat er vlak bij hem vernietigd wordt en groeit ervan. Wie hem opruimt krijgt alles terug.
    Sweeper    blijft op afstand en zwaait een straal heen en weer over de toren.
    Splicer    voegt twee gewone vijanden samen tot een grotere. */

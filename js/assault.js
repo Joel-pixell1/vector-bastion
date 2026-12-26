@@ -1,4 +1,4 @@
-/* VECTOR BASTION - de modus Assault: aan de rand van het bereik staat een vijandelijk fort. Laden na rover.js. Alleen regels; beeld in assault-draw.js.
+/* VECTOR BASTION - de modus Assault: aan de rand van het bereik staat een vijandelijk fort. Laden na collapse.js. Alleen regels; beeld in assault-draw.js.
    Het fort schuift van buiten het veld naar zijn plek, schiet salvo's en stuurt de helft van de vijanden door zijn poort. Elke wave dat het blijft staan komt er een kanon bij.
    De toren kiest uit zichzelf wat het dichtstbij is; klik op het fort en alles gaat daarheen. Sloop je het, dan krijg je coins, cash en schade voor de rest van het gevecht, en verderop komt een sterker fort.
    Stand in r.op.as = {n: gesloopt, a: hoek, h: leven 0..1, g: kanonnen, w: wave waarop het volgende komt}. */

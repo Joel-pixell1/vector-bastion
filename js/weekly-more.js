@@ -1,4 +1,4 @@
-/* VECTOR BASTION - drie extra regels voor de Weekly Operation. Laden na supply.js. Alleen regels.
+/* VECTOR BASTION - drie extra regels voor de Weekly Operation. Laden na early.js. Alleen regels.
    wk = eerste week waarin een regel getrokken mag worden, zodat een lopende week nooit verandert. */
 (function(root){
 'use strict';

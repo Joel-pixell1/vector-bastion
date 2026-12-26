@@ -1,4 +1,4 @@
-/* VECTOR BASTION - beeld bij field-perks.js: de groene rand van een veldperk, de tweede klap van een charge, Shatter, Panic Pulse en Boss Trophy. Laden na hatches-draw.js, voor smooth.js. Tekent alleen. */
+/* VECTOR BASTION - beeld bij field-perks.js: de groene rand van een veldperk, de tweede klap van een charge, Shatter, Panic Pulse en Boss Trophy. Laden na scavenger-draw.js, voor smooth.js. Tekent alleen. */
 (() => {
   const TAU = Math.PI * 2, { G, OP, FP, BT } = LK, { POP, poly, line, fill, pop } = BT.d, GR = '#8dffb8', K = FP.K;
   const st = document.createElement('style'); st.textContent = `.perk.fp { box-shadow: inset 0 0 0 1.5px ${GR}; } .perk.fp b { color: ${GR}; } .perks:not(.route) > div:not(.intro) { width: 100%; }`; document.head.appendChild(st);

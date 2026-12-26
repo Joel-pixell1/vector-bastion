@@ -54,8 +54,8 @@ OP.title=r=>{const o=r.op;return !o?'':[o.m!=='std'&&OP.M[o.m].n,o.a!=='grid'&&O
 const M0=[25,50,75,100,150,200,250,300,400,500,650,800,1000];
 OP.goal=i=>i<M0.length?M0[i]:1000+250*(i-M0.length+1);
 OP.marks=(k,id)=>{if(id===DEF[k])return 0;const d=(st().rec||{})[k+'.'+id]||0;let i=0;while(d>=OP.goal(i))i++;return i;};
-OP.GONE=['garrison'];     /* modi die eruit zijn: hun marks blijven tellen */
-OP.total=()=>{let n=0;for(const id of OP.GONE)n+=OP.marks('m',id);for(const k in SETS)for(const id in SETS[k])n+=OP.marks(k,id);return n;};
+OP.GONE=[['m','garrison'],['m','rover'],['m','deflect'],['m','shuffle'],['a','yard'],['a','bay']];     /* modi en gebieden die eruit zijn: hun marks blijven tellen */
+OP.total=()=>{let n=0;for(const [k,id] of OP.GONE)n+=OP.marks(k,id);for(const k in SETS)for(const id in SETS[k])n+=OP.marks(k,id);return n;};
 OP.power=n=>Math.min(n,K.full)+Math.max(0,n-K.full)*K.rest;
 OP.depth=(r,w)=>w+K.TIER*(r.tier-1);
 {const f=G.onWave;G.onWave=function(r,w){
@@ -76,7 +76,7 @@ OP.depth=(r,w)=>w+K.TIER*(r.tier-1);
   if(OP.M[o.m].heal){s.regen=0;s.steal=0;s.wallR=0;}const t=OP.T[o.t];if(t&&t.stats)t.stats(s,run);return s;};}
 {const f=G.newRun;G.newRun=function(...a){const r=f(...a);if(OP.own(r))r.best0=st().best[r.op.m+'.'+r.tier]||0;return r;};}
 {const f=G.snap;G.snap=r=>{const o=f(r);if(r.op)o.op={m:r.op.m,a:r.op.a,t:r.op.t,x:OP.keep?OP.keep(r):undefined};return o;};}
-{const f=G.resume;G.resume=o=>{const q=o.op;OP.force=q&&OP.M[q.m]&&OP.A[q.a]&&OP.T[q.t]?{m:q.m,a:q.a,t:q.t}:{...DEF};let r;try{r=f(o);}finally{OP.force=null;}if(q&&q.x&&OP.back)OP.back(r,q.x);return r;};}
+{const f=G.resume;G.resume=o=>{const q=o.op;OP.force=q&&OP.M[q.m]&&OP.T[q.t]?{m:q.m,a:OP.A[q.a]?q.a:DEF.a,t:q.t}:{...DEF};let r;try{r=f(o);}finally{OP.force=null;}if(q&&q.x&&OP.back)OP.back(r,q.x);return r;};}
 
 /* ---------- HULP ---------- */
 const fx=o=>{if(!G.fx)return;if(OP.fx.length>40)OP.fx.shift();OP.fx.push(o);};

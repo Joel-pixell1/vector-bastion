@@ -1,4 +1,4 @@
-/* VECTOR BASTION - Field Perks: perks die niet een getal verhogen, maar iets op het veld veranderen. Laden na hatches.js. Alleen regels; beeld in field-perks-draw.js.
+/* VECTOR BASTION - Field Perks: perks die niet een getal verhogen, maar iets op het veld veranderen. Laden na scavenger.js. Alleen regels; beeld in field-perks-draw.js.
    Bij elke perkkeuze komt er een kaart bij met zo'n perk (zolang er een past). Hij komt erbij en vervangt niets: anders kwam Damage of Coins minder vaak langs en verdiende je 10% minder.
    Niet in uitdagingen en Pack Battles. Opslag: gewoon in r.perks. ALLE sterktes staan in FP.K. */
 (function(root){

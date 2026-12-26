@@ -1,4 +1,4 @@
-/* VECTOR BASTION - beeld bij scavenger.js: Scavenger, Sweeper en Splicer. Laden na tug-draw.js, voor smooth.js. Tekent alleen. */
+/* VECTOR BASTION - beeld bij scavenger.js: Scavenger, Sweeper en Splicer. Laden na grapnel-draw.js, voor smooth.js. Tekent alleen. */
 (() => {
   const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, { BT, SC, OP } = LK, { ART, COL, SIDES, POP, poly, path, line, fill, pop } = BT.d, K = SC.K;
   Object.assign(COL, { scavenger: ['#d6b26a', '#17120a', '#fff3d6'], sweeper: ['#ff7fb0', '#1a0b12', '#ffe3ee'], splicer: ['#7fe6d8', '#0a1615', '#e2fffb'] }); Object.assign(SIDES, { scavenger: 6, sweeper: 4, splicer: 4 });
