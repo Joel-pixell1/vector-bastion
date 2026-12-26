@@ -22,7 +22,7 @@ SV.of=(r,w=r.wave)=>{if(r.trial||w<12)return null;const z=EV.salt(r)%97,T=Math.f
   if(w%10!==at)return null;
   if(fresh)return fresh;if(hash(T+.5,z)>K.p)return null;return l[(T+Math.floor(z))%l.length];};
 const TT=new Map(),paid=(T,m,lo)=>{let a=TT.get(T);if(!a)TT.set(T,a={});return a[m]||(a[m]={...T,cash:T.cash*(m>1?1+(m-1)*.5:1),coin:Math.max(T.coin,lo||0)*m});};
-const SKIP={mini:1,saboteur:1,half:1,node:1,mirror:1,swarm:1};
+const SKIP={mini:1,half:1,node:1,mirror:1,swarm:1};
 const fits=e=>!e.dead&&e.bt&&!e.T.boss&&!e.T.sub&&!SKIP[e.k]&&!e.evt&&!e.gid&&!e.elt&&!OP.x.flies(e);
 function open(r){const k=SV.of(r),p=r.bt&&r.bt.p;r.sv={w:r.wave,k:null,id:r.id,n:0,i:0};if(!k||p&&(p.tac||p.boss||p.swarm))return;const q=N[k],s=r.sv;s.k=k;seen()['sv_'+k]=1;
   if(q.mix){r.mix=q.mix;r.mixS=q.mix.reduce((a,m)=>a+m[1],0);if(p&&!p.ga&&!p.flow)r.bt.p={...p,k:'front',ga:[p.A,p.A+.12,p.A-.12]};}

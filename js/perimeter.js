@@ -3,7 +3,7 @@
    Een klik op een post zet er een schild op en herstelt een deel. Stand: r.op.pm = [{h: leven 0..1, n: rang 1..5, s: schild nog, c: wachttijd, cd: tot het volgende schot}]. */
 (function(root){
 'use strict';
-const LK=root.LK,G=LK.G,OP=LK.OP,TR=LK.TR,X=LK.BT.x,PM=LK.PM={},{fx,adiff,flies,free}=OP.x,TAU=Math.PI*2;
+const LK=root.LK,G=LK.G,OP=LK.OP,X=LK.BT.x,PM=LK.PM={},{fx,adiff,flies,free}=OP.x,TAU=Math.PI*2;
 const K=PM.K={n:4,at:.68,wide:.62,bend:1.1,near:30,size:5,hp:.55,low:.003,boss:.22,part:.05,rank:.012,max:5,rate:1.25,reach:.46,coin:.06,shield:5,wait:20,fix:.3};
 /* at = plek als deel van het bereik; wide = hoek waarin vijanden naar een post trekken; hp = sterkte als deel van je health; low = minste slijtage per vijand per seconde; boss = schade per seconde van een boss die langsloopt; part/rank = deel van de schade van de toren per post, en erbij per rang; coin = per post die staat */
 OP.M.perimeter={id:'perimeter',n:'Perimeter',lv:21,c:'#7de8c8',i:'wall',wk:LK.PC.K.week+1,d:'Four posts around your tower stop enemies and fire at them. Each one still standing pays 6% more coins. When a boss falls they rank up. Tap a post to shield it.',s:'Hold your posts',coin:.86,mod:{eHp:1.2,eAtk:1.15}};
@@ -24,7 +24,7 @@ const out=e=>e.dead||e.gh>0||e.po>0||e.evt||e.gid||e.rd!==undefined||flies(e);
     if(Math.abs(s)>c*.75){X.turn(e,e.a-Math.sign(w)*Math.min(Math.abs(w),K.bend*dt*(e.sp||0)/R));}
     if(Math.abs(s)<c){const q=R+Math.sqrt(c*c-s*s)*.95;if(e.d<=q){e.d=q;X.turn(e,e.a);hurt(r,i,Math.max(K.low,e.atk/(r.s.hp*K.hp))*dt);}}}
   /* de posten schieten op wie het dichtst bij ze is */
-  const hit=TR.base(r)/K.rate,D=r.s.range*K.reach;for(let i=0;i<K.n;i++){const p=l[i];if(!(p.h>0))continue;p.cd-=dt;if(p.cd>0)continue;const q=PM.at(r,i);let b=null,bd=D*D;for(const e of r.e){if(e.dead||e.gh>0||e.po>0||e.late&&e!==r.tgt||e.d>r.s.range)continue;const v=(e.x-q.x)**2+(e.y-q.y)**2;if(v<bd){bd=v;b=e;}}
+  const s=r.s,hit=s.dmg*(1+s.critC*(s.critD-1))*s.aspd/K.rate,D=r.s.range*K.reach;for(let i=0;i<K.n;i++){const p=l[i];if(!(p.h>0))continue;p.cd-=dt;if(p.cd>0)continue;const q=PM.at(r,i);let b=null,bd=D*D;for(const e of r.e){if(e.dead||e.gh>0||e.po>0||e.late&&e!==r.tgt||e.d>r.s.range)continue;const v=(e.x-q.x)**2+(e.y-q.y)**2;if(v<bd){bd=v;b=e;}}
     if(!b){p.cd=.15;continue;}p.cd=1/K.rate;p.f=Math.atan2(b.y-q.y,b.x-q.x);fx({k:'pmshot',i,x:q.x,y:q.y,x2:b.x,y2:b.y});G.hurt(r,b,hit*(K.part+K.rank*(p.n-1)),'twr');if(r.over)return;}};}
 {const f=G.onKill;G.onKill=(r,e,src)=>{if(f)f(r,e,src);if(!on(r)||r.over||!e.T.boss)return;let u=0;for(const p of st(r)){if(p.h>0){if(p.n<K.max){p.n++;u++;}p.h=1;}else{p.h=1;p.n=Math.max(1,p.n-1);p.s=K.shield;}}r.dirty=true;fx({k:'pmrank',n:u});};}
 {const f=OP.keep;OP.keep=r=>{const o=f(r);return on(r)&&r.op.pm?{...o,pm:r.op.pm.map(p=>[+p.h.toFixed(3),p.n,Math.max(0,+p.c.toFixed(1))])}:o;};}

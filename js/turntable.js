@@ -1,6 +1,6 @@
 /* VECTOR BASTION - het gebied Turntable: twee draaiende ringen in de vloer om de toren. Laden na clamp.js. Alleen regels; beeld in turntable-draw.js.
    Een ring voert iedereen die erop loopt mee opzij. Op elke ring staan twee Grinders: wie er doorheen gevoerd wordt raakt een deel van zijn leven kwijt. Een klik op een Grinder draait zijn ring om.
-   Vliegers, bosses en events staan erboven. De turrets staan op de vaste strook tussen de ringen. Eigen vijand: Wedge, de ring waar hij op staat staat stil. Eigen event: Seizer, beide ringen staan stil; versla je hem, dan draaien ze een tijd drie keer zo snel.
+   Vliegers, bosses en events staan erboven. Eigen vijand: Wedge, de ring waar hij op staat staat stil. Eigen event: Seizer, beide ringen staan stil; versla je hem, dan draaien ze een tijd drie keer zo snel.
    Stand: r.op.tt = {u: [draaiing buiten, binnen], b: [richting], c: [seconden tot hij weer om kan], s: [staat stil]}. Ring 0 = buiten, 1 = binnen. */
 (function(root){
 'use strict';

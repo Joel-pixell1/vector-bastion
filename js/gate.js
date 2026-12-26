@@ -1,4 +1,4 @@
-/* VECTOR BASTION - het gebied Turning Gate: een langzaam draaiende ring om de toren met twee openingen. Laden na garrison.js. Alleen regels; beeld in gate-draw.js.
+/* VECTOR BASTION - het gebied Turning Gate: een langzaam draaiende ring om de toren met twee openingen. Laden na howitzer.js. Alleen regels; beeld in gate-draw.js.
    Vijanden kunnen de ring alleen door een opening voorbij. Wie ernaast uitkomt, loopt langs de ring naar de dichtstbijzijnde opening, dus daar komt iedereen bij elkaar.
    Bosses, vliegers en events storen zich er niet aan. Wie te lang wacht, breekt erdoor. Eigen vijand: Breacher. Eigen event: Gate Drill.
    Stand: r.op.tg = {a: hoek van de ring, h: [{a, t}] tijdelijke gaten}. */
@@ -13,7 +13,7 @@ OP.breach=(r,a)=>{const h=r.op.tg&&r.op.tg.h;if(!h)return;if(h.length>=P.hole.ma
 OP.AR.gate={step(r,dt){const o=r.op,t=o.tg||(o.tg={a:G.rnd()*TAU,h:[]}),R=OP.gateR(r);
   if(o.dr>0)o.dr-=dt;t.a=(t.a+P.spin*(o.dr>0?P.drill.spin:1)*dt)%TAU;for(let i=t.h.length-1;i>=0;i--)if((t.h[i].t-=dt)<=0)t.h.splice(i,1);
   const L=OP.gates(o);
-  for(const e of r.e){if(e.dead||e.T.boss||e.evt||e.gh>0||e.po>0||flies(e)||e.k==='saboteur')continue;const q=R+e.sz*.45;
+  for(const e of r.e){if(e.dead||e.T.boss||e.evt||e.gh>0||e.po>0||flies(e))continue;const q=R+e.sz*.45;
     if(e.d>q+4)e.gin=0;if(e.gin||e.d>q)continue;
     /* er al ver binnen (portaal, val): dan hoort hij binnen */
     if(e.d<R-5){e.gin=1;continue;}

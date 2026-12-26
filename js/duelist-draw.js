@@ -24,7 +24,6 @@
   POP.duhit = (g, f, k, z) => { const e = 1 - (1 - k) ** 2; poly(g, 8, 8 + 20 * e, TAU / 16, f.x * z, f.y * z); line(g, f.c, 2.6 * (1 - k) + .3, .85 * (1 - k)); };
   POP.dumiss = (g, f, k, z) => { const e = 1 - (1 - k) ** 2; for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + .2, q = (3 + 9 * e) * z; g.beginPath(); g.moveTo(f.x * z + C(a) * q * .55, f.y * z + S(a) * q * .55); g.lineTo(f.x * z + C(a) * q, f.y * z + S(a) * q); line(g, f.c, 2.6 * (1 - k) + .3, .9 * (1 - k)); } };
   { const f = OP.show; OP.show = (o, now, at) => { if (o.k === 'duhit') { pop({ k: 'duhit', x: o.x, y: o.y, c: o.by ? MINE : c0, l: .35 }); if (!LK.quiet && LK.snd && !o.by) LK.snd('tab'); } else if (o.k === 'dumiss') { pop({ k: 'dumiss', x: o.x, y: o.y, c: MINE, l: .6 }); push(o.x, o.y, .8, MINE, 55); BT.api.note('Stunned', '', MINE); if (!LK.quiet && LK.snd) LK.snd('epic'); } else if (f) f(o, now, at); }; }
-  /* op window: dan gaat hij voor de turrets, die op document luisteren */
   window.addEventListener('click', ev => { const r = G.run; if (ev.target.id !== 'cv' || !r || r.over || !LK.ui || LK.ui.scr !== 'battle') return; if (!DUEL.ball(r)) return;
     const b = ev.target.getBoundingClientRect(), z = Math.min(b.width, b.height) * .43 / r.s.range; const x = (ev.clientX - b.left - b.width / 2) / z, y = (ev.clientY - b.top - b.height / 2) / z, o = DUEL.ball(r, x, y); if (Math.hypot(o.b.x - x, o.b.y - y) * z > 34) return;
     if (DUEL.tap(r, x, y)) { ev.stopPropagation(); ev.preventDefault(); if (!LK.quiet && LK.snd) LK.snd('good'); } }, true);

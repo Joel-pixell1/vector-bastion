@@ -7,7 +7,6 @@ window.LKUI = window.LKUI || {};
     /* modi */
     fission: { f: 'M10 4L4 7.500v9L10 20zM14 4l6 3.500v9L14 20z', s: 'M10 4L4 7.500v9L10 20zM14 4l6 3.500v9L14 20z' },
     deflect: { f: 'M12 9l3 1.700v3.500L12 16l-3-1.800v-3.500z', s: 'M12 9l3 1.700v3.500L12 16l-3-1.800v-3.500zM4 9l4-5.500h8L20 9' },
-    garrison: { f: 'M6 11h12v9H6z', s: 'M6 11h12v9H6zM12 11V3M8.500 3h7M3 20h18' },
     stronghold: { f: 'M5 9h14v11H5z', s: 'M5 20V5h3v3h2.500V5h3v3H16V5h3v15zM10 20v-6h4v6' },
     shuffle: { f: 'M9.500 9.500h5v5h-5z', s: 'M9.500 9.500h5v5h-5zM4 10V4h10M11 1l3 3-3 3M20 14v6H10M13 23l-3-3 3-3' },
     // stats: attack

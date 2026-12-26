@@ -1,4 +1,4 @@
-/* VECTOR BASTION - de modus Rover: de speler stuurt een gepantserd voertuig over het veld. Laden na turret-forms.js. Alleen regels; beeld en besturing in rover-draw.js.
+/* VECTOR BASTION - de modus Rover: de speler stuurt een gepantserd voertuig over het veld. Laden na collapse.js. Alleen regels; beeld en besturing in rover-draw.js.
    Klik op een lege plek en hij rijdt erheen, klik op een vijand en hij gaat erachteraan. Zonder opdracht zoekt hij na een tijdje zelf werk, dicht bij de toren.
    Zijn schoten groeien mee met de toren; zijn leven is een deel (0..1), want wie hem raakt haalt er per seconde een vast stuk af. Kapot: hij komt na een tijdje terug bij de toren. Stand in r.op.rov. */
 (function(root){
@@ -34,9 +34,9 @@ const drive=(r,q,x,y,dt)=>{[x,y]=clamp(r,x,y);const D=Math.hypot(x-q.x,y-q.y);if
   const s=r.s,d=(s.dmg/K.tower*(1+s.critC*(s.critD-1))*s.aspd*K.part+(r.wd||0)*K.arm)/K.rate,x=b.x,y=b.y;fx({k:'rovgun',x:q.x,y:q.y,x2:x,y2:y});G.hurt(r,b,d,'twr');
   for(const e of r.e.slice()){if(e===b||!ok(r,e)||e.late)continue;const w=K.splash+e.sz*.5;if((e.x-x)**2+(e.y-y)**2<w*w){G.hurt(r,e,d*K.edge,'twr');if(r.over)return;}}
 };}
-/* turrets.js meet wat het wapen echt doet, maar alleen met turrets erbij; hier ook zonder */
-{const f=G.hurt;G.hurt=(r,e,d,k,...a)=>{if(k!=='weapon'||r.tu||!on(r))return f(r,e,d,k,...a);const h=e.hp,o=f(r,e,d,k,...a);r.wq=(r.wq||0)+Math.max(0,h-Math.max(0,e.hp));return o;};}
-{const f=G.step;G.step=function(r,dt){if(on(r)&&!r.tu&&!r.over){r.wd=(r.wd||0)*Math.exp(-dt/8)+(r.wq||0)/8;r.wq=0;}f(r,dt);};}
+/* wat het speciale wapen de laatste seconden echt deed telt mee */
+{const f=G.hurt;G.hurt=(r,e,d,k,...a)=>{if(k!=='weapon'||!on(r))return f(r,e,d,k,...a);const h=e.hp,o=f(r,e,d,k,...a);r.wq=(r.wq||0)+Math.max(0,h-Math.max(0,e.hp));return o;};}
+{const f=G.step;G.step=function(r,dt){if(on(r)&&!r.over){r.wd=(r.wd||0)*Math.exp(-dt/8)+(r.wq||0)/8;r.wq=0;}f(r,dt);};}
 {const f=OP.keep;OP.keep=r=>{const o=f(r),q=on(r)&&r.op.rov;return q?{...o,rov:[+q.x.toFixed(1),+q.y.toFixed(1),+q.hp.toFixed(2),+(q.down||0).toFixed(1)]}:o;};}
 {const f=OP.back;OP.back=(r,x)=>{f(r,x);const v=x.rov;if(on(r)&&Array.isArray(v)&&v.every(Number.isFinite)){const q=r.op.rov=fresh();[q.x,q.y]=clamp(r,v[0],v[1]);q.hp=Math.max(.05,Math.min(1,v[2]));q.down=Math.max(0,Math.min(K.back,v[3]));}};}
 if(typeof module!=='undefined'&&module.exports)module.exports=RV;

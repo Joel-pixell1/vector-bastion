@@ -1,4 +1,4 @@
-/* VECTOR BASTION - beeld en besturing bij rover.js. Laden na turret-forms-draw.js. */
+/* VECTOR BASTION - beeld en besturing bij rover.js. Laden na collapse-draw.js. */
 (() => {
   const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, { G, OP, RV } = LK, { path, poly, line, fill, pop, POP } = LK.BT.d, c0 = '#7dffcf', W = '#eafff7', INK = '#08130f'; let ha = 0, ga = 0, tr = 0, kick = 0, last = null;
   const live = () => { const r = G.run; return RV.on(r) && !r.over && LK.ui && LK.ui.scr === 'battle' ? r : null; };

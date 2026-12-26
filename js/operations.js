@@ -54,7 +54,8 @@ OP.title=r=>{const o=r.op;return !o?'':[o.m!=='std'&&OP.M[o.m].n,o.a!=='grid'&&O
 const M0=[25,50,75,100,150,200,250,300,400,500,650,800,1000];
 OP.goal=i=>i<M0.length?M0[i]:1000+250*(i-M0.length+1);
 OP.marks=(k,id)=>{if(id===DEF[k])return 0;const d=(st().rec||{})[k+'.'+id]||0;let i=0;while(d>=OP.goal(i))i++;return i;};
-OP.total=()=>{let n=0;for(const k in SETS)for(const id in SETS[k])n+=OP.marks(k,id);return n;};
+OP.GONE=['garrison'];     /* modi die eruit zijn: hun marks blijven tellen */
+OP.total=()=>{let n=0;for(const id of OP.GONE)n+=OP.marks('m',id);for(const k in SETS)for(const id in SETS[k])n+=OP.marks(k,id);return n;};
 OP.power=n=>Math.min(n,K.full)+Math.max(0,n-K.full)*K.rest;
 OP.depth=(r,w)=>w+K.TIER*(r.tier-1);
 {const f=G.onWave;G.onWave=function(r,w){

@@ -1,4 +1,4 @@
-/* VECTOR BASTION - de modus Deflector, open vanaf level 10: een boog die om de toren draait en alles terugslaat wat hij raakt. Laden na piercer.js. Alleen regels; beeld en besturing in deflector-draw.js.
+/* VECTOR BASTION - de modus Deflector, open vanaf level 10: een boog die om de toren draait en alles terugslaat wat hij raakt. Laden na bumpers.js. Alleen regels; beeld en besturing in deflector-draw.js.
    De speler stuurt hem met muis of vinger (DF.aim); zonder besturing draait hij zelf naar de dichtstbijzijnde vijand, maar langzamer. Hij houdt ook schoten tegen. Bosses en zware vijanden voelen hem, maar vliegen niet weg.
    Stand: r.op.df = {a: hoek, w: waar hij heen moet, m: seconden besturing over, h: 1 na een klap, loopt terug naar 0}. */
 (function(root){

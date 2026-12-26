@@ -122,15 +122,16 @@ D.tierHp=t=>Math.pow(60,t-1)*Math.pow(1.1,tq(t));
 D.tierAtk=t=>Math.pow(D.TA,t-1)*Math.pow(D.TA2,tq(t));
 D.tierCoin=t=>Math.pow(2.1,t-1);
 D.tierNeed=t=>90+10*t;               /* golf op vorige tier om de volgende te openen */
-D.waveHp=w=>7*(1+.12*w)*Math.pow(1.026,w)*(w>600?Math.pow(1.022,w-600):1);
-D.waveAtk=w=>5*(1+.07*w)*Math.pow(1.023,w)*(w>600?Math.pow(1.022,w-600):1);
+/* 26 december: vijanden 15% minder leven en 10% minder schade, coins +10% en bosses in tier 1 en 2 nog eens 15% minder leven en schade (D.BE), omdat Core Burst, Charges, turrets en de andere hulp eruit zijn */
+D.waveHp=w=>5.95*(1+.12*w)*Math.pow(1.026,w)*(w>600?Math.pow(1.022,w-600):1);
+D.waveAtk=w=>4.5*(1+.07*w)*Math.pow(1.023,w)*(w>600?Math.pow(1.022,w-600):1);
 /* begin: in tier 1 groeien vijanden per golf harder, zodat upgraden kiezen is; loopt af tot niets in tier 4 en hoger */
 D.EH=.11;D.EA=.11;D.EW=120;D.EWA=60;D.EC=.7;D.B0=.2;D.BW=250;D.BT=2.6;D.SCAR=.1;D.SCAR0=.07;D.SCARX=.6;   /* SCAR: een Titan die jou verslaat houdt een deel van zijn schade voor het volgende gevecht */
 D.early=(w,t,a)=>t>3?1:Math.pow(1+Math.min(w,a===D.EA?D.EWA:D.EW)*a,1-(t-1)/3);
-D.S0=.12;D.SW=300;
-D.soft=(k,t,w)=>t===1?Math.min(1,D.B0+w/D.BW)*(k==='titan'?D.BT:1):k==='titan'?Math.min(1,D.S0+w/D.SW):Math.min(1,.6+w/100);
+D.S0=.12;D.SW=300;D.BE=.85;
+D.soft=(k,t,w)=>(t<3?D.BE:1)*(t===1?Math.min(1,D.B0+w/D.BW)*(k==='titan'?D.BT:1):k==='titan'?Math.min(1,D.S0+w/D.SW):Math.min(1,.6+w/100));
 /* coins: de standaardvijand geeft niets, alle andere en bosses wel (KC), en elke gehaalde golf betaalt (WC) */
-D.KC=.5;D.WC=1;D.waveCoin=(w,t)=>D.WC*(1+w*.012)*D.tierCoin(t);
+D.KC=.55;D.WC=1.1;D.waveCoin=(w,t)=>D.WC*(1+w*.012)*D.tierCoin(t);
 D.WAVE_T=16; D.WAVE_CD=4;
 D.MILE=[10,25,50,75,100,150,200,300,400,500,650,800,1000,1250,1500,2000,2500,3000];
 D.mileW=i=>i<D.MILE.length?D.MILE[i]:3000+500*(i-D.MILE.length+1);

@@ -1,4 +1,4 @@
-/* VECTOR BASTION - beeld en besturing bij deflector.js: de boog in vijf rechte platen op zijn baan. Laden na piercer-draw.js, voor smooth.js. */
+/* VECTOR BASTION - beeld en besturing bij deflector.js: de boog in vijf rechte platen op zijn baan. Laden na bumpers-draw.js, voor smooth.js. */
 (() => {
   const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, { G, OP, DF } = LK, { path, line, fill, poly, pop, POP } = LK.BT.d, K = DF.K, A = '#7dc8ff', W = '#eef8ff', INK = '#0b121b', N = 5;
   /* slepen met een vinger mag de pagina niet verschuiven */

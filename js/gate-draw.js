@@ -1,4 +1,4 @@
-/* VECTOR BASTION - beeld bij gate.js: de ring, de openingen, Breacher en Gate Drill. Laden na saboteur-draw.js, voor ui.js. */
+/* VECTOR BASTION - beeld bij gate.js: de ring, de openingen, Breacher en Gate Drill. Laden na pacts-draw.js, voor ui.js. */
 (() => {
   const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, { G, BT, OP } = LK, { ART, COL, SIDES, poly, path, line, fill, push } = BT.d, P = OP.P.gate, c = '#7ee0b8', INK = '#0a0f17';
   COL.breacher = ['#c9ff8a', '#121a0a', '#f4ffe4']; SIDES.breacher = 4;

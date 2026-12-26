@@ -1,4 +1,4 @@
-/* VECTOR BASTION - de modus Collapse: een veld sluit zich langzaam om de toren. Laden na turrets-more.js. Alleen regels; beeld in collapse-draw.js.
+/* VECTOR BASTION - de modus Collapse: een veld sluit zich langzaam om de toren. Laden na serpent.js. Alleen regels; beeld in collapse-draw.js.
    Elke vernietigde vijand duwt het terug, een hele wave samen net zoveel als het in een wave dichttrekt; bosses duwen veel verder. Vijanden buiten de ring nemen minder schade.
    Ligt de ring om de toren zelf, dan kost dat steeds meer health tot je hem weer weg duwt. Loopt in speltijd. Stand: r.op.clp = 1 (rand van het bereik) tot 0 (toren). */
 (function(root){
