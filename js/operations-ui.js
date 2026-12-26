@@ -3,10 +3,10 @@
 (() => {
   'use strict';
   const { G, OP } = LK, I = n => LKUI.icon(n), pc = v => (v > 0 ? '+' : '\u2212') + Math.round(Math.abs(v) * 1000) / 10 + '%', PART = [['m', 'Mode'], ['a', 'Battlefield'], ['t', 'Tower'], ['b', 'Core Burst'], ['c', 'Charge']], WK = () => LK.WK;
-  const list = k => { const l = Object.values(OP.SETS[k] || {}); return k === 't' ? l.sort((a, b) => (a.marks || 0) - (b.marks || 0)) : l; }, icon = k => k === 'm' || k === 'b' || k === 'c';
+  const list = k => { const l = Object.values(OP.SETS[k] || {}); return k === 't' ? l.sort((a, b) => (a.marks || 0) - (b.marks || 0)) : l.sort((a, b) => (a.lv || 0) - (b.lv || 0)); }, icon = k => k === 'm' || k === 'b' || k === 'c';
   const need = q => q.marks ? `${q.marks} marks` : `Level ${q.lv}`;
   let open = null;
-  /* nog dichte onderdelen: alleen de eerstvolgende twee, de rest volgt vanzelf */
+  /* op volgorde van level. Nog dichte onderdelen: alleen de eerstvolgende twee, de rest volgt vanzelf */
   const shown = k => { let n = 0; return list(k).filter(q => OP.open(k, q.id) || n++ < 2); };
   const pic = (k, q) => icon(k) ? I(q.i) : `<canvas data-opcv="${k}.${q.id}"></canvas>`;
   const info = (k, q) => { const rec = (G.S.op.rec || {})[k + '.' + q.id] || 0, i = OP.marks(k, q.id); return `${q.d}${q.coin && q.coin !== 1 ? ` <em>Coins ${pc(q.coin - 1)}</em>` : ''}${q.id === OP.DEF[k] || k === 'b' || k === 'c' ? '' : ` <span class="opm">${i ? `${i} mark${i > 1 ? 's' : ''}, next at depth ${OP.goal(i)}` : `First mark at depth ${OP.goal(0)}`}${rec ? `. Deepest ${rec}` : ''}</span>`}`; };
