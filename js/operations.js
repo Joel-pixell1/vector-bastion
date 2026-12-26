@@ -63,7 +63,7 @@ OP.depth=(r,w)=>w+K.TIER*(r.tier-1);
   const d=OP.depth(r,w);let up=0;
   for(const k in DEF){const id=r.op[k];if(id===DEF[k]||k==='b'||k==='c'||k==='wi'||k==='a'&&r.op.v)continue;const q=k+'.'+id,a=OP.marks(k,id);if(d>(s.rec[q]||0))s.rec[q]=d;const b=OP.marks(k,id);if(b>a){up=1;{const t=OP.total();G.emit('mark',{k,id,n:b,add:b-a,p:OP.power(t)-OP.power(t-b+a)});}}}
   if(up)G.recalc();return o;};}
-{const f=G.opens;G.opens=l=>f(l).concat(...[['m','mode'],['a','area']].map(([k,t])=>Object.values(SETS[k]).filter(q=>q.lv===l&&l>1&&l!==K.lv).map(q=>({n:q.n+' '+t,d:q.d,i:q.i||'range'}))));}
+{const f=G.opens;G.opens=l=>f(l).concat(...[['m','mode'],['a','area']].map(([k,t])=>Object.values(SETS[k]).filter(q=>q.lv===l&&l>1&&l!==K.lv).map(q=>({n:q.n+' '+t,d:q.d+(l<K.lv?' Choose it on the home screen, under Loadout.':''),i:q.i||'range'}))));}
 
 /* ---------- EFFECTEN ---------- */
 {const f=G.mods;G.mods=function(run){

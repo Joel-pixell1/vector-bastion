@@ -34,7 +34,7 @@
       else if (k === 'wi') { g.rotate(-Math.PI / 4); LK.WM.ship(g, id, R * .5, OP.W[id].c, .4, 0); g.globalAlpha = 1; }
       else LKUI.drawTower(g, 0, 0, R * .62, 0, 0, id); } }
   /* knop op het startscherm en in de vensters: wat er nu gekozen is */
-  LKUI.opsBtn = () => { if (early()) { const k = PART.filter(p => some(p[0])), q = OP.SETS[k[0][0]][OP.pick()[k[0][0]]]; return `<button class="opb" style="--c:${q.c}" data-act="ops">${icon(k[0][0]) ? I(q.i) : I('targets')}<span><small>Loadout</small><b>${q.n}</b></span>${I('right')}</button>`; } if (!OP.has()) return ''; const o = OP.pick(), q = OP.M[o.m], t = OP.title({ op: o }); return `<button class="opb" style="--c:${q.c}" data-act="ops">${I(q.i)}<span><small>Operations</small><b>${t || 'Standard'}</b></span>${I('right')}</button>`; };
+  LKUI.opsBtn = () => { if (early()) { const o = OP.pick(), l = PART.map(p => p[0]).filter(some), k = l.find(k => o[k] !== OP.DEF[k]) || l[0], q = OP.SETS[k][o[k]], t = l.filter(k => o[k] !== OP.DEF[k]).map(k => OP.SETS[k][o[k]].n).join(' \u00b7 '); return `<button class="opb" style="--c:${q.c}" data-act="ops">${icon(k) ? I(q.i) : I('targets')}<span><small>Loadout</small><b>${t || q.n}</b></span>${I('right')}</button>`; } if (!OP.has()) return ''; const o = OP.pick(), q = OP.M[o.m], t = OP.title({ op: o }); return `<button class="opb" style="--c:${q.c}" data-act="ops">${I(q.i)}<span><small>Operations</small><b>${t || 'Standard'}</b></span>${I('right')}</button>`; };
   LKUI.opsLabel = r => r.op ? OP.title(r) : '';
   /* de regel naast de wave: op een smal scherm alleen wat past, de rest als aantal; alles staat bij Battle info */
   const small = window.matchMedia('(max-width: 520px)');

@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 76, t: 'New mode: Fission', l: ['Opens at level 6. Enemies break into two halves, and a half left alone grows back.'] },
     { n: 75, t: 'Loadout', l: ['Choose your charge from level 9, on the home screen.'] },
     { n: 74, t: 'New charge: Volt', l: ['Opens at level 9. Lightning that jumps between up to eight enemies.'] },
     { n: 73, t: 'New Core Burst: Sweep', l: ['Opens at 2 marks. Two beams circle your tower and hit everything in range.'] },
