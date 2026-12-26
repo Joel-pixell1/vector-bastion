@@ -17,7 +17,7 @@ const K=OP.K={lv:11,TIER:100,           /* vanaf level 11; een hogere tier telt 
 OP.M={
  std:{n:'Standard',lv:1,c:'#62c9f2',i:'battle',d:'The normal battle. Your tier goes up here.',s:'Tier progress'},
  onslaught:{n:'Onslaught',lv:11,c:'#ff7d95',i:'multishot',d:'Almost twice as many enemies, each a little weaker.',s:'More enemies',coin:.9,many:1.8,mod:{eHp:.88,eAtk:.85}},
- bossrush:{n:'Boss Rush',lv:13,c:'#ff3d5a',i:'boss',d:'A boss every third wave. Fewer enemies in between.',s:'Many bosses',coin:1.3,many:.5,boss:3},
+ bossrush:{n:'Boss Rush',lv:13,c:'#ff3d5a',i:'crown',d:'A boss every third wave. Fewer enemies in between.',s:'Many bosses',coin:1.3,many:.5,boss:3},
  draft:{n:'Draft',lv:16,c:'#c79bff',i:'blessing',d:'You cannot buy upgrades. Every wave you choose one of three, and all your cash goes into it.',s:'Choose upgrades',coin:1.35},
  attrition:{n:'Attrition',lv:19,c:'#ffb347',i:'health',d:'Your tower does not repair itself. Destroying a boss restores 40% of its health.',s:'No repairs',coin:1.2,heal:.4},
  blitz:{n:'Blitz',lv:22,c:'#6dffb0',i:'speed',d:'Waves follow each other much faster and enemies move quicker.',s:'Fast waves',coin:.8,rush:.6,mod:{eSpd:1.15}}

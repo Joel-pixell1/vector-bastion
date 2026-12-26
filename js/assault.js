@@ -7,7 +7,7 @@
 const LK=root.LK,D=LK.D,G=LK.G,OP=LK.OP,BT=LK.BT,X=BT.x,A=BT.api.ACT,AS=LK.AS={},{fx}=OP.x;
 const K=AS.K={at:.84,first:2,rest:2,guns:4,every:5.5,tell:1.2,atk:1.2,cap:.05,hp:60,gun:24,more:2,grow:.1,gate:.5,wide:.34,dmg:.02,max:10,cash:26,coin:3,slide:26};
 /* at = plek als deel van het bereik; rest = waves rust na een fort; every = seconden per salvo; hp = maal een gewone vijand, per fort grow erbij, en nooit minder dan gun seconden van wat de toren nu doet (more = seconden erbij per fort); gate = deel van de vijanden door de poort; dmg = schade erbij per gesloopt fort */
-OP.M.assault={id:'assault',n:'Assault',lv:18,c:'#ff9a6b',i:'boss',wk:LK.PC.K.week+1,d:'An enemy stronghold stands at the edge of your range. Tap it to attack it. Each one you destroy gives your tower 2% more damage for this battle, up to 20%, and the next one is stronger.',s:'Destroy strongholds',coin:.9};
+OP.M.assault={id:'assault',n:'Assault',lv:18,c:'#ff9a6b',i:'stronghold',wk:LK.PC.K.week+1,d:'An enemy stronghold stands at the edge of your range. Tap it to attack it. Each one you destroy gives your tower 2% more damage for this battle, up to 20%, and the next one is stronger.',s:'Destroy strongholds',coin:.9};
 D.EN.stronghold={sides:6,no:1,nw:1,sub:1,heavy:1,atk:1,spd:0,n:'Stronghold',hp:K.hp,size:5.2,col:'#ff9a6b',cash:K.cash,coin:K.coin,d:'Sends enemies through its gate and gains a gun every wave.'};
 const on=AS.on=r=>!!(r&&r.op&&r.op.m==='assault'&&!r.trial);
 AS.of=r=>{for(const e of r.e)if(e.k==='stronghold'&&!e.dead)return e;return null;};

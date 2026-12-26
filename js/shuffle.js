@@ -7,7 +7,7 @@ const LK=root.LK,G=LK.G,OP=LK.OP,SF=LK.SF={};
 const K=SF.K={every:5,skip:['bastion','monolith']};      /* skip = Monolith groeit over een heel gevecht, dat past hier niet */
 /* alles wat torens in r.op bewaren; shuffle.test.js controleert of er iets ontbreekt */
 const OWN=SF.OWN=['f','q','t2','t3','a2','ps','bm','b2','sh','bl','mn','mw','gp','lo'];
-OP.M.shuffle={id:'shuffle',n:'Shuffle',lv:13,c:'#ff9de1',i:'spin',wk:1e9,d:'Every 5 waves your tower turns into a different special tower, even ones you have not unlocked yet. You do not choose a tower yourself.',s:'Changing towers',coin:.9};
+OP.M.shuffle={id:'shuffle',n:'Shuffle',lv:13,c:'#ff9de1',i:'shuffle',wk:1e9,d:'Every 5 waves your tower turns into a different special tower, even ones you have not unlocked yet. You do not choose a tower yourself.',s:'Changing towers',coin:.9};
 const on=SF.on=r=>!!(r&&r.op&&r.op.m==='shuffle'&&!r.trial);
 const all=()=>Object.keys(OP.T).filter(t=>!K.skip.includes(t));
 const mix=last=>{const l=all();for(let i=l.length-1;i>0;i--){const j=Math.floor(G.rnd()*(i+1));[l[i],l[j]]=[l[j],l[i]];}if(l[0]===last)l.push(l.shift());return l;};

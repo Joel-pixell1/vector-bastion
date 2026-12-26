@@ -6,7 +6,7 @@
 const LK=root.LK,D=LK.D,G=LK.G,OP=LK.OP,X=LK.BT.x,{fx}=OP.x,FS=LK.FS={};
 const K=FS.K={hp:[.1,.42,70],atk:[.2,.5],sz:.82,spd:1.1,apart:3.4,out:.6,t:4,back:1.6,near:18,max:110,cash:.5,many:[.45,1],coin:[1.55,.95],push:7};
 /* hp en atk = deel van de hele vijand per helft, van wave 1 tot wave 70 (hogere tier telt als meer waves): een toren die nog maar een ding tegelijk raakt moet het ook aankunnen; apart = zo ver gaan ze opzij, in out seconden; t = seconden tot een helft weer heel is; back = health daarna, in helften; max = meer lichamen niet; many = aantal vijanden, ook van wave 1 tot 70; coin = coins maal, omdat er in het begin minder vijanden zijn; push = zo ver vliegen de helften terug */
-OP.M.fission={id:'fission',n:'Fission',lv:6,c:'#8affc1',i:'swarm',wk:LK.PC.K.week+1,d:'Enemies break into two halves. Destroy both quickly: a half left alone grows whole again after 4 seconds.',s:'Enemies split in two',coin:1,mod:{eHp:.88}};
+OP.M.fission={id:'fission',n:'Fission',lv:6,c:'#8affc1',i:'fission',wk:LK.PC.K.week+1,d:'Enemies break into two halves. Destroy both quickly: a half left alone grows whole again after 4 seconds.',s:'Enemies split in two',coin:1,mod:{eHp:.88}};
 /* in het begin minder vijanden: elke vijand kost dan drie schoten */
 Object.defineProperty(OP.M.fission,'many',{enumerable:true,get:()=>G.run&&G.run.op?FS.part(G.run,K.many):1});
 const KIND=FS.KIND=['fisa','fisb'];

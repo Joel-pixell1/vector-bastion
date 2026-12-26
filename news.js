@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 79, t: 'New mode: Deflector', l: ['Opens at level 10. Steer a shield around your tower with your finger and throw enemies back.'] },
     { n: 78, t: 'New turret: Piercer', l: ['Opens at level 9. Fires straight through a whole row of enemies.'] },
     { n: 77, t: 'New battlefield: Bumper Yard', l: ['Opens at level 8. Six bumpers throw enemies back; tap one for a shockwave.'] },
     { n: 76, t: 'New mode: Fission', l: ['Opens at level 6. Enemies break into two halves, and a half left alone grows back.'] },
