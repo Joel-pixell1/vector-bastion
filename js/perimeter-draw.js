@@ -1,4 +1,4 @@
-/* VECTOR BASTION - beeld en bediening bij perimeter.js: de vier posten, hun rang, schild en leven. Laden na champions-draw.js, voor smooth.js. */
+/* VECTOR BASTION - beeld bij perimeter.js: de vier posten, hun rang, schild en leven. Laden na champions-draw.js, voor smooth.js. */
 (() => {
   const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, { G, OP, PM, BT } = LK, { POP, path, poly, line, fill, pop, push } = BT.d, K = PM.K, c0 = '#7de8c8', INK = '#0b1614', W = '#eafff8', kick = [0, 0, 0, 0], seen = [1, 1, 1, 1], up = [0, 0, 0, 0]; let shots = [];
   const live = () => { const r = G.run; return PM.on(r) && !r.over && LK.ui && LK.ui.scr === 'battle' ? r : null; };
@@ -32,7 +32,5 @@
     else if (o.k === 'pmshield') pop({ k: o.k, x: o.x, y: o.y, l: .5 });
     else if (o.k === 'pmrank') { up.fill(1); if (o.n) BT.fx.push({ k: 'note', t: 'Posts ranked up', s: '', c: c0 }); }
     else if (f) f(o, now, at); }; }
-  { const f = G.onWave; G.onWave = function (r, w) { const o = f(r, w); const z = G.S.btSeen || (G.S.btSeen = {}); if (w >= 2 && live() === r && !LK.botting && (z.perimeter || 0) < 2) { z.perimeter = (z.perimeter || 0) + 1; BT.fx.push({ k: 'note', t: 'Perimeter', s: 'Tap a post to shield and repair it.', c: c0 }); } return o; }; }
-  document.addEventListener('click', e => { if (e.target.id !== 'cv') return; const r = live(); if (!r) return; const b = e.target.getBoundingClientRect(), z = Math.min(b.width, b.height) * .43 / r.s.range, x = (e.clientX - b.left - b.width / 2) / z, y = (e.clientY - b.top - b.height / 2) / z, m = Math.max(K.size * 1.3, 20 / z);
-    for (let i = 0; i < K.n; i++) { const q = PM.at(r, i); if (Math.hypot(q.x - x, q.y - y) > m || !(PM.st(r)[i].h > 0)) continue; if (PM.shield(r, i)) { e.stopPropagation(); e.preventDefault(); if (!LK.quiet && LK.snd) LK.snd('tab'); } return; } }, true);
+  { const f = G.onWave; G.onWave = function (r, w) { const o = f(r, w); const z = G.S.btSeen || (G.S.btSeen = {}); if (w >= 2 && live() === r && !LK.botting && (z.perimeter || 0) < 2) { z.perimeter = (z.perimeter || 0) + 1; BT.fx.push({ k: 'note', t: 'Perimeter', s: 'Damaged posts shield themselves.', c: c0 }); } return o; }; }
 })();

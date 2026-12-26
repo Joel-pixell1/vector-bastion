@@ -7,7 +7,7 @@ const LK=root.LK,D=LK.D,G=LK.G,BT=LK.BT,LE=LK.LE,X=BT.x,{fx}=LK.OP.x,AX=LK.AX={}
 const K=AX.K={w:40,p:.05,full:60,
   tunnel:{from:.92,to:.36,v:15},rewind:{t:3,rest:4,r:26,n:14},exec:{more:2.5}};
 const N=AX.N={
- lodestar:{n:'Lodestar',at:220,hp:7,atk:1.2,spd:5,size:3.2,col:'#ffd98a',max:1,d:'Draws the fire of your tower to itself. Click another enemy to choose your own target.'},
+ lodestar:{n:'Lodestar',at:220,hp:7,atk:1.2,spd:5,size:3.2,col:'#ffd98a',max:1,d:'Draws the fire of your tower to itself.'},
  tunneler:{n:'Tunneler',at:310,hp:4.2,atk:2.6,spd:8,size:2.9,col:'#c9a27a',max:2,d:'Digs in at the edge of your range and comes up close to the tower. Nothing can hit it under the ground.'},
  rewinder:{n:'Rewinder',at:410,hp:5.5,atk:1.3,spd:6,size:3,col:'#8fb8ff',max:1,d:'Turns back time: enemies around it regain the health they had three seconds ago.'},
  executioner:{n:'Executioner',at:520,hp:7.5,atk:2.2,spd:6.5,size:3.6,col:'#ff4d6a',max:1,d:'The less health your tower has, the harder it hits.'}

@@ -13,7 +13,7 @@ const aim=(r,R)=>{if(r.tgt&&ok(r,r.tgt))return then(r.tgt,K.fly);const l=r.e.fil
   /* het midden van de groep, zolang de gekozen vijand er zelf ook in blijft */
   let x=0,y=0,m=0;for(const o of l){const R2=R+o.e.sz*.5;if((o.p.x-b.p.x)**2+(o.p.y-b.p.y)**2<R2*R2){const w=o===b?1.5:1;x+=o.p.x*w;y+=o.p.y*w;m+=w;}}return {x:x/m,y:y/m};};
 const blast=(r,x,y,R,d,sl)=>{fx({k:'howz',x,y,r:R});for(const e of r.e.slice()){if(e.dead||e.gh>0||e.po>0)continue;const m=R+e.sz*.5,q=(e.x-x)**2+(e.y-y)**2;if(q>m*m)continue;G.hurt(r,e,d*(1-(1-K.edge)*Math.sqrt(q)/m),'twr');if(sl&&!e.dead&&!e.T.boss)LK.WP.lib.slow(r,e,sl);}};
-OP.T.howitzer={id:'howitzer',n:'Howitzer',marks:7,c:'#ff9f6e',wk:K.week,d:'Fires fewer shots. Instead, shells land where most enemies are and hit everything around them. Tap an enemy to aim there.',s:'Heavy shells',
+OP.T.howitzer={id:'howitzer',n:'Howitzer',marks:7,c:'#ff9f6e',wk:K.week,d:'Fires fewer shots. Instead, shells land where most enemies are and hit everything around them.',s:'Heavy shells',
  step(r,dt){const o=r.op,c=K,f=o.f|0,R=c.r*(f===2?c.shock.r:1),L=o.sh||(o.sh=[]);r.fire+=dt*r.s.aspd*(r.rapid>0?4:1)*(c.gun-1);
   for(let i=L.length-1;i>=0;i--){const q=L[i];q.t+=dt;if(q.t<q.T)continue;L.splice(i,1);blast(r,q.x,q.y,q.r,q.d,q.sl);if(r.over)return;
     if(q.n)for(let j=0;j<q.n;j++){const a=q.a+j*TAU/q.n;L.push({x:q.x+Math.cos(a)*c.cluster.at,y:q.y+Math.sin(a)*c.cluster.at,x0:q.x,y0:q.y,t:0,T:c.cluster.t,r:c.cluster.r,d:q.d*c.cluster.part,a});}}

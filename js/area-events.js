@@ -1,6 +1,6 @@
 /* VECTOR BASTION - elk gebied heeft een eigen event. Laden na apex.js. Alleen regels; beeld in area-events-draw.js.
    Steeds een ding dat van de rand binnenkomt, zich vastzet en iets met het gebied doet zolang het staat. Vernietig je het op tijd, dan werkt het gebied een moment voor jou.
-   De toren schiet er uit zichzelf pas op als er niets anders is: de speler klikt het aan, net als bij de andere events.
+   De toren gaat er zelf achteraan als hij er goed voor staat (auto-aim.js), net als bij de andere events.
    r.op.ae = het event dat nu in het gebied ingrijpt, r.op.ab = seconden dat het gebied voor jou werkt; de gebieden in operations.js lezen die twee. */
 (function(root){
 'use strict';

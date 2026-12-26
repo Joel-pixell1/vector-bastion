@@ -1,13 +1,13 @@
 /* VECTOR BASTION - de modus Assault: aan de rand van het bereik staat een vijandelijk fort. Laden na collapse.js. Alleen regels; beeld in assault-draw.js.
    Het fort schuift van buiten het veld naar zijn plek, schiet salvo's en stuurt de helft van de vijanden door zijn poort. Elke wave dat het blijft staan komt er een kanon bij.
-   De toren kiest uit zichzelf wat het dichtstbij is; klik op het fort en alles gaat daarheen. Sloop je het, dan krijg je coins, cash en schade voor de rest van het gevecht, en verderop komt een sterker fort.
+   De toren valt het fort aan zolang hij er goed voor staat (auto-aim.js); anders kiest hij wat het dichtstbij is. Sloop je het, dan krijg je coins, cash en schade voor de rest van het gevecht, en verderop komt een sterker fort.
    Stand in r.op.as = {n: gesloopt, a: hoek, h: leven 0..1, g: kanonnen, w: wave waarop het volgende komt}. */
 (function(root){
 'use strict';
 const LK=root.LK,D=LK.D,G=LK.G,OP=LK.OP,BT=LK.BT,X=BT.x,A=BT.api.ACT,AS=LK.AS={},{fx}=OP.x;
 const K=AS.K={at:.84,first:2,rest:2,guns:4,every:5.5,tell:1.2,atk:1.2,cap:.05,hp:60,gun:24,more:2,grow:.1,gate:.5,wide:.34,dmg:.02,max:10,cash:26,coin:3,slide:26};
 /* at = plek als deel van het bereik; rest = waves rust na een fort; every = seconden per salvo; hp = maal een gewone vijand, per fort grow erbij, en nooit minder dan gun seconden van wat de toren nu doet (more = seconden erbij per fort); gate = deel van de vijanden door de poort; dmg = schade erbij per gesloopt fort */
-OP.M.assault={id:'assault',n:'Assault',lv:18,c:'#ff9a6b',i:'stronghold',wk:LK.PC.K.week+1,d:'An enemy stronghold stands at the edge of your range. Tap it to attack it. Each one you destroy gives your tower 2% more damage for this battle, up to 20%, and the next one is stronger.',s:'Destroy strongholds',coin:.9};
+OP.M.assault={id:'assault',n:'Assault',lv:18,c:'#ff9a6b',i:'stronghold',wk:LK.PC.K.week+1,d:'An enemy stronghold stands at the edge of your range. Your tower attacks it as long as it is not in trouble. Each one you destroy gives your tower 2% more damage for this battle, up to 20%, and the next one is stronger.',s:'Destroy strongholds',coin:.9};
 D.EN.stronghold={sides:6,no:1,nw:1,sub:1,heavy:1,atk:1,spd:0,n:'Stronghold',hp:K.hp,size:5.2,col:'#ff9a6b',cash:K.cash,coin:K.coin,d:'Sends enemies through its gate and gains a gun every wave.'};
 const on=AS.on=r=>!!(r&&r.op&&r.op.m==='assault'&&!r.trial);
 AS.of=r=>{for(const e of r.e)if(e.k==='stronghold'&&!e.dead)return e;return null;};

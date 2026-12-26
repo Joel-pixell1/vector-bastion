@@ -5,7 +5,7 @@
 'use strict';
 const LK=root.LK,D=LK.D,G=LK.G,BT=LK.BT,FL=LK.FL,EV=LK.EV,X=BT.x,A=BT.api.ACT,DN=LK.DN={};
 const K=EV.K.dread=DN.K={w:44,t:27,near:.7,gun:[2.6,4.2],hp:[2.6,4.5],every:3.4,atk:.9,cap:.014,spots:[-16,-6,6,16],cash:6,coin:2.5,core:{cash:30,coin:22}};   /* gun = seconden gewoon vuur per kanon en voor de kern; t = echte seconden */
-EV.INFO.dread={n:'Dreadnought',k:'dcore',c:'#a9b4ff',d:'Tap its guns. When all four are gone, its core opens.',won:'Dreadnought destroyed',end:'The Dreadnought passed'};
+EV.INFO.dread={n:'Dreadnought',k:'dcore',c:'#a9b4ff',d:'Four guns guard its core. It opens when all four are gone.',won:'Dreadnought destroyed',end:'The Dreadnought passed'};
 const base={sides:4,no:1,nw:1,sub:1,heavy:1,atk:1,spd:0,col:'#a9b4ff'};
 Object.assign(D.EN,{dgun:{...base,n:'Dreadnought Gun',hp:K.hp[0],size:3,cash:K.cash,coin:K.coin,d:'One of four guns on the hull.'},dcore:{...base,sides:6,n:'Dreadnought Core',hp:K.hp[1],size:3.8,cash:K.core.cash,coin:K.core.coin,d:'Opens when all guns are gone.'}});
 const say=(k,o)=>{if(G.fx)G.fx('event',{k,ev:'dread',...o});},fire=r=>{const s=r.s;return Math.max(s.dmg*s.aspd*(1+s.critC*(s.critD-1)),(r.evs&&r.evs.dps)||0);};

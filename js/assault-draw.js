@@ -25,7 +25,7 @@
   { const f = OP.show; OP.show = (o, now, at) => {
     if (o.k === 'asfire') { kick = 1; }
     else if (o.k === 'asgun') { lit = 1; }
-    else if (o.k === 'asland') { pop({ k: 'asland', x: o.x, y: o.y, l: .6 }); push(o.x, o.y, .6, c0, 40); const z = G.S.btSeen || (G.S.btSeen = {}); if ((z.assault || 0) < 2) { z.assault = (z.assault || 0) + 1; BT.fx.push({ k: 'note', t: 'Stronghold', s: 'Tap it to attack it. It gains a gun every wave.', c: c0 }); } }
+    else if (o.k === 'asland') { pop({ k: 'asland', x: o.x, y: o.y, l: .6 }); push(o.x, o.y, .6, c0, 40); const z = G.S.btSeen || (G.S.btSeen = {}); if ((z.assault || 0) < 2) { z.assault = (z.assault || 0) + 1; BT.fx.push({ k: 'note', t: 'Stronghold', s: 'Click it to attack it. It gains a gun every wave.', c: c0 }); } }
     else if (o.k === 'asdown') { pop({ k: 'asdown', x: o.x, y: o.y, l: 1 }); push(o.x, o.y, .9, c0, 55); BT.fx.push({ k: 'note', t: 'Stronghold destroyed', s: o.n <= K.max ? `Tower damage +${Math.round(K.dmg * o.n * 100)}%` : '', c: c0 }); }
     else if (f) f(o, now, at); }; }
 })();

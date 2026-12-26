@@ -1,5 +1,5 @@
 /* VECTOR BASTION - events in het gevecht: Bounty, Meteor Storm en Rift. Laden na feel.js, voor pack-battles.js. Alleen regels; beeld en geluid staan in events-draw.js.
-   Alles wat gebeurt is een lichaam op het veld dat je kunt raken: de speler kiest of hij erop afgaat door het aan te klikken (r.tgt, ook voor het wapen).
+   Alles wat gebeurt is een lichaam op het veld dat je kunt raken: de toren gaat er zelf achteraan als hij er goed voor staat (auto-aim.js).
    Bounty      een Fugitive vliegt langs met coins en ontsnapt als je hem laat gaan.
    Meteor      rotsen vliegen dwars over het veld, raken ook vijanden, en ontploffen als je ze kapot schiet.
    Rift        een Rift Anchor zet zich vast aan de rand en houdt een portaal open waar vijanden uit komen, tot je het anker vernietigt.
@@ -13,9 +13,9 @@ const K=EV.K={on:true,
   meteor:{w:28,n:7,every:1.3,v:24,hp:1.5,hit:.35,boss:.01,blast:13,burst:.3,cap:.045,atk:1.2},
   rift:{w:38,at:.8,hp:7,gun:14,n:16,every:1.7,first:1.6,foe:.7,cash:14,coin:3}};
 const INFO=EV.INFO={
-  bounty:{n:'Bounty',k:'fugitive',c:'#ffd166',d:'Tap it and destroy it for coins before it escapes.',end:'It got away'},
-  meteor:{n:'Meteor Storm',k:'meteor',c:'#ff9d6b',d:'Rocks crush enemies. Tap one to blow it up between them.'},
-  rift:{n:'Rift',k:'rift',c:'#8f9bff',d:'Tap its anchor. Enemies keep coming until it falls.',end:'The rift closed'}};
+  bounty:{n:'Bounty',k:'fugitive',c:'#ffd166',d:'Full of coins. It has to fall before it escapes.',end:'It got away'},
+  meteor:{n:'Meteor Storm',k:'meteor',c:'#ff9d6b',d:'Rocks crush everything on their way and explode when shot.'},
+  rift:{n:'Rift',k:'rift',c:'#8f9bff',d:'Enemies keep coming until its anchor falls.',end:'The rift closed'}};
 /* sub: hoort bij een event en staat dus niet in het vijandenoverzicht */
 const base={sides:4,no:1,nw:1,sub:1,heavy:1,atk:1,spd:0};
 Object.assign(D.EN,{
@@ -36,7 +36,7 @@ EV.fits=r=>r.wave%5!==0&&r.wave%50!==49&&!r.e.some(e=>e.T.boss&&!e.dead);
 function body(r,k,a,d,p,min){const e=X.add(r,r.bt,k,a,d,1);if(!e)return null;const m=min||0;e.hp=e.max=Math.max(e.max,m)*p;e.evt=k;e.late=k!=='meteor';e.p=p;   /* late: de toren schiet er uit zichzelf pas op als er niets anders is */
   e.cd=9;e.q=0;e.sp=0;return e;}
 EV.start=(r,k)=>{
-  /* Bounty en Rift komen niet van boven: daar staan de meldingen en knoppen, en je moet ze kunnen aanklikken */
+  /* Bounty en Rift komen niet van boven: daar staan de meldingen en knoppen */
   const p=FL.pace(),A=k==='meteor'?G.rnd()*TAU:-.25+G.rnd()*(Math.PI+.5),B=X.born(r),s=r.evs,z=G.S.btSeen||(G.S.btSeen={}),first=!z['ev_'+k];let ok=1;
   s.last=k;s.clock=0;s.on={k,p,list:[],A};
   if(k==='bounty'){const e=body(r,'fugitive',A,B,p,gun(r)*K.bounty.gun);if(e){const n=r.s.range*K.bounty.near,h=Math.sqrt(B*B-n*n);e.ux=-Math.sin(A);e.uy=Math.cos(A);e.px=Math.cos(A)*n;e.py=Math.sin(A)*n;e.h=h;e.T0=K.bounty.t*p;put(e,e.px-e.ux*h,e.py-e.uy*h);s.on.list.push(e);}else ok=0;}

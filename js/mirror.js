@@ -1,12 +1,11 @@
 /* VECTOR BASTION - Titan-aanval Mirror Image. Laden na weekly-more.js. Alleen regels; beeld in mirror-draw.js.
-   De Titan splitst zich in drieen en wisselt van plek. Alle drie schieten. Klik de echte aan (die heeft een gevulde kern): de beelden vallen weg en de Titan staat even stil.
-   Niets doen kost alleen tijd: na t seconden lossen de beelden vanzelf op. */
+   De Titan splitst zich in drieen en wisselt van plek. Alle drie schieten. De toren zoekt de echte (die heeft een gevulde kern): na find seconden heeft hij hem door, vallen de beelden weg en staat de Titan even stil. */
 (function(root){
 'use strict';
 const LK=root.LK,D=LK.D,G=LK.G,BT=LK.BT,FL=LK.FL,{add,note,turn,shotAt,ACT}=BT.api,{DO,NAME,TIP,TELL,sfx}=BT.TX;
-const K=BT.MI={at:100,again:350,step:200,t:9,off:.8,hp:.01,every:1.1,n:5,atk:.16,cap:.018,stun:2.5,tell:1.4,side:1.45};   /* t en every in echte seconden; at = diepte van de eerste keer, daarna vanaf again elke step */
-D.EN.mirror={n:'Mirror Image',hp:1,atk:1,spd:0,size:5,sides:6,col:'#c9d6ff',cash:0,coin:0,no:1,nw:1,sub:1,heavy:1,stop:1,d:'A copy of a Titan. It breaks when you target the real one.'};
-NAME.mir='Mirror Image';TIP.mir='Tap the one with the solid core';TELL.mir=()=>K.tell;
+const K=BT.MI={at:100,again:350,step:200,find:5.5,off:.8,hp:.01,every:1.1,n:5,atk:.16,cap:.018,stun:2.5,tell:1.4,side:1.45};   /* find en every in echte seconden; at = diepte van de eerste keer, daarna vanaf again elke step */
+D.EN.mirror={n:'Mirror Image',hp:1,atk:1,spd:0,size:5,sides:6,col:'#c9d6ff',cash:0,coin:0,no:1,nw:1,sub:1,heavy:1,stop:1,d:'A copy of a Titan. It breaks when your tower finds the real one.'};
+NAME.mir='Mirror Image';TIP.mir='Only one of them is real';TELL.mir=()=>K.tell;
 {const f=BT.extra;BT.extra=n=>{const l=f(n),q=Math.floor(n/50)*50;return q===K.at?[...l,'mir']:q>=K.again&&(q-K.again)%K.step===0?['mir',...l.slice(0,1)]:l;};}
 /* hij opent ermee, anders is de Titan vaak al verslagen voor je het ziet */
 {const f=BT.titan;BT.titan=(r,e,dt,b)=>{const n=!e.ti;f(r,e,dt,b);if(n&&e.ti&&e.ti.list.includes('mir'))e.ti.list=['mir',...e.ti.list.filter(k=>k!=='mir')];};}
@@ -18,8 +17,8 @@ DO.mir=(r,e)=>{
   const b=Math.PI/2+Math.max(-K.side,Math.min(K.side,dn(e.a)));turn(e,b+slot*K.off);if(r.tgt===e)r.tgt=null;
   for(let i=-1;i<=1;i++){if(i===slot)continue;const o=add(r,r.bt,'mirror',b+i*K.off,Math.max(8,e.d-.4),1);if(!o)break;o.hp=o.max=e.max*K.hp;o.own=e;o.off=(i-slot)*K.off;o.sz=e.sz;o.elc=1;o.sp=0;o.cd=9;sfx({k:'mirror',x:o.x,y:o.y,c:e.ti.c});}
   sfx({k:'mirror',x:e.x,y:e.y,c:e.ti.c});
-  e.ti.run={k:'mir',t:K.t*p,q:.6*p,i:0,f:(r,e,dt,R)=>{
-    if(r.tgt===e){crack(r,e);return false;}R.t-=dt;R.q-=dt;const l=live(r,e);if(!l.length)return true;if(R.t<=0){gone(r,e);return true;}
+  e.ti.run={k:'mir',t:K.find*p,q:.6*p,i:0,f:(r,e,dt,R)=>{
+    R.t-=dt;R.q-=dt;const l=live(r,e);if(!l.length)return true;if(R.t<=0){crack(r,e);return false;}
     if(R.q<=0){R.q=K.every*p;const s=[e,...l],o=s[R.i++%s.length],m=(K.n-1)/2;for(let j=-m;j<=m;j++)shotAt(r,e,o.a+j*.13,o.d+2,K.atk,K.cap);}
     return false;}};
 };

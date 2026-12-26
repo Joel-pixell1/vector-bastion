@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 88, t: 'Nothing left to click', l: ["You no longer have to click anything in battle. Your tower goes after events, strongholds and Smugglers by itself and strikes the Duelist's ball back."] },
     { n: 87, t: 'Plainer waves', l: ['Announced enemy tactics such as Shield Wall are gone, and so are Bumper Yard, Hatch Bay and Shuffle. Marks you earned there still count.', 'See your weapon level up during a battle.', ...(LK.gift ? ['Every update now gives you a free card pack.'] : [])] },
     { n: 86, t: 'Less to click', l: ['Supply Drop, Tug of War, Rover and Deflector are gone. Marks you earned in those modes still count.'] },
     { n: 85, t: 'Turrets are gone', l: ['Cash you spent on them in a running battle is returned, and marks from Garrison still count.', 'Battles are a little easier and pay a little more, to make up for what was removed.'] },
@@ -59,7 +60,7 @@
     { n: 7, t: 'Special towers', l: ['Marks now open five towers: Vulcan, Lancer, Citadel, Nexus and Reaver. Choose one under Operations.'] },
     { n: 6, t: 'Operations', l: ['From level 11 you choose a mode and a battlefield for every battle, above the Battle button.', 'Five modes, five battlefields and five new enemies.', 'Go deeper to earn marks: permanent damage, health and coins.'] },
     { n: 5, app: 1, t: 'The same progress everywhere', l: ['Play on your phone and your computer with one save: Settings, Save data, Set up sync.'] },
-    { n: 4, t: 'Events in battle', l: ['Bounty from wave 16: tap the golden ship and destroy it before it escapes.', 'Meteor Storm from wave 28: tap a rock to blow it up among the enemies.', 'Rift from wave 38: enemies keep coming until you destroy its anchor.'] },
+    { n: 4, t: 'Events in battle', l: ['Bounty from wave 16: destroy the golden ship before it escapes.', 'Meteor Storm from wave 28: rocks blow up among the enemies.', 'Rift from wave 38: enemies keep coming until you destroy its anchor.'] },
     { n: 3, t: 'Calmer battles', l: ['Effects are softer when the screen gets busy. Your tower and bosses stay bright.', 'Fewer damage numbers, and notices appear one at a time.'] },
     { n: 2, t: 'New in battle', l: ['Titans announce themselves, and new records are celebrated.', 'Swipe a notice sideways or up to remove it.'] },
     { n: 1, t: 'What is new', l: ['x10 speed: in battle, tap + until it says x10. Tap - to go back.', 'Attack chances add less per level. Some can be upgraded further, and several cost less.', 'Defense % is cheaper. Health Regen and Defense Absolute now grow with all your Health bonuses.', 'Enemies in higher tiers hit less hard, so Health stays useful.', 'Your progress is saved online. Use the same link on your phone and your computer.'] }

@@ -1,12 +1,12 @@
-/* VECTOR BASTION - de modus Perimeter: vier posten rond de toren houden vijanden tegen en schieten mee. Laden na champions.js. Alleen regels; beeld en aanklikken in perimeter-draw.js.
+/* VECTOR BASTION - de modus Perimeter: vier posten rond de toren houden vijanden tegen en schieten mee. Laden na champions.js. Alleen regels; beeld in perimeter-draw.js.
    Wie langs een post komt, buigt ernaartoe en moet er eerst langs. Bosses lopen door en beuken er in het voorbijgaan op. Elke post die staat geeft coins. Valt er een boss, dan stijgt elke post die nog staat een rang en komt een kapotte terug, een rang lager.
-   Een klik op een post zet er een schild op en herstelt een deel. Stand: r.op.pm = [{h: leven 0..1, n: rang 1..5, s: schild nog, c: wachttijd, cd: tot het volgende schot}]. */
+   Een post die half kapot is zet zelf een schild op en herstelt een deel; daarna laadt dat weer op. Stand: r.op.pm = [{h: leven 0..1, n: rang 1..5, s: schild nog, c: wachttijd, cd: tot het volgende schot}]. */
 (function(root){
 'use strict';
 const LK=root.LK,G=LK.G,OP=LK.OP,X=LK.BT.x,PM=LK.PM={},{fx,adiff,flies,free}=OP.x,TAU=Math.PI*2;
-const K=PM.K={n:4,at:.68,wide:.62,bend:1.1,near:30,size:5,hp:.55,low:.003,boss:.22,part:.05,rank:.012,max:5,rate:1.25,reach:.46,coin:.06,shield:5,wait:20,fix:.3};
-/* at = plek als deel van het bereik; wide = hoek waarin vijanden naar een post trekken; hp = sterkte als deel van je health; low = minste slijtage per vijand per seconde; boss = schade per seconde van een boss die langsloopt; part/rank = deel van de schade van de toren per post, en erbij per rang; coin = per post die staat */
-OP.M.perimeter={id:'perimeter',n:'Perimeter',lv:21,c:'#7de8c8',i:'wall',wk:LK.PC.K.week+1,d:'Four posts around your tower stop enemies and fire at them. Each one still standing pays 6% more coins. When a boss falls they rank up. Tap a post to shield it.',s:'Hold your posts',coin:.86,mod:{eHp:1.2,eAtk:1.15}};
+const K=PM.K={n:4,at:.68,wide:.62,bend:1.1,near:30,size:5,hp:.55,low:.003,boss:.22,part:.05,rank:.012,max:5,rate:1.25,reach:.46,coin:.06,shield:5,wait:20,fix:.3,self:.5};
+/* at = plek als deel van het bereik; wide = hoek waarin vijanden naar een post trekken; hp = sterkte als deel van je health; low = minste slijtage per vijand per seconde; boss = schade per seconde van een boss die langsloopt; part/rank = deel van de schade van de toren per post, en erbij per rang; coin = per post die staat; self = onder dit leven gaat het schild aan */
+OP.M.perimeter={id:'perimeter',n:'Perimeter',lv:21,c:'#7de8c8',i:'wall',wk:LK.PC.K.week+1,d:'Four posts around your tower stop enemies and fire at them. Each one still standing pays 6% more coins. When a boss falls they rank up. A damaged post shields itself once in a while.',s:'Hold your posts',coin:.86,mod:{eHp:1.2,eAtk:1.15}};
 const on=PM.on=r=>!!(r&&r.op&&r.op.m==='perimeter'&&!r.trial);
 const st=PM.st=r=>r.op.pm||(r.op.pm=Array.from({length:K.n},()=>({h:1,n:1,s:0,c:0,cd:0})));
 PM.ang=i=>i*TAU/K.n;PM.at=(r,i)=>{const d=r.s.range*K.at,a=PM.ang(i);return {x:Math.cos(a)*d,y:Math.sin(a)*d,a,d};};
@@ -16,7 +16,7 @@ PM.shield=(r,i)=>{if(!on(r)||r.over)return false;const p=st(r)[i];if(!p||!(p.h>0
 {const f=G.mods;G.mods=function(run){const M=f(run);if(on(run))M.coins*=1+K.coin*PM.up(run);return M;};}
 const out=e=>e.dead||e.gh>0||e.po>0||e.evt||e.gid||e.rd!==undefined||flies(e);
 {const f=G.step;G.step=function(r,dt){f(r,dt);if(!on(r)||r.over||G.run!==r)return;const l=st(r),R=r.s.range*K.at;
-  for(const p of l){if(p.s>0)p.s-=dt;if(p.c>0)p.c-=dt;}
+  for(let i=0;i<K.n;i++){const p=l[i];if(p.s>0)p.s-=dt;if(p.c>0)p.c-=dt;else if(p.h>0&&p.h<K.self)PM.shield(r,i);}
   for(const e of r.e){if(out(e)||e.d>R+K.near||e.d<R-K.size*.5)continue;let i=-1,m=K.wide;for(let j=0;j<K.n;j++){if(!(l[j].h>0))continue;const w=Math.abs(adiff(e.a,PM.ang(j)));if(w<m){m=w;i=j;}}
     if(i<0)continue;const c=K.size+1+e.sz*.5,w=adiff(e.a,PM.ang(i)),s=w*R;
     if(e.T.boss){if(Math.abs(s)<c+4&&e.d<R+c)hurt(r,i,K.boss*dt);continue;}if(!free(e))continue;
