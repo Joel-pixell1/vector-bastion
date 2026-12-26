@@ -129,7 +129,9 @@
       else if (el && !el.closest('[data-hold]')) t = setTimeout(() => { ate = true; show(el); }, 350);
     }, true);
     for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => clearTimeout(t), true); addEventListener('scroll', () => clearTimeout(t), true);
-    addEventListener('click', e => { if (ate && e.isTrusted) { ate = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    addEventListener('click', e => { if (ate && e.isTrusted) { ate = false; e.stopPropagation(); e.preventDefault(); return; }
+      /* a short tap on a tile that is no button (Trophies, Relics) explains it as well */
+      const el = e.isTrusted && e.pointerType !== 'mouse' && e.target.closest && e.target.closest('[data-tip]'); if (el && !el.closest('button,a,input,select,label,[data-act],[data-hold]')) show(el); }, true);
     addEventListener('contextmenu', e => { if (!e.target.closest('textarea,input')) e.preventDefault(); });
   }
   addEventListener('DOMContentLoaded', start);

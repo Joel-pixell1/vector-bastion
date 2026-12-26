@@ -1,6 +1,8 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 68, t: 'New: Trophies', l: ['Under Quests, Enemies: gems for every boss you defeat and every event you win.'] },
+    { n: 67, t: 'New tower: Loom', l: ['Opens at 6 marks. Threads link enemies, so damage to one hurts the others.'] },
     { n: 66, t: 'New boss: Duelist', l: ['From wave 60. Tap his ball to strike it back until he misses.'] },
     { n: 65, t: 'New event: Cipher Lock', l: ['From wave 14. Tap when the gap of the bright ring is at the arrow, three times.'] },
     { n: 64, t: 'New: Field Perks', l: ['From level 9 every perk choice has an extra option that changes the battlefield.'] },
