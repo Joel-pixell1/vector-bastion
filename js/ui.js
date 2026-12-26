@@ -320,13 +320,13 @@ const waiting = []; let watch = null;
 /* op een klein scherm staan een melding in het veld en een gewone melding op dezelfde plek: die in het veld gaat voor, de andere komt daarna */
 const taken = () => scr === 'battle' && innerWidth < 800 && document.body.classList.contains('noted');
 const nextToast = () => { while (waiting.length && !taken() && (scr !== 'battle' || !$('#toasts').children.length)) toastNow(...waiting.shift()); };
-LKUI.noted = on => { document.body.classList.toggle('noted', on); if (!on) return nextToast(); const e = $('#toasts .toast:not(.out)'); if (e && e.a && taken() && e.a[3] !== 'var(--danger)') { waiting.unshift(e.a); e.remove(); } };
+LKUI.noted = on => { document.body.classList.toggle('noted', on); if (!on) return nextToast(); const e = $('#toasts .toast:not(.out)'); if (e && e.a && taken() && e.a[3] !== 'var(--danger)') { if (performance.now() - e.t0 < 1600) waiting.unshift(e.a); e.remove(); } };
 function toast(i, t, s, c) {
   if (LK.quiet) return; const o = $('#toasts'); if (!watch) { watch = new MutationObserver(nextToast); watch.observe(o, { childList: true }); }
   if (scr === 'battle' && (o.children.length || taken())) { if (c === 'var(--danger)' && !o.children.length) return toastNow(i, t, s, c); if (c === 'var(--danger)') { waiting.unshift([i, t, s, c]); o.firstChild.remove(); } else { if (waiting.length > 3) waiting.shift(); waiting.push([i, t, s, c]); } return; }
   toastNow(i, t, s, c);
 }
-function toastNow(i, t, s, c) { const o = $('#toasts'); while (o.children.length > 2) o.firstChild.remove(); const e = document.createElement('div'); e.className = 'toast'; e.a = [i, t, s, c]; if (c) e.style.setProperty('--c', c); e.innerHTML = `${I(i)}<div><b>${t}</b>${s || ''}</div>`; o.append(e); setTimeout(() => { e.classList.add('out'); setTimeout(() => e.remove(), 400); }, waiting.length ? 2200 : 3600); }
+function toastNow(i, t, s, c) { const o = $('#toasts'); while (o.children.length > 2) o.firstChild.remove(); const e = document.createElement('div'); e.className = 'toast'; e.a = [i, t, s, c]; e.t0 = performance.now(); if (c) e.style.setProperty('--c', c); e.innerHTML = `${I(i)}<div><b>${t}</b>${s || ''}</div>`; o.append(e); setTimeout(() => { e.classList.add('out'); setTimeout(() => e.remove(), 400); }, waiting.length ? 2200 : 3600); }
 G.listeners.push((t, d) => { if (LK.botting) return; switch (t) {
   case 'tier': toast('crown', `Tier ${d} unlocked`, 'Your next battle starts there.', 'var(--utility)'); snd('good'); break;
   case 'level': if (LK.quiet || LK.botting) break; if (!$('.lvnote')) lvFrom = d - 1; if (!$('.opening')) LKUI.levelNotice({ level: d, unlocked: lvOpens(d, lvFrom), onOpen: () => pack(1, 'level') }); snd('good'); break;

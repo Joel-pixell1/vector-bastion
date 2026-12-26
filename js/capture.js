@@ -33,6 +33,7 @@ const MOVE={
  salvo(r,q,dt){return MOVE.fly(r,q,dt,K.salvo.v,e=>{fx({k:'capx',x:e.x,y:e.y,id:'salvo'});hit(r,e,K.salvo.dmg);});},
  brood(r,q,dt){return MOVE.fly(r,q,dt,K.brood.v,e=>{fx({k:'capx',x:e.x,y:e.y,id:'brood'});if(!e.T.boss)L.freeze(r,e,K.brood.hold);hit(r,e,K.brood.dmg);});},
  twin(r,q,dt){const c=K.twin;q.t-=dt;q.a+=c.w*dt;q.d+=(r.s.range*c.r-q.d)*Math.min(1,dt*3);q.x=Math.cos(q.a)*q.d;q.y=Math.sin(q.a)*q.d;for(const e of r.e.slice())if(ok(r,e)&&(e.x-q.x)**2+(e.y-q.y)**2<(c.near+e.sz*.5)**2&&!(q.h.get(e.id)>r.t)){q.h.set(e.id,r.t+c.gap);hit(r,e,c.dmg);if(r.over)return false;}return q.t>0;}};
+CAP.DO=DO;CAP.MOVE=MOVE;      /* duelist.js voegt er een toe */
 CAP.kind=r=>{const o=r&&r.cap;return o?(o.e&&o.i%2?o.e:o.k):null;};
 CAP.take=(r,k,e)=>{if(!CAP.P[k])return false;const same=r.cap&&r.cap.k===k&&r.cap.e===(e||0);r.cap={k,e:CAP.P[e]?e:0,i:0,t:K.first,l:[]};if(!same&&G.run===r)fx({k:'capture',id:k,e:r.cap.e});return true;};
 {const f=G.onKill;G.onKill=(r,e,src)=>{if(e.k==='boss'&&e.bs&&!e.evt&&!r.trial&&!r.over)CAP.take(r,e.bid,e.el);return f&&f(r,e,src);};}

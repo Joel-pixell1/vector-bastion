@@ -1,7 +1,7 @@
 /* VECTOR BASTION - beeld bij capture.js: de buitgemaakte boss om de toren en wat hij doet. Laden na openings-draw.js, voor smooth.js. */
 (() => {
   const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, { G, OP, CAP, BT } = LK, { path, poly, line, fill, pop, POP } = BT.d, W = '#f4f8ff', K = CAP.K, INK = '#0b0f18';
-  const of = id => BT.BOSSES.find(b => b.id === id) || BT.PEND, body = (g, id, x, y, u, a, t, q = 0, al = 1) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(u, u); g.globalAlpha = al; (LKUI.bossBody[id] || LKUI.bossBody.ram)(g, of(id).c, t, q, 0, { sh: 1 }); g.restore(); };
+  const of = id => BT.BOSSES.find(b => b.id === id) || (id === 'duel' && BT.DUEL) || BT.PEND, body = (g, id, x, y, u, a, t, q = 0, al = 1) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(u, u); g.globalAlpha = al; (LKUI.bossBody[id] || LKUI.bossBody.ram)(g, of(id).c, t, q, 0, { sh: 1 }); g.restore(); };
   { const f = LKUI.drawBattle; LKUI.drawBattle = (view, r, time, dt, speed) => { f(view, r, time, dt, speed); const o = r && r.cap; if (!view.w || !o || r.over || r !== G.run) return; const { g, w, h, d } = view, z = Math.min(w, h) * .43 / r.s.range, u = Math.max(7.5, 1.7 * z), id = CAP.kind(r);
     g.save(); g.setTransform(d, 0, 0, d, 0, 0); g.translate(w / 2, h / 2); g.lineJoin = 'miter'; g.lineCap = 'butt';
     for (const q of o.l) { if (q.w > 0) continue; const x = q.x * z, y = q.y * z;
@@ -9,6 +9,7 @@
       else if (q.k === 'salvo') { const n = Math.max(4, z); g.beginPath(); g.moveTo(x - C(q.a || 0) * n * 3, y - S(q.a || 0) * n * 3); g.lineTo(x, y); line(g, of('salvo').c, 2, .7); poly(g, 4, n * .8, q.a || 0, x, y); fill(g, W, .9); }
       else if (q.k === 'brood') { const n = Math.max(6, 1.5 * z), a = q.a; path(g, [x + C(a) * n, y + S(a) * n, x + C(a + 2.5) * n, y + S(a + 2.5) * n, x - C(a) * n * .35, y - S(a) * n * .35, x + C(a - 2.5) * n, y + S(a - 2.5) * n]); g.closePath(); fill(g, INK, .9); line(g, of('brood').c, 1.5, .95); }
       else if (q.k === 'pend') { const n = Math.max(11, 3.2 * z); g.beginPath(); g.arc(0, 0, q.d * z, Math.max(q.a0, q.a - 1.1), q.a); line(g, of('pend').c, 2, .35); g.beginPath(); g.moveTo(C(q.a) * 9 * z, S(q.a) * 9 * z); g.lineTo(x, y); line(g, of('pend').c, 1.6, .7); body(g, 'pend', x, y, n, q.a, time); }
+      else if (q.k === 'duel') { const n = Math.max(4.5, 1.3 * z), a = q.a || 0; g.beginPath(); g.moveTo(x - C(a) * n * 4, y - S(a) * n * 4); g.lineTo(x, y); line(g, of('duel').c, 2, .5); poly(g, 8, n, a, x, y); fill(g, INK, .9); line(g, of('duel').c, 1.8, 1); poly(g, 4, n * .45, a, x, y); fill(g, W, .95); }
       else { const n = Math.max(8, 2.2 * z), al = Math.min(1, q.t * 2), a = q.a + time * 3; g.beginPath(); g.arc(0, 0, q.d * z, q.a - .5, q.a); line(g, of('twin').c, 1.4, .3 * al); poly(g, 4, n, a, x, y); fill(g, INK, .9 * al); line(g, of('twin').c, 1.7, al); poly(g, 4, n * .4, a, x, y); fill(g, W, .85 * al); } }
     /* Bulwark: twee platen, zoveel als er nog klappen opgevangen worden */
     if ((o.k === 'guard' || o.e === 'guard') && r.block > 0) for (let i = 0; i < Math.min(K.guard.n, r.block); i++) { const a = r.t * K.spin + Math.PI / 2 + i * Math.PI, R = 12.5 * z; g.beginPath(); g.moveTo(C(a - .5) * R, S(a - .5) * R); g.lineTo(C(a) * R * 1.12, S(a) * R * 1.12); g.lineTo(C(a + .5) * R, S(a + .5) * R); line(g, of('guard').c, 3, .8); }

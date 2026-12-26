@@ -27,7 +27,8 @@
     if (a.k === 'copen') { pop({ k: 'copen', x: a.x, y: a.y, l: .8 }); push(a.x, a.y, .5, c0, 45); return true; }
     if (a.k === 'cmiss') return true;
     return f && f(a); }; }
-  document.addEventListener('click', ev => { const r = G.run; if (ev.target.id !== 'cv' || !r || r.over || !LK.ui || LK.ui.scr !== 'battle') return; const e = CL.cur(r); if (!e) return;
+  /* op window: dan gaat hij voor de turrets, die op document luisteren */
+  window.addEventListener('click', ev => { const r = G.run; if (ev.target.id !== 'cv' || !r || r.over || !LK.ui || LK.ui.scr !== 'battle') return; const e = CL.cur(r); if (!e) return;
     const b = ev.target.getBoundingClientRect(), z = Math.min(b.width, b.height) * .43 / r.s.range, x = ev.clientX - b.left - b.width / 2 - e.x * z, y = ev.clientY - b.top - b.height / 2 - e.y * z;
     if (Math.hypot(x, y) > size(r) * 1.4) return; const n = e.rn; if (CL.tap(r)) { ev.stopPropagation(); ev.preventDefault(); if (!LK.quiet && LK.snd) LK.snd(e.rn > n ? 'good' : 'tab'); } }, true);
 })();
