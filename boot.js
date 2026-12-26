@@ -122,6 +122,8 @@
     const set = on => { help.setAttribute('aria-pressed', on); R.classList.toggle('explain', on); hide(); };
     help.onclick = () => set(help.getAttribute('aria-pressed') !== 'true');
     setInterval(place, 150); place();
+    /* the line beside the wave: when a tower with its form does not fit, only the tower; Battle info shows all of it */
+    if (window.LKUI && LKUI.opsShort) { const f = LKUI.opsShort; LKUI.opsShort = t => { const s = f(t), r = LK.G.run, T = s.length > (innerWidth < 400 && r && r.wave > 999 ? 12 : 15) && Object.values(LK.OP.T).find(q => s.startsWith(q.n + ' ')); return T ? T.n + (/ \+\d+$/.exec(s) || [''])[0] : s; }; }
     addEventListener('pointerdown', e => {
       ate = false; clearTimeout(t); if (e.pointerType === 'mouse' || !e.target.closest) return; if (bar.contains(e.target)) return; const el = e.target.closest('[data-tip]'), on = R.classList.contains('explain');
       if (!tip.hidden) hide();
