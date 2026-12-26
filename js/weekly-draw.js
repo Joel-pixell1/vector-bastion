@@ -2,7 +2,7 @@
 (() => {
   const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, { G, BT, OP } = LK, { POP, poly, line, fill, pop } = BT.d;
   /* golf naar buiten; bij Collapse juist naar binnen */
-  POP.cb = (g, f, k, z) => { const e = 1 - (1 - k) ** 2, inn = f.id === 'collapse', q = inn ? 1 - e : e, R = f.r * z * (.12 + .88 * q), n = { stasis: 12, overdrive: 3, restore: 4, collapse: 8 }[f.id]; for (let i = 0; i < 3; i++) { poly(g, n, Math.max(2, R * (1 - i * .07)), (inn ? -k : k) * .5 + i * .06, 0, 0); line(g, f.c, i ? 1.2 : 3, (i ? .35 : .85) * (1 - k * .8)); } };
+  POP.cb = (g, f, k, z) => { const e = 1 - (1 - k) ** 2, inn = f.id === 'collapse', q = inn ? 1 - e : e, R = f.r * z * (.12 + .88 * q), n = { stasis: 12, overdrive: 3, restore: 4, collapse: 8, sweep: 6 }[f.id]; for (let i = 0; i < 3; i++) { poly(g, n, Math.max(2, R * (1 - i * .07)), (inn ? -k : k) * .5 + i * .06, 0, 0); line(g, f.c, i ? 1.2 : 3, (i ? .35 : .85) * (1 - k * .8)); } };
   { const f = OP.show; OP.show = (o, now, at) => { if (o.k === 'cb') { BT.fx.length = Math.min(BT.fx.length, 8); pop({ k: 'cb', id: o.id, c: o.c, r: o.r, l: .7 }); } else if (f) f(o, now, at); }; }
   /* zolang het duurt: stilstaande vijanden krijgen een kader, Overdrive en Restore een teken om de toren */
   { const f = LKUI.ground; LKUI.ground = (view, g, z, R, t, dt) => { f(view, g, z, R, t, dt); const r = G.run; if (!r || !r.op || r.trial || !(r.cbT > 0) || LK.ui && LK.ui.scr !== 'battle') return; const b = OP.burst(r), T = Math.max(20, R * .125); g.save(); g.lineJoin = 'miter';
