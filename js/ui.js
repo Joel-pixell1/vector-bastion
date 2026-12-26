@@ -71,7 +71,7 @@ let lvFrom = 0;
 const spLock = () => false;
 const speedTip = () => { const w = ['speed15', 'speed2'].find(x => !G.has(x)), m = +G.maxSpeed.toFixed(2); return `Game speed\nHighest speed now: x${m}, then x10\n${w ? `x${+(m + .5).toFixed(2)} unlocks at level ${D.SYSL[w]}.` : 'Research Game Speed in the Lab for more.'}`; };
 /* level: overal dezelfde balk, uitleg in een venster */
-const lvOpens = (l, l0 = l - 1) => { const o = []; for (let i = l0 + 1; i <= l; i++) for (const x of G.opens(i)) o.push({ icon: LKUI.iconFor(x.i), name: x.n, level: i, sys: x.sys, slot: x.slot, what: x.sys ? LKUI.UNLOCK[x.sys].what : x.card ? `${x.d} ${LKUI.UNLOCK.card.what}` : x.d }); return o.sort((a, b) => !!b.sys - !!a.sys || !!b.slot - !!a.slot); };
+const lvOpens = (l, l0 = l - 1) => { const o = []; for (let i = l0 + 1; i <= l; i++) for (const x of G.opens(i)) o.push({ icon: LKUI.iconFor(x.i), name: x.n, level: i, sys: x.sys, slot: x.slot, what: x.sys ? (LKUI.UNLOCK[x.sys] || { what: x.d }).what : x.card ? `${x.d} ${LKUI.UNLOCK.card.what}` : x.d }); return o.sort((a, b) => !!b.sys - !!a.sys || !!b.slot - !!a.slot); };
 const lvNext = n => { const o = []; for (let i = G.S.lv + 1; i < G.S.lv + 80 && o.length < n; i++) { const a = lvOpens(i); if (a.length) o.push({ ...a[0], name: a[0].name + (a.length > 1 ? ` and ${a.length - 1} more` : '') }); } return o; };
 const lvBar = () => { const S = G.S, nx = lvNext(1)[0], ready = () => S.lvp.length > 0 && G.has('cards'); return `<button class="plv" data-act="level" ${bc(() => 'plv' + (ready() ? ' ready' : ''))} ${bt(() => ready() ? `Level Up Pack\n${S.lvp.length > 1 ? S.lvp.length + ' packs are' : 'One pack is'} ready to open.` : `Level ${S.lv}\n${big(S.xp)} / ${big(D.xpNeed(S.lv))} XP${nx ? `\n${nx.name} at level ${nx.level}` : ''}`)}><span ${b(() => `<b>Level ${big(S.lv)}</b>${ready() ? `<em>${I('pack')}${S.lvp.length}</em>` : ''}`)}></span><i ${bs('--p', () => Math.min(1, S.xp / D.xpNeed(S.lv)).toFixed(3))}></i></button>`; };
 const levelSheet = () => LKUI.levelSheet({ level: G.S.lv, xp: G.S.xp, need: D.xpNeed(G.S.lv), next: lvNext(5) });
@@ -172,7 +172,7 @@ function pack(n, free) { const lvl = free === 'level', r = lvl ? G.openLevel() :
   const o = $('.opening'); if (o) new MutationObserver(m => { for (const x of m) if (x.target.classList && x.target.classList.contains('shown')) snd(/epic|legendary/.test(x.target.className) ? 'epic' : 'flip'); }).observe(o, { subtree: true, attributes: true, attributeFilter: ['class'] }); }
 
 /* ---------- speciale wapens: kiezen, combineren en de eigen skill tree ---------- */
-const unl = id => { const u = LKUI.UNLOCK[id]; toast(u.icon, u.name, u.what, 'var(--wx)'); snd('epic'); };
+const unl = id => { const u = LKUI.UNLOCK[id]; if (!u) return; toast(u.icon, u.name, u.what, 'var(--wx)'); snd('epic'); };
 const wTrees = () => { const l = WP.active(), F = WP.fusion(); return F ? [WP.BY[F.key], ...l] : l; }, wCur = () => { const l = wTrees(); return l.find(w => w.id === wTree) || l[0]; };
 const wMini = w => { const on = WP.active().includes(w), c = D.CARD[w.card]; return `<button class="own" data-act="card" data-id="${w.card}" aria-pressed="${on}" data-tip="${esc(`${w.name}\n${w.c[5]}\n${WP.TOWER[w.id].n}: ${WP.towerText(w.id)}\nClick to see what it does`)}">${LKUI.cardHTML(cardO(c))}${on ? '<span class="inT">In the tower</span>' : ''}<span class="copies"><span><b>Weapon level ${WP.level(w.id).l}</b></span></span></button>`; };
 const duo = id => `<svg viewBox="0 0 24 24" style="color:${WP.BY[id].col}"><path d="${LKUI.icons[WP.BY[id].card].s}"/></svg>`;

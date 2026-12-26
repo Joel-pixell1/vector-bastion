@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 34, t: 'Three new turrets', l: ['Mender repairs your tower (level 10), Arc throws lightning (level 13) and Amplifier makes enemies take more damage (level 18).'] },
     { n: 33, t: 'New boss: Serpent', l: ['At wave 90. Break its body piece by piece, and watch out for its bite.'] },
     { n: 32, t: 'Special waves', l: ['From wave 12: Stampede, Golden, Linked, Iron and Shatter. Clear one in time for bonus coins.'] },
     { n: 31, t: 'New battlefield: Turning Gate', l: ['From level 15. A turning ring surrounds your tower. Enemies can only get in through its openings.'] },

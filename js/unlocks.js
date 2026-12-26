@@ -30,6 +30,7 @@ window.LKUI = window.LKUI || {};
     packb: { name: 'Pack Battles', icon: 'pack', what: 'Short boss fights with a twist. Win a card pack with every stage. You find them under Quests.',
       intro: ['Each stage is one short fight, without battle upgrades. Your normal battle waits and continues afterwards.', 'You win each pack once. If you lose, you can try again for free.'] },
     ops: { name: 'Operations', icon: 'battle', what: 'Choose a mode and a battlefield for every battle. Going deeper earns marks: they make your tower permanently stronger and unlock special towers. You find it above the Battle button.' },
+    turrets: { name: 'Turrets', icon: 'uw', what: 'Tap a marked spot in battle to build a small turret with cash. A Gunner fires, a Frost slows enemies and a Collector pays extra cash.' },
     trial: { name: 'Challenges', icon: 'trial', what: 'Battles with one strict rule. Win one for a permanent bonus.',
       intro: ['Reach the target wave while the rule is active. Starting one ends your current battle.', 'Each win gives a permanent bonus and makes that challenge harder.'] },
     // not tied to a level

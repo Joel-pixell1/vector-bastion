@@ -35,9 +35,10 @@ TR.build=(r,i,k)=>{if(!TR.on(r)||!(i>=0&&i<TR.n(r)))return false;const l=list(r)
 TR.sell=(r,i)=>{const l=list(r),q=l[i];if(!TR.on(r)||!q)return false;r.cash+=(q.pay||0)*K.back;l[i]=null;keep(r,i);return true;};
 /* wat het speciale wapen de laatste seconden echt deed telt mee, anders blijven de Gunners later ver achter */
 {const f=G.hurt;G.hurt=(r,e,d,k,...a)=>{if(k!=='weapon'||!r.tu)return f(r,e,d,k,...a);const h=e.hp,o=f(r,e,d,k,...a);r.wq=(r.wq||0)+Math.max(0,h-Math.max(0,e.hp));return o;};}
-const base=r=>{const s=r.s;return s.dmg*(1+s.critC*(s.critD-1))*s.aspd+(r.wd||0)*K.gun.arm;},ok=(r,e)=>!e.dead&&!(e.gh>0)&&!(e.po>0);
+const base=TR.base=r=>{const s=r.s;return s.dmg*(1+s.critC*(s.critD-1))*s.aspd+(r.wd||0)*K.gun.arm;},ok=(r,e)=>!e.dead&&!(e.gh>0)&&!(e.po>0);
 {const f=G.step;G.step=function(r,dt){f(r,dt);if(!r.tu||r.over||r.trial||G.run!==r)return;r.wd=(r.wd||0)*Math.exp(-dt/8)+(r.wq||0)/8;r.wq=0;
   for(let i=0;i<r.tu.length;i++){const q=r.tu[i];if(!q||q.k==='cash')continue;q.cd-=dt;if(q.cd>0)continue;const p=TR.at(r,i),R=TR.reach(r,q);q.x=p.x;q.y=p.y;
+   if(TR.ACT&&TR.ACT[q.k]){TR.ACT[q.k](r,q,p,R,dt);if(r.over)return;continue;}      /* turrets-more.js */
    if(q.k==='frost'){q.cd=K.frost.every;let n=0;for(const e of r.e)if(ok(r,e)&&!e.T.boss&&near(p,e,R)){LK.WP.lib.slow(r,e,K.frost.sl);n++;}q.on=n?1:0;continue;}
    let b=null,bd=1e9;for(const e of r.e){if(!ok(r,e)||e.d>r.s.range||!near(p,e,R)||e.late&&e!==r.tgt)continue;const v=(e.x-p.x)**2+(e.y-p.y)**2-(e===r.tgt?1e6:0);if(v<bd){bd=v;b=e;}}
    if(!b){q.cd=.15;continue;}q.cd=1/K.gun.rate;q.f=Math.atan2(b.y-p.y,b.x-p.x);fx({k:'tgun',x:p.x,y:p.y,x2:b.x,y2:b.y});G.hurt(r,b,base(r)*K.gun.part*(gar(r)?gar(r).gun:1)*q.l/K.gun.rate,'twr');if(r.over)return;}};}
