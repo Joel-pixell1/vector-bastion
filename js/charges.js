@@ -39,7 +39,7 @@ CH.boom=boom;
    if(!h)continue;if(v.hit){q.g=v.t;fx({k:'chpull',x:q.x,y:q.y,r:v.r,t:v.t});continue;}o.l.splice(i,1);boom(r,q,v.r,v.dmg,id);if(r.over)return;}
 };}
 {const f=OP.mul;OP.mul=(r,e)=>f(r,e)*(e.chM>r.t?K.mark:1);}
-{const f=G.opens;G.opens=l=>{const o=f(l);for(const q of Object.values(C))if(q.lv===l&&l>K.lv)o.push({n:q.n+' charge',d:q.d,i:q.i});if(l>K.lv&&K.max.some(m=>m[0]===l))o.push({n:'+1 charge',d:'You can hold one more charge in battle.',i:'mine'});return o;};}
+{const f=G.opens;G.opens=l=>{const o=f(l);for(const q of Object.values(C))if(q.lv===l&&l>K.lv)o.push({n:q.n+' charge',d:q.d+(l<OP.K.lv?' Choose it on the home screen, under Loadout.':''),i:q.i});if(l>K.lv&&K.max.some(m=>m[0]===l))o.push({n:'+1 charge',d:'You can hold one more charge in battle.',i:'mine'});return o;};}
 {const f=G.snap;G.snap=r=>{const o=f(r);if(o.op&&r.op.c)o.op.c=r.op.c;if(r.ch)o.ch=[r.ch.n,+r.ch.q.toFixed(2),r.ch.l.map(q=>[+q.x.toFixed(1),+q.y.toFixed(1)])];return o;};}
 {const f=G.resume;G.resume=o=>{const r=f(o),v=o.ch;if(!r)return r;if(r.op)r.op.c=C[(o.op||{}).c]?o.op.c:'blast';if(CH.on(r)&&Array.isArray(v)&&Number.isFinite(v[0]+v[1])){const m=CH.max();r.ch={n:Math.max(0,Math.min(m,Math.floor(v[0]))),q:Math.max(0,Math.min(1,v[1])),l:(Array.isArray(v[2])?v[2]:[]).slice(0,40).filter(p=>Array.isArray(p)&&Number.isFinite(p[0]+p[1])).map(p=>({x:p[0],y:p[1],t:0}))};}return r;};}
 if(typeof module!=='undefined'&&module.exports)module.exports=CH;
