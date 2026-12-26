@@ -53,7 +53,7 @@ OP.title=r=>{const o=r.op;return !o?'':[o.m!=='std'&&OP.M[o.m].n,o.a!=='grid'&&O
 /* ---------- MARKS ---------- diepte = wave + 100 per hogere tier. Elke modus, elk gebied en elke toren heeft een eigen reeks */
 const M0=[25,50,75,100,150,200,250,300,400,500,650,800,1000];
 OP.goal=i=>i<M0.length?M0[i]:1000+250*(i-M0.length+1);
-OP.marks=(k,id)=>{if(id===DEF[k]||k==='b'||k==='c')return 0;const d=(st().rec||{})[k+'.'+id]||0;let i=0;while(d>=OP.goal(i))i++;return i;};
+OP.marks=(k,id)=>{if(id===DEF[k]||k==='b'||k==='c'||k==='wi')return 0;const d=(st().rec||{})[k+'.'+id]||0;let i=0;while(d>=OP.goal(i))i++;return i;};
 OP.total=()=>{let n=0;for(const k in SETS)for(const id in SETS[k])n+=OP.marks(k,id);return n;};
 OP.power=n=>Math.min(n,K.full)+Math.max(0,n-K.full)*K.rest;
 OP.depth=(r,w)=>w+K.TIER*(r.tier-1);
@@ -61,7 +61,7 @@ OP.depth=(r,w)=>w+K.TIER*(r.tier-1);
   const o=f(r,w);if(r.trial||!r.op)return o;const s=st();
   if(OP.own(r)){const k=r.op.m+'.'+r.tier;if(w>(s.best[k]||0))s.best[k]=w;}
   const d=OP.depth(r,w);let up=0;
-  for(const k in DEF){const id=r.op[k];if(id===DEF[k]||k==='b'||k==='c'||k==='a'&&r.op.v)continue;const q=k+'.'+id,a=OP.marks(k,id);if(d>(s.rec[q]||0))s.rec[q]=d;const b=OP.marks(k,id);if(b>a){up=1;{const t=OP.total();G.emit('mark',{k,id,n:b,add:b-a,p:OP.power(t)-OP.power(t-b+a)});}}}
+  for(const k in DEF){const id=r.op[k];if(id===DEF[k]||k==='b'||k==='c'||k==='wi'||k==='a'&&r.op.v)continue;const q=k+'.'+id,a=OP.marks(k,id);if(d>(s.rec[q]||0))s.rec[q]=d;const b=OP.marks(k,id);if(b>a){up=1;{const t=OP.total();G.emit('mark',{k,id,n:b,add:b-a,p:OP.power(t)-OP.power(t-b+a)});}}}
   if(up)G.recalc();return o;};}
 {const f=G.opens;G.opens=l=>f(l).concat(...[['m','mode'],['a','area']].map(([k,t])=>Object.values(SETS[k]).filter(q=>q.lv===l&&l>1&&l!==K.lv).map(q=>({n:q.n+' '+t,d:q.d,i:q.i||'range'}))));}
 
