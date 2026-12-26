@@ -5,7 +5,7 @@
 'use strict';
 const LK=root.LK,D=LK.D,G=LK.G,OP=LK.OP,FL=LK.FL,CH=LK.CH={},{fx,free}=OP.x;
 const K=CH.K={lv:5,max:[[5,2],[10,3],[20,4]],every:16,fly:.35,near:12,reach:1,lie:6,touch:2.2,boss:.6,mark:1.35,
-  blast:{r:9,dmg:1.8},cryo:{r:10,dmg:.8,t:2.2},gravity:{r:16,dmg:.9,t:1.1,hit:8},marker:{r:12,dmg:.5,t:6}};
+  blast:{r:9,dmg:1.3},cryo:{r:10,dmg:.8,t:2.2},gravity:{r:16,dmg:.9,t:1.1,hit:8},marker:{r:12,dmg:.5,t:6}};
 /* lie = zoveel tegelijk op het veld; every = echte seconden per lading; dmg = seconden vuur van de toren; r = straal; touch = hoe dichtbij een vijand moet komen */
 D.SYS.push({id:'charges',lv:K.lv,n:'Charges',i:'mine',d:'Tap an empty spot in battle to place an explosive charge there.'});D.SYSL.charges=K.lv;
 const C=OP.C={

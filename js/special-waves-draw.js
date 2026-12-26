@@ -17,6 +17,7 @@
     shatter(g, e, x, y, q, c) { const b = e.a + TAU / 4; g.beginPath(); for (const m of [-1, 1]) { g.moveTo(x + C(b) * m * q * 1.35 - C(e.a) * q * .55, y + S(b) * m * q * 1.35 - S(e.a) * q * .55); g.lineTo(x + C(b) * m * q * 1.75, y + S(b) * m * q * 1.75); g.lineTo(x + C(b) * m * q * 1.35 + C(e.a) * q * .55, y + S(b) * m * q * 1.35 + S(e.a) * q * .55); } line(g, c, 1.8, .85); },
     linked(g, e, x, y, q, c, t, z) { poly(g, 4, q * .4, TAU / 8, x, y); g.globalAlpha = 1; g.fillStyle = c; g.fill(); const o = e.sv2; if (!o || o.dead || o.id < e.id || o.gh > 0) return; g.beginPath(); g.moveTo(x, y); g.lineTo(o.x * z, o.y * z); line(g, c, 1.6, .6); }
   };
+  LKUI.waveMark = MARK;      /* special-waves-more-draw.js vult aan */
   const f0 = LKUI.drawBattle; LKUI.drawBattle = (view, r, time, dt, speed) => {
     f0(view, r, time, dt, speed); if (!view.w || !r || !r.s) { snaps = []; return; } let any = snaps.length; for (const e of r.e) if (e.sv && !e.dead) { any = 1; break; } if (!any) return;
     const { g, w, h, d } = view, z = Math.min(w, h) * .43 / r.s.range; g.save(); g.setTransform(d, 0, 0, d, 0, 0); g.translate(w / 2, h / 2); g.lineJoin = 'miter'; g.lineCap = 'butt';

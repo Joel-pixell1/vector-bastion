@@ -1,6 +1,8 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 47, t: 'Three new special waves', l: ['Spiral, Echo and Magnetic.'] },
+    { n: 46, t: 'Openings', l: ['From level 4, choose one of three advantages at the start of every battle.'] },
     { n: 45, t: 'Smoother on slower phones', l: ['On a phone that cannot keep up, the battlefield is drawn a little less sharp so that it keeps running smoothly.'] },
     { n: 44, t: 'New mode: Assault', l: ['From level 18, an enemy stronghold stands at the edge of your range. Tap it to attack it. Choose it under Operations.'] },
     { n: 43, t: 'New: Charges', l: ['From level 5, tap an empty spot in battle to place an explosive charge. Three more kinds follow at higher levels.'] },
