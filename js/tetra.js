@@ -16,8 +16,8 @@ TE.SHAPE=[[[0,0],[1,0],[2,0],[3,0]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0]
 const tri=q=>{q=((q%1)+1)%1;return q<.25?q*4:q<.75?2-q*4:q*4-4;};
 const loose=(r,g)=>{if(g.br)return;g.br=1;for(const o of g.l){if(o.dead)continue;o.st=5;o.fn=K.tet.fan*(o.u[0]===0?(G.rnd()<.5?-1:1)*.5:Math.sign(Math.sin(o.a-g.a)||1));X.speed(o,o.v0*K.tet.loose);}fx({k:'tet',x:Math.cos(g.a)*g.d,y:Math.sin(g.a)*g.d});};
 Object.assign(X.ACT,{
-weaver(r,e,dt){const c=K.weave;if(e.st===0){e.st=5;e.q=G.rnd();}if(e.d<c.stop||e.d>r.s.range*1.25)return;const a=tri(e.q);e.q+=dt/c.t*(e.sl>0?.6:1);X.turn(e,e.a+(tri(e.q)-a)*c.amp*Math.min(1,(e.d-c.stop)/12));},
-stack(r,e){const c=K.stack;if(e.st===0){e.st=5;e.ly=c.n;e.z0=e.sz;}const n=Math.max(1,Math.ceil(e.hp/e.max*c.n-1e-9));while(e.ly>n){e.ly--;e.sz*=c.sz;X.speed(e,(e.w0!==undefined?e.w0:e.sp)*c.spd);fx({k:'layer',x:e.x,y:e.y,s:e.sz/c.sz,a:e.a});}},
+weaver(r,e,dt){const c=K.weave;if(!e.st){e.st=5;e.q=G.rnd();}if(e.d<c.stop||e.d>r.s.range*1.25)return;const a=tri(e.q);e.q+=dt/c.t*(e.sl>0?.6:1);X.turn(e,e.a+(tri(e.q)-a)*c.amp*Math.min(1,(e.d-c.stop)/12));},
+stack(r,e){const c=K.stack;if(!e.st){e.st=5;e.ly=c.n;e.z0=e.sz;}const n=Math.max(1,Math.ceil(e.hp/e.max*c.n-1e-9));while(e.ly>n){e.ly--;e.sz*=c.sz;X.speed(e,(e.w0!==undefined?e.w0:e.sp)*c.spd);fx({k:'layer',x:e.x,y:e.y,s:e.sz/c.sz,a:e.a});}},
 tetra(r,e,dt,b){const c=K.tet;
   if(e.st===5){if(e.fn){const s=Math.sign(e.fn)*Math.min(Math.abs(e.fn),dt*.7);e.fn-=s;if(e.d>c.near)X.turn(e,e.a+s);}return;}
   if(!e.gr){const s=TE.SHAPE[Math.floor(G.rnd()*TE.SHAPE.length)],g=e.gr={l:[e],a:e.a,d:e.d+4,rt:Math.floor(G.rnd()*4),q:c.turn};e.hp=e.max=e.max*c.hp;e.atk*=c.atk;e.v0=e.w0!==undefined?e.w0:e.sp;

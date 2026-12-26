@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 72, t: 'New special waves in your first battles', l: ['Ring, Helix and Tetra Wave. Clear one in time for a bonus.'] },
     { n: 71, t: 'New enemies: Weaver, Stack and Tetra', l: ['They join your first waves. Weaver zigzags, Stack has three layers, Tetra is four blocks in one.'] },
     { n: 70, t: 'New event: Excavation', l: ['From wave 7. Tap the gold in the block and your tower digs its way to it.'] },
     { n: 69, t: 'New mode: Shuffle', l: ['Opens at level 13. Every 5 waves your tower turns into another special tower.'] },
