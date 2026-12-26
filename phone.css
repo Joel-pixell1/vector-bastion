@@ -15,6 +15,7 @@ body:has(.screen.battle) .bar button { grid-auto-flow: row; align-content: cente
 .intro { grid-template-columns: 20px minmax(0, 1fr); gap: 6px 10px; padding: 11px 12px 6px; } .intro .btn { grid-column: 2; justify-self: start; min-height: 36px; padding: 4px 0; } .chart .tl .intro { width: 100%; }
 .page .tabs button { padding: 0 8px; min-height: 40px; font: 600 16px/1 var(--cond); }
 .quest { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 8px; }
+/* Pack Battles and Challenges: the text over the full width, reward and button below it */ .quest.pkb, .quest.next, .quest:has(.gain.wide) { grid-template-columns: minmax(0, 1fr) auto; row-gap: 10px; } .quest.pkb > :first-child, .quest.next > :first-child, .quest:has(.gain.wide) > :first-child { grid-column: 1 / -1; } .quest .gain.wide { grid-column: 1; } .quest.pkb > .btn, .quest.next > .btn, .quest:has(.gain.wide) > .btn { min-width: 112px; }
 /* battle: field on top, two columns of compact tiles, like the phone game it follows */
 .screen.battle:not(.pk) { --ph: 236px !important; } .battle .panel .grid { --n: 2 !important; gap: 6px 8px; } .battle .panel .scroll { padding: 4px 8px 10px; align-content: start; }
 .battle .panel .up { min-height: 56px; grid-template-columns: minmax(0, 1fr) auto; padding: 0 0 0 9px; column-gap: 5px; } .battle .panel .up .t { font: 600 14px/1.1 var(--cond); white-space: normal; } .battle .panel .up .v { font-size: 17px; margin-top: 3px; } .battle .panel .up .buy { min-width: 52px; padding: 0 6px; } .battle .panel .up .buy b { font-size: 15px; gap: 4px; } .battle .panel .up .buy .ic { width: 14px; height: 14px; }
@@ -52,3 +53,6 @@ html .perks.route.opening0 > [data-n="3"] { grid-template-columns: repeat(3, min
 .field .perks:not(.route) { max-height: calc(100% - 90px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; } .field.hasboss .perks:not(.route), .hasboss .perks:not(.route) { max-height: calc(100% - 130px); }
 @media (max-height: 820px) { .perks:not(.route) .perk { padding: 5px 6px; min-height: 48px; } .perks:not(.route) .perk b { font-size: 14px; line-height: 1.15; } .perks:not(.route) .perk span { display: block; margin-top: 2px; font-size: 13px; line-height: 1.2; } .perks:not(.route):has(.intro) > h3, .perks:not(.route) .intro > .ic, .perks:not(.route) .intro p + p { display: none; }
 .perks:not(.route) .intro { grid-template-columns: minmax(0, 1fr) auto; padding: 5px 4px 5px 12px; } .perks:not(.route) .intro p { font-size: 13.5px; line-height: 1.25; } .perks:not(.route) .intro .btn { grid-column: 2; min-height: 44px; padding: 4px 10px; } }
+/* a notice never lies on the buttons of a window: it stands at the top and lets taps through */
+html body:has(#modal:not([hidden])) #toasts { top: 10px; bottom: auto; } html body:has(#modal:not([hidden])) .toast { pointer-events: none; }
+.quest .gain.wide { white-space: normal; }
