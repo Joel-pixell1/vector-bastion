@@ -21,7 +21,7 @@ const place=(r,o)=>{const p=DN.at(r,o),c=Math.cos(p.a),s=Math.sin(p.a);for(const
 A.dgun=(r,e,dt)=>{e.cd=9;if(e.d>r.s.range*.98)return;e.f-=dt/e.p;if(e.f>0)return;e.f+=K.every;for(const m of [-.03,.03])X.shotAt(r,e,e.a+m,e.d-3,K.atk,K.cap);};
 A.dcore=(r,e)=>{e.cd=9;};
 /* dicht: gh loopt in de gewone regels terug, dus elke stap opnieuw */
-{const f=G.step;G.step=function(r,dt){const o=r.evs&&r.evs.on;if(o&&o.k==='dread'&&!r.over){o.q+=dt/(K.t*o.p);const core=o.list[4],shut=o.list.some((e,i)=>i<4&&!e.dead);if(!core.dead){core.gh=shut?1:0;core.shut=shut;}if(o.q>=1){for(const e of o.list)if(!e.dead)e.dead=e.done=true;if(!o.fin){o.fin=1;say('end',{});}}else place(r,o);}f(r,dt);if(o&&o.k==='dread'&&!r.over&&o.q<1)place(r,o);};}
+{const f=G.step;G.step=function(r,dt){const o=r.evs&&r.evs.on;if(o&&o.k==='dread'&&!r.over){o.q+=dt/(K.t*o.p);const core=o.list[4],shut=o.list.some((e,i)=>i<4&&!e.dead);if(!core.dead){core.gh=shut?1:0;core.shut=shut;}if(shut&&r.tgt===core)r.tgt=o.list.filter((e,i)=>i<4&&!e.dead).sort((a,b)=>a.d-b.d)[0];      /* klik op de dichte kern: het dichtstbijzijnde kanon */if(o.q>=1){for(const e of o.list)if(!e.dead)e.dead=e.done=true;if(!o.fin){o.fin=1;say('end',{});}}else place(r,o);}f(r,dt);if(o&&o.k==='dread'&&!r.over&&o.q<1)place(r,o);};}
 {const f=G.onKill;G.onKill=(r,e,src)=>{if(f)f(r,e,src);const o=r.evs&&r.evs.on;if(!o||o.k!=='dread'||e.evt!=='dread')return;
   if(e.k==='dgun'){const n=o.list.find((q,i)=>i<4&&!q.dead);say('dgun',{x:e.x,y:e.y});if(!n){o.list[4].gh=0;say('dopen',{x:o.list[4].x,y:o.list[4].y});}if(r.tgt===e)r.tgt=n||o.list[4];return;}
   const p=DN.at(r,o);say('dwreck',{x:p.x,y:p.y,a:p.a});if(!(r.cbT>0)&&FL.open(r))r.cb=Math.min(.999,(r.cb||0)+K.burst);};}
