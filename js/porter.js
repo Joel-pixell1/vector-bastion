@@ -24,6 +24,6 @@ X.ACT.porter=(r,e,dt)=>{const c=K,R=r.s.range*c.R,u=dt*(e.sl>0?.6:1);e.cd=9;
   if(r.pt&&e.arm===undefined){e.arm=e.hp-e.max*K.arm;r.pt=0;r.pta=1;fx({k:'poon',x:e.x,y:e.y});}
   if(e.arm>0){if(e.hp<=e.arm){e.arm=0;fx({k:'pooff',x:e.x,y:e.y});}else on=1;}}if(!on)r.pta=0;};}
 {const f=OP.mul;OP.mul=(r,e)=>f(r,e)*(e.arm>0?K.soak:1);}
-{const f=G.snap;G.snap=r=>{const o=f(r);if(r.pt)o.pt=1;return o;};}{const f=G.resume;G.resume=o=>{const r=f(o);if(r&&o.pt)r.pt=1;return r;};}
+{const f=G.snap;G.snap=r=>{const o=f(r);if(r.pt||r.pta)o.pt=1;return o;};}{const f=G.resume;G.resume=o=>{const r=f(o);if(r&&o.pt)r.pt=1;return r;};}
 if(typeof module!=='undefined'&&module.exports)module.exports=PO;
 })(typeof window!=='undefined'?window:globalThis);

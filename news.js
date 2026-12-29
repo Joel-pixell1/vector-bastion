@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 92, t: 'New enemy: Surveyor', l: ['From wave 125. It marks three spots, then calls a swarm to each one.', 'Your tower goes after it by itself. Destroyed before the third mark, it pays well.'] },
     { n: 91, t: 'New enemy: Porter', l: ['From wave 46. It brings armor to the next boss.', 'Your tower goes after it by itself. Destroyed in time, it pays well.'] },
     { n: 90, t: 'Two new areas: Glacier and Volcano', l: ['Glacier: the floor freezes and ice enemies come at you. It replaces Frost Basin, and your marks still count.', 'Volcano, from level 19: lava breaks through the floor and burns everything on it.', 'Calmer battles: nothing appears over the field any more. Read it later in Messages.', 'New things now open one at a time. What you already unlocked stays open.'] },
     { n: 89, t: 'New special weapon: Magnetar', l: ['Slams enemies into each other. Find it in card packs; it combines with every other special weapon.'] },
