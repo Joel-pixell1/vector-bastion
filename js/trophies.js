@@ -8,7 +8,7 @@ const K=TP.K={at:[1,10,40],b:[3,5,10],e:[2,4,8]};      /* een pack kost 20 gems 
 const book=TP.book=()=>{const S=G.S;if(!S.tr||typeof S.tr!=='object'||Array.isArray(S.tr))S.tr={};return S.tr;};
 let L=null;
 /* alle soorten, op volgorde van waar je ze voor het eerst tegenkomt */
-TP.list=()=>{if(L)return L;const run=G.run;G.run=null;const o=[],seen={};for(let w=10;w<=600;w+=10){if(w%50===0)continue;const b=BT.bossOf(w);if(b&&!seen[b.id]){seen[b.id]=1;o.push({k:'b.'+b.id,id:b.id,t:'b',n:b.n,c:b.c,d:b.d,w});}}G.run=run;
+TP.list=()=>{if(L)return L;const run=G.run;G.run=null;const o=[],seen={};for(let w=10;w<=600;w+=10){if(w%50===0)continue;const b=BT.bossOf(w);if(b&&!seen[b.id]){seen[b.id]=1;o.push({k:'b.'+b.id,id:b.id,t:'b',n:b.n,c:b.c,d:b.d,w});}}G.run=run;for(const q of BT.HOME||[])o.push({k:'b.'+q.b.id,id:q.b.id,t:'b',n:q.b.n,c:q.b.c,d:q.b.d,w:q.w});
   for(const id of Object.keys(EV.INFO).filter(k=>EV.K[k]&&EV.K[k].w).sort((a,b)=>EV.K[a].w-EV.K[b].w)){const q=EV.INFO[id];o.push({k:'e.'+id,id,t:'e',n:q.n,c:q.c,d:q.d,w:EV.K[id].w,foe:q.k});}
   return L=o;};
 TP.n=k=>{const v=book()[k];return v>0?Math.floor(v):0;};

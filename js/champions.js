@@ -12,7 +12,7 @@ const N=K.N={
  strongbox:{n:'Strongbox',hp:11,atk:2,spd:4,size:4.4,col:'#ffd166',cash:6,d:'Drops cash with every quarter of its health you take.'}};
 for(const k in N)D.EN[k]={sides:4,coin:5,no:1,nw:1,late:1,cap:.09,w:K.waves[0],...N[k]};
 const IDS=Object.keys(N);
-BT.champ=w=>{const i=K.waves.indexOf(w);return i<0?null:IDS[(BT.salt()+i)%IDS.length];};
+BT.champ=w=>{const i=K.waves.indexOf(w);if(i<0)return null;const l=LK.IN?IDS.filter(LK.IN.ok):IDS;return l.length?l[(BT.salt()+i)%l.length]:null;};
 const kill=r=>D.EC*(1+r.wave*.06)*r.s.cash,pay=(r,n)=>{const c=kill(r)*n;r.cash+=c;return c;};
 const send=(r,k)=>{const e=X.add(r,r.bt,k,G.rnd()*TAU,X.born(r),1);if(!e)return null;const s=r.s,m=s.dmg*s.aspd*(1+s.critC*(s.critD-1))*K.sec;e.hp=e.max=Math.max(e.max,m);e.bo=e.bt=e.elc=1;e.st=0;e.q=0;e.nq=K.box.step-1;return e;};
 Object.assign(X.ACT,{

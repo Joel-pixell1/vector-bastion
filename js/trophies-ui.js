@@ -11,5 +11,5 @@
   const draw = (g, q, m) => { if (q.t === 'b') { g.save(); g.translate(m, m); g.rotate(-TAU / 4); g.scale(m * .44, m * .44); poly(g, 8, 1.24, TAU / 16); fill(g, '#090a10'); (LKUI.bossBody[q.id] || LKUI.bossBody.ram)(g, q.c, 0, 0, 0, { sh: 1 }); g.restore(); } else LKUI.drawEnemy(g, q.foe, m, m, m * .5, 0, .2, 0); };
   function paint() { const d = Math.min(3, devicePixelRatio || 1); for (const c of document.querySelectorAll('[data-trophy]')) { const w = c.clientWidth * d, q = TP.list().find(q => q.k === c.dataset.trophy); if (!w || !q) continue; c.width = c.height = w; const g = c.getContext('2d'); g.lineJoin = 'miter'; g.save(); draw(g, q, w / 2); g.restore(); g.globalAlpha = 1;
     if (!TP.n(q.k)) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#2c3446'; g.fillRect(0, 0, w, w); g.globalCompositeOperation = 'source-over'; } } }
-  G.listeners.push((t, o) => { if (t !== 'trophy' || LK.quiet || LK.botting || !LK.ui) return; LK.ui.toast('trophy', o.i ? `${o.q.n}, ${K.at[o.i]} times` : `Trophy: ${o.q.n}`, `+${o.g} gems. See Quests, Enemies.`, o.q.c); });
+  G.listeners.push((t, o) => { if (t !== 'trophy' || LK.quiet || LK.botting || !LK.ui) return; LKUI.hush({ i: 'trophy', t: o.i ? `${o.q.n}, ${K.at[o.i]} times` : `Trophy: ${o.q.n}`, s: `+${o.g} gems. See Quests, Enemies.`, c: o.q.c, key: 'tr' + o.q.n }); });
 })();

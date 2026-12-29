@@ -16,7 +16,8 @@ const N=SV.N={
 const hash=(a,b)=>{const v=Math.sin(a*91.7+b*47.3)*43758.5453;return v-Math.floor(v);},SPOT=[2,3,6,8];
 const seen=()=>G.S.btSeen||(G.S.btSeen={});
 /* welke soort hoort bij deze wave, of null. Vast per gevecht, dus ook na hervatten hetzelfde */
-SV.of=(r,w=r.wave)=>{if(r.trial||w<12)return null;const z=EV.salt(r)%97,T=Math.floor(w/10),l=Object.keys(N).filter(k=>w>=N[k].w).sort((a,b)=>N[a].w-N[b].w),fresh=l.find(k=>!seen()['sv_'+k]);
+SV.of=(r,w=r.wave)=>{if(r.trial||w<12)return null;const z=EV.salt(r)%97,T=Math.floor(w/10),l=Object.keys(N).filter(k=>w>=N[k].w&&(seen()['sv_'+k]||!LK.IN||LK.IN.may())).sort((a,b)=>N[a].w-N[b].w),fresh=l.find(k=>!seen()['sv_'+k]);
+  if(!l.length)return null;
   /* hooguit een per tien waves */
   const o=Math.floor(hash(T,z)*SPOT.length);let at=-1;for(let i=0;i<SPOT.length&&at<0;i++){const d=SPOT[(o+i)%SPOT.length];if(T*10+d>=12)at=d;}
   if(w%10!==at)return null;
@@ -24,7 +25,7 @@ SV.of=(r,w=r.wave)=>{if(r.trial||w<12)return null;const z=EV.salt(r)%97,T=Math.f
 const TT=new Map(),paid=(T,m,lo)=>{let a=TT.get(T);if(!a)TT.set(T,a={});return a[m]||(a[m]={...T,cash:T.cash*(m>1?1+(m-1)*.5:1),coin:Math.max(T.coin,lo||0)*m});};
 const SKIP={mini:1,half:1,node:1,mirror:1,swarm:1};
 const fits=e=>!e.dead&&e.bt&&!e.T.boss&&!e.T.sub&&!SKIP[e.k]&&!e.evt&&!e.gid&&!e.elt&&!OP.x.flies(e);
-function open(r){const k=SV.of(r),p=r.bt&&r.bt.p;r.sv={w:r.wave,k:null,id:r.id,n:0,i:0};if(!k||p&&(p.boss||p.swarm))return;const q=N[k],s=r.sv;s.k=k;seen()['sv_'+k]=1;
+function open(r){const k=SV.of(r),p=r.bt&&r.bt.p;r.sv={w:r.wave,k:null,id:r.id,n:0,i:0};if(!k||p&&(p.boss||p.swarm))return;const q=N[k],s=r.sv;s.k=k;if(LK.IN&&!seen()['sv_'+k])LK.IN.met();seen()['sv_'+k]=1;
   if(q.mix){r.mix=q.mix;r.mixS=q.mix.reduce((a,m)=>a+m[1],0);if(p&&!p.ga)r.bt.p={...p,k:'front',flow:false,n:p.flow?2:p.n,ga:[p.A,p.A+.12,p.A-.12]};}
   if(q.half&&r.left===r.tot){r.left=r.tot=Math.max(4,Math.ceil(r.tot/2));}
   if(G.fx)G.fx('special',{k:'start',s:k});}

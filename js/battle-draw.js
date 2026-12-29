@@ -31,11 +31,10 @@
   const SIDES = { fast: 3, tank: 6, ranged: 5, shield: 6, heal: 8, eater: 7, boss: 8, titan: 6, charger: 5, volatile: 8, carrier: 8, warden: 6, swarm: 3, sw_arm: 3, sw_bomb: 8, sw_lead: 4 };
 
   /* ---------- STAND ---------- */
-  let V, on = null, spd = 1, now = 0, trauma = 0, slowT = 0, streak = 0, streakT = 0, flash = 0, fireT = 9, fireG = 0, fireA = 0, low = 0;
+  let V, on = null, spd = 1, now = 0, trauma = 0, slowT = 0, flash = 0, fireT = 9, fireG = 0, fireA = 0, low = 0;
   /* uitleg bij een melding drie keer, daarna alleen de naam; getallen en aankondigingen blijven */
-  const hint = f => { if (!f.s || /\d|next wave/i.test(f.s)) return; const z = G.S.hints || (G.S.hints = {}), k = f.t + '|' + f.s; if (z[k] >= 3) f.s = ''; else z[k] = (z[k] || 0) + 1; };
-  let lastDraw = 0; const shards = [], waves = [], marks = [], nums = new Map(), pops = [], notes = [], warns = [], seen = new WeakMap(), calm = LKUI.calm, K = LKUI.CALM; let waveT = 0, shakeT = 0, flashT = 0;
-  const reset = () => { for (const l of [shards, waves, marks, pops, notes, warns, bar.fx]) l.length = 0; nums.clear(); trauma = slowT = streak = flash = low = 0; bar.id = 0; };
+  let lastDraw = 0; const shards = [], waves = [], marks = [], nums = new Map(), pops = [], warns = [], seen = new WeakMap(), calm = LKUI.calm, K = LKUI.CALM; let waveT = 0, shakeT = 0, flashT = 0;
+  const reset = () => { for (const l of [shards, waves, marks, pops, warns, bar.fx]) l.length = 0; nums.clear(); trauma = slowT = flash = low = 0; bar.id = 0; };
   /* schokken en golven alleen bij iets groots, en nooit vlak achter elkaar: op hoge snelheid komt alles tien keer zo vaak */
   const shake = v => { if (v < (calm.fast ? .5 : .12) || (now - shakeT < K.shake && now > shakeT && v < .8)) return; shakeT = now; trauma = Math.min(.8, Math.max(trauma, v)); };
   const bright = () => { if (now - flashT > 3 || now < flashT) { flash = 1; flashT = now; } };
@@ -52,7 +51,7 @@
     if (t === 'hit') { const e = a; if (e.T.boss) bar.hit(e, b, d); if (spd > 20) return;
       const n = nums.get(e.id); if (n) { n.v += b; n.c = Math.max(n.c, c || 0); n.m = Math.max(n.m, e.max); if (!n.go) { n.x = e.x; n.y = e.y; } } else if (nums.size < 40 && e.k !== 'swarm') nums.set(e.id, { v: b, c: c || 0, x: e.x, y: e.y, t: 0, m: e.max, b: e.T.boss });
       if (d === 'shot' && marks.length < calm.n('marks')) marks.push({ x: e.x - e.c * e.sz * .7, y: e.y - e.s * e.sz * .7, a: e.a, t: 0, c: c }); }
-    else if (t === 'kill') { const e = a, big = BIG(e); streak++; streakT = 1.3; calm.kill(); const few = spd > 4 ? .4 : 1;
+    else if (t === 'kill') { const e = a, big = BIG(e); calm.kill(); const few = spd > 4 ? .4 : 1;
       shatter(e.x, e.y, e.sk ? 'sw_' + e.sk : e.k, e.sz, Math.ceil((e.k === 'swarm' ? 4 : big === 1 ? 46 : big ? 16 : 9) * few), big === 1 ? 46 : 26, big === 1 ? .1 : .9);
       if (e.k !== 'swarm' || Math.random() < .3) push(e.x, e.y, big === 1 ? 2.4 : big ? .8 : .35, (COL[e.k] || COL.basic)[0], big === 1 ? 120 : 26 + 30 * big);
       shake(big === 1 ? .85 : big ? .14 : .035); if (big === 1) { bright(); if (spd <= 2) slowT = .55; bar.kill(e); } }
@@ -170,11 +169,11 @@ poison(g, x, Y, H, t, a) { path(g, [x - 34, Y, x, Y, x, Y + H, x - 20, Y + H]); 
     for (let i = shards.length - 1; i >= 0; i--) { const s = shards[i]; s.t += sdt; const k = s.t / s.e; if (k >= 1) { shards[i] = shards[shards.length - 1]; shards.pop(); continue; } const f = Math.pow(.04, sdt); s.x += s.vx * sdt; s.y += s.vy * sdt; s.vx *= f; s.vy *= f; s.a += s.w * sdt; const x = s.x * z, y = s.y * z, l = s.l * z * .5 * (1 - k * .4); g.globalAlpha = (.85 - .3 * calm.load) * (1 - k * k); if (s.k) { g.fillStyle = s.c; const q = l * .8; g.fillRect(x - q / 2, y - q / 2, q, q); } else { g.strokeStyle = s.c; g.lineWidth = 2; g.beginPath(); g.moveTo(x - C(s.a) * l, y - S(s.a) * l); g.lineTo(x + C(s.a) * l, y + S(s.a) * l); g.stroke(); } }
     for (let i = pops.length - 1; i >= 0; i--) { const f = pops[i]; f.t += sdt; const k = f.t / f.l; if (k >= 1) { pops.splice(i, 1); continue; } POP[f.k](g, f, k, z); }
     /* schadegetallen: treffers op dezelfde vijand worden één getal; gewone treffers klein, zware groot */
-    if (!G.S.set || G.S.set.num !== false) { g.textAlign = 'center'; g.textBaseline = 'middle'; const seenN = [], max = calm.n('nums'), wait = .16 + .5 * calm.load, note = notes[0] && notes[0].box;
+    if (!G.S.set || G.S.set.num !== false) { g.textAlign = 'center'; g.textBaseline = 'middle'; const seenN = [], max = calm.n('nums'), wait = .16 + .5 * calm.load;
       for (const [id, n] of nums) { n.t += dt;
         if (!n.go) { if (n.t <= wait) continue; n.f = clamp(n.v / n.m); if (!(n.c || n.b || n.f > .3)) { nums.delete(id); continue; }
           const X = n.x * z, Y = n.y * z - 18, o = seenN.find(q => Math.abs(q.X - X) < 58 && Math.abs(q.Y - Y) < 40); if (o && !n.b) { if (o.n.t < .25) { o.n.v += n.v; o.n.c = Math.max(o.n.c, n.c); } nums.delete(id); continue; } if (seenN.length >= max) { nums.delete(id); continue; } n.go = 1; n.t = 0; }
-        if (n.t > .9) { nums.delete(id); continue; } const k = n.t / .9, X = n.x * z, Y = n.y * z - 18 - 22 * (1 - (1 - k) * (1 - k)); seenN.push({ n, X, Y }); if (note && Y + h / 2 > note[0] - 8 && Y + h / 2 < note[1] + 8) continue;   /* niet door een melding heen */
+        if (n.t > .9) { nums.delete(id); continue; } const k = n.t / .9, X = n.x * z, Y = n.y * z - 18 - 22 * (1 - (1 - k) * (1 - k)); seenN.push({ n, X, Y });
         g.font = `600 ${(n.c ? 16 : 13) + Math.round(3 * n.f)}px "Saira Condensed",sans-serif`; g.globalAlpha = Math.min(1, n.t * 12) * (.95 - .2 * calm.load) * (1 - k * k * k); g.lineWidth = 3; g.lineJoin = 'round'; g.strokeStyle = '#07080d'; const str = G.fmt(n.v); g.strokeText(str, X, Y); g.fillStyle = n.c > 1 ? '#eeb0bd' : n.c ? '#e8cf9a' : '#b9c2cf'; g.fillText(str, X, Y); } } else nums.clear();
     g.restore(); g.save(); hud(g, r, w, h, dt, time); g.restore();
     /* schudden: het hele beeld, zonder iets opnieuw te tekenen */
@@ -188,7 +187,7 @@ poison(g, x, Y, H, t, a) { path(g, [x - 34, Y, x, Y, x, Y + H, x - 20, Y + H]); 
   };
   function event(f, z) {
     const pop = o => { if (pops.length < calm.n('pops')) pops.push({ t: 0, ...o }); };
-    if (f.k === 'note') { hint(f); if (f.big) { const n = notes[0]; if (!n || !n.big && n.tt < .1) notes.unshift({ ...f, tt: 0 }); else { n.cut = Math.max(1.6, n.tt + .25); const i = notes.findIndex((q, i) => i && !q.big); notes.splice(i < 0 ? notes.length : i, 0, { ...f, tt: 0 }); if (notes.length > 3) notes.length = 3; } } else if (notes.length < 3) notes.push({ ...f, tt: 0 }); }
+    if (f.k === 'note') LKUI.hush({ i: 'battle', t: f.t, s: f.s, c: f.c, low: 1 });   
     else if (f.k === 'warn') warns.push({ a: f.a, c: f.c, l: f.l, t: 0 });
     else if (f.k === 'boom') { pop({ k: 'burst', x: f.x, y: f.y, r: f.r, c: '#ff5a3c', l: .45 }); push(f.x, f.y, 1.1, '#ff7a4c', 42); shake(.16); }
     else if (f.k === 'arrive') { pop({ k: 'ring', x: f.x, y: f.y, r: 34, n: f.titan ? 6 : 8, c: f.c, l: .9, w: 2.6 }); push(f.x, f.y, 2.6, f.c, 110); shake(f.titan ? .8 : .55); }
@@ -201,17 +200,8 @@ poison(g, x, Y, H, t, a) { path(g, [x - 34, Y, x, Y, x, Y + H, x - 20, Y + H]); 
     else if (f.k === 'launch') pop({ k: 'ring', x: f.x, y: f.y, r: 8, n: 4, c: '#d08cff', l: .3, w: 1.2 });
     else if (f.k === 'blink') pop({ k: 'trail', x: f.x, y: f.y, x2: f.x2, y2: f.y2, c: '#f07ad8', l: .4 });
   }
-  /* swipe.js: the notice in the field under a finger. While held it waits; it either springs back or slides away */
-  LKUI.note = { at: (x, y) => { const n = notes[0]; if (!n || n.out || !n.box || y < n.box[0] || y > n.box[1] || Math.abs(x - fw / 2) > Math.min(fw / 2, 230)) return null;
-    return { t: n.t, move: (a, b, o) => { n.held = 1; n.x = a; n.y = b; n.fade = o; }, back: () => { n.held = 0; }, out: (a, b) => { n.held = 0; n.x = n.x || 0; n.y = n.y || 0; n.out = [a, b]; } }; } };
-  let fw = 0, noted = false;
   function hud(g, r, w, h, dt, t) {
-    fw = w; if (!!notes[0] !== noted) LKUI.noted(noted = !!notes[0]);
     g.save(); g.scale(BK, BK); drawBar(g, r, w / BK, dt); g.restore(); const y0 = r.perkPick ? h - 120 : (w < 800 ? 95 : 14) + bar.show * 26; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-    const say = (s, x, y, px, c, a) => { g.font = `600 ${px}px "Saira Condensed",sans-serif`; g.globalAlpha = a; g.lineWidth = 5; g.strokeStyle = '#07080d'; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); };
-    const n = notes[0]; if (n) { const q = performance.now(), rt = Math.min(.05, (q - (n.at || q)) / 1000); n.at = q; /* also while paused */ if (n.out) { n.x += n.out[0] * rt * 5; n.y += n.out[1] * rt * 5; n.fade = Math.max(0, n.fade - rt * 5.5); } else if (!n.held) { n.tt += dt; if (n.x || n.y) { const k = Math.max(0, 1 - rt * 14); n.x *= k; n.y *= k; n.fade = 1; } } g.save(); g.translate(n.x || 0, n.y || 0); const L = Math.min(n.cut || 9, n.s && !n.big ? (calm.fast ? 3 : 4.6) : calm.fast ? 1.8 : 3), a = clamp(Math.min(n.tt * 7, (L - n.tt) * 4)) * (n.fade ?? 1), o = 1 - clamp(n.tt * 6), W = Math.min(w * .5, 210) * (1 - o); g.beginPath(); for (const s of [-1, 1]) { g.moveTo(w / 2 + s * W, y0 + 2); g.lineTo(w / 2 + s * W * .2, y0 + 2); } line(g, n.c, 1.4, .8 * a); say(n.t, w / 2, y0 + 20, n.big ? 30 : 24, n.c, a); n.box = [y0 - 8, y0 + 38];
-      if (n.s && !(n.big && calm.fast)) { g.font = '600 15px "Saira Condensed",sans-serif'; const l = ['']; for (const q of n.s.split(' ')) { const s = (l[l.length - 1] + ' ' + q).trim(); if (g.measureText(s).width > Math.min(w - 48, 340)) l.push(q); else l[l.length - 1] = s; } l.forEach((s, i) => say(s, w / 2, y0 + 44 + i * 19, 15, '#d5dbe6', a)); n.box[1] += l.length * 19; } g.restore(); if (n.tt > L || n.out && n.fade <= 0) notes.shift(); }
-    streakT -= dt; if (streakT <= 0) streak = 0; if (streak >= 15 && spd <= 4) { const p = clamp(streakT / .5); say(streak + ' kills', w - 70, h - 84, 22, streak >= 60 ? '#e8cf9a' : '#c9d3dd', .8 * p); }
     low = Math.max(0, low - dt * 1.5); const hp = r.hp / r.s.hp, q = Math.max(low, hp < .35 ? (.35 - hp) / .35 * (.75 + .25 * S(t * 2.4)) : 0); if (q > .02) { const k = 10 + 26 * q; g.globalAlpha = Math.min(.75, q); g.strokeStyle = '#ff3d5a'; g.lineWidth = 2.5; g.beginPath(); for (const [x, y, a, b] of [[4, 4, 1, 1], [w - 4, 4, -1, 1], [w - 4, h - 4, -1, -1], [4, h - 4, 1, -1]]) { g.moveTo(x + a * k * 2.4, y); g.lineTo(x + a * k, y); g.lineTo(x, y + b * k); g.lineTo(x, y + b * k * 2.4); } g.stroke(); }
   }
   BT.d = { bright, ART, SIDES, TELL, POP, COL, poly, path, line, fill, neon, E, F, push, shake, shatter, pop: o => { if (pops.length < calm.n('pops')) pops.push({ t: 0, ...o }); } };   /* voor later-enemies-draw.js en arena-draw.js */

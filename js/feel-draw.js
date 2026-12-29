@@ -27,7 +27,7 @@
   { const f = G.fx; G.fx = (t, a, b, c, d, e) => {
     f && f(t, a, b, c, d, e); const r = G.run; if (!r) return;
     if (t === 'ouch') { if (r.duel) r.duel.hurt += a; return; } if (!live()) return;
-    if (t === 'record') { play('record'); later.push({ r, at: now() + (a.wave % 10 ? 0 : 3.4), t: 'New best wave', s: '', c: GOLD }); /* op een bosswave eerst de naam van de boss */ BT.d.pop({ k: 'ring', x: 0, y: 0, r: r.s.range, n: 6, a: TAU / 12, c: GOLD, l: 1.1, w: 1.6 }); }
+    if (t === 'record') { play('record'); LKUI.loud({ i: 'trophy', t: `New best wave: ${a.wave}`, c: 'var(--weapon)', key: 'record' }); BT.d.pop({ k: 'ring', x: 0, y: 0, r: r.s.range, n: 6, a: TAU / 12, c: GOLD, l: 1.1, w: 1.6 }); }
     else if (t === 'duel') later.push({ r, at: now() + (a.titan ? 1.1 : .5), t: a.titan ? `${a.n} defeated` : `${a.n} destroyed`, s: a.titan ? a.first ? `First victory in ${secs(a.t)}` : a.fast ? `New fastest time: ${secs(a.t)}` : a.best ? `${secs(a.t)}. Fastest: ${secs(a.best)}` : secs(a.t) : secs(a.t) + (a.clean ? ', no damage taken' : ''), c: a.fast || a.first ? GOLD : a.c });
   }; }
 

@@ -19,8 +19,8 @@ for(const k in N)D.EN[k]={sides:4,cash:2,coin:2,no:1,nw:1,cap:.1,early:1,...N[k]
 ER.rate=(k,w)=>{const q=w-N[k].w;return q<0?0:K.p-(K.p-K.low)*Math.max(0,Math.min(1,(q-K.from)/(K.to-K.from)));};
 const pick=(r,w)=>{let x=G.rnd();
   /* de eerste keer komt een late soort binnen een paar waves langs, anders wacht je er soms twintig op */
-  for(const k in N){const q=w-N[k].w;if(w>50&&q>=0&&q<8&&!(r.erS&&r.erS[k])&&x<.35){(r.erS=r.erS||{})[k]=1;return k;}}
-  for(const k in N){const p=ER.rate(k,w);if(x<p){let n=0;for(const e of r.e)if(e.k===k&&!e.dead)n++;return n<N[k].max?k:null;}x-=p;}return null;};
+  for(const k in N){const q=w-N[k].w;if(LK.IN&&!LK.IN.ok(k))continue;if(w>50&&q>=0&&q<8&&!(r.erS&&r.erS[k])&&x<.35){(r.erS=r.erS||{})[k]=1;return k;}}
+  for(const k in N){if(LK.IN&&!LK.IN.ok(k))continue;const p=ER.rate(k,w);if(x<p){let n=0;for(const e of r.e)if(e.k===k&&!e.dead)n++;return n<N[k].max?k:null;}x-=p;}return null;};
 const PT=new Map(),paid=T=>{let t=PT.get(T);if(!t)PT.set(T,t={...T,cash:T.cash*K.pay,coin:T.coin*K.pay});return t;};
 const wrap=f=>(r,e,dt,b)=>{if(!e.pay){e.pay=1;e.T=paid(e.T);}f(r,e,dt,b);};
 /* battle.js vraagt dit voor elke gewone vijand, ook onder wave 12 */

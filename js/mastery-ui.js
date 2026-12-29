@@ -20,7 +20,7 @@
   LKUI.masteryBar = k => { const n = MS.rank(k); return `<span class="mst" style="--p:${MS.part(k).toFixed(3)}"><i></i></span><small class="msr">${n ? `Mastery ${n}, ${pc(MS.K.kind * n)} damage` : 'Mastery 0'}<span>${num(MS.goal(k, n))}</span></small>`; };
   let last = -1e9;
   G.listeners.push((t, d) => { if (LK.quiet || LK.botting || !LK.ui) return;
-    if (t === 'relic') { const q = MS.R[d.id]; LK.ui.toast('trophy', d.n > 1 ? `${q.n}, level ${d.n}` : `Titan Relic: ${q.n}`, `${pc(q.v * d.n)} ${q.t}. Permanent.`, KIND[d.id].c); }
+    if (t === 'relic') { const q = MS.R[d.id]; LKUI.hush({ i: 'trophy', t: d.n > 1 ? `${q.n}, level ${d.n}` : `Titan Relic: ${q.n}`, s: `${pc(q.v * d.n)} ${q.t}. Permanent.`, c: KIND[d.id].c, key: 'relic' + d.id }); }
     /* hoogstens een keer per halve minuut, want in een druk gevecht halen soorten vlak na elkaar een rang */
-    else if (t === 'mastery' && performance.now() - last > 3e4) { last = performance.now(); LK.ui.toast('skull', `${D.EN[d.k].n} mastery ${d.n}`, `${pc(MS.K.kind * d.n)} damage against it.`, (LKUI.enemyColors[d.k] || [D.EN[d.k].col])[0]); } });
+    else if (t === 'mastery' && performance.now() - last > 3e4) { last = performance.now(); LKUI.hush({ i: 'skull', t: `${D.EN[d.k].n} mastery ${d.n}`, s: `${pc(MS.K.kind * d.n)} damage against it.`, c: (LKUI.enemyColors[d.k] || [D.EN[d.k].col])[0], key: 'mastery' + d.k }); } });
 })();

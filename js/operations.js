@@ -28,7 +28,7 @@ OP.A={
  cross:{n:'Crossroads',lv:11,c:'#ffb347',d:'Enemies follow four roads. A destroyed enemy damages the ones right behind it.',s:'Four roads',coin:.9,foe:'vanguard',mod:{eHp:1.2}},
  reactor:{n:'Reactor Yard',lv:12,c:'#ffe27a',d:'Four reactors charge when enemies fall near them, then blast everything around. Enemies hit harder.',s:'Reactors',coin:1.1,foe:'leech',mod:{eHp:1.1,eAtk:1.2}},
  storm:{n:'Maelstrom',lv:17,c:'#9b8cff',d:'Enemies spiral inward at high speed. The arms of the storm cut everything they pass.',s:'Spiral paths',coin:.95,foe:'slinger',mod:{eHp:1.2,eSpd:1.25}},
- frost:{n:'Frost Basin',lv:21,c:'#9fe8ff',d:'A ring of ice slows enemies, but they leave it with a shell that absorbs two hits.',s:'Ice ring',coin:1,foe:'icebound',mod:{eAtk:1.15}},
+ frost:{n:'Glacier',lv:14,c:'#9fe8ff',d:'A floor of ice. Tiles freeze over and slow the enemies on them, but they come off with a shell that absorbs two hits.',s:'Freezing floor',coin:1,foe:'icebound',mod:{eAtk:1.1}},
  dark:{n:'Dark Sector',lv:26,c:'#8fa3c8',d:'You only see enemies close to the tower or found by your scanner. Scanned enemies take 50% more damage.',s:'Limited sight',coin:1,foe:'lurker'},
  wells:{n:'Twin Wells',lv:23,c:'#ff9ad5',d:'Two gravity wells catch passing enemies and hold them together. After a few seconds they throw them all at the tower.',s:'Gravity wells',coin:1.05,foe:'breaker',mod:{eHp:1.1,eAtk:1.1}},
  lens:{n:'Focus Field',lv:28,c:'#7df0d8',d:'Three lenses circle your tower. Enemies under a lens take twice the damage, but all enemies are tougher.',s:'Lenses',coin:1,foe:'eclipse',mod:{eHp:1.3}}
@@ -42,7 +42,7 @@ for(const k in SETS)for(const id in SETS[k])SETS[k][id].id=id;
 {const f=G.clean;G.clean=()=>{f();const o=G.S.op=Object.assign({...DEF,rec:{},best:{}},G.S.op);for(const k in DEF)if(!SETS[k][o[k]])o[k]=DEF[k];};}
 const st=()=>G.S.op||(G.S.op={...DEF,rec:{},best:{}});
 OP.has=()=>G.S.lv>=K.lv;
-OP.open=(k,id)=>{const q=SETS[k][id];return !!q&&(id===DEF[k]||(q.marks?OP.has()&&OP.total()>=q.marks:G.S.lv>=q.lv));};
+OP.open=(k,id)=>{const q=SETS[k][id];return !!q&&(id===DEF[k]||(q.marks?OP.has()&&OP.total()>=q.marks:G.reach?G.reach(q.lv,q.lv0):G.S.lv>=q.lv));};
 OP.set=(k,id)=>{if(!OP.open(k,id))return false;st()[k]=id;return true;};
 OP.pick=()=>{const o=st(),r={};for(const k in DEF)r[k]=OP.open(k,o[k])?o[k]:DEF[k];return r;};
 /* is dit een gevecht met een eigen record, los van de tiers? */
@@ -91,7 +91,6 @@ const P=OP.P={
  cross:{roads:[.62,Math.PI-.62,Math.PI+.62,TAU-.62],w:6,back:15,hit:.3},
  reactor:{f:.56,min:25,near:18,full:10,r:27,hit:.3,boss:.012,wind:.6},
  storm:{arms:3,from:.42,to:1.02,spin:.6,hit:.09,boss:.004,turn:.22,pull:8},
- frost:{a:.42,b:.76,slow:.4,sh:2},
  dark:{see:.6,min:27,w:.3,spin:.95,keep:4},
  wells:{f:.58,r:14,n:8,hold:6,rest:4,fling:.9,v:26,spin:.05},
  lens:{n:3,f:.55,r:.2,spin:.16,mul:2}};
@@ -107,9 +106,6 @@ const AREA={
      if(!e.T.boss&&free(e)&&e.d>13&&!(e.T.stop&&e.d<=e.T.stop+.5))X.turn(e,e.a+(c.turn+c.pull/Math.max(20,e.d))*dt*(e.sl>0?.6:1));
      if(e.gh>0||e.evt||e.amT>r.t||e.d<R*c.from||e.d>R*c.to)continue;
      for(let i=0;i<c.arms;i++)if(Math.abs(adiff(o.A+i*TAU/c.arms,e.a))*e.d<2.2+e.sz*.4){e.amT=r.t+1;fx({k:'cut',x:e.x,y:e.y});G.hurt(r,e,e.max*(e.T.boss?c.boss:c.hit*(o.ab>0?3:1)),'dot');break;}}}},
- frost:{step(r,dt){const c=P.frost,a=r.s.range*c.a,b=r.s.range*c.b;
-   for(const e of r.e){if(e.dead||e.T.boss||flies(e))continue;if(e.d<b&&e.d>a){e.icy=1;if(free(e)&&!e.T.heavy&&!(e.T.stop&&e.d<=e.T.stop+.5))shift(e,e.sp*c.slow*dt);}
-     else if(e.icy===1&&e.d<=a){e.icy=2;e.sh=Math.max(e.sh,0)+c.sh;fx({k:'shell',x:e.x,y:e.y});}}}},
  dark:{step(r,dt){const c=P.dark,o=r.op,see=o.see=o.ab>0?r.s.range*1.05:Math.max(c.min,r.s.range*c.see)*(o.ae?.6:1);o.A=((o.A||0)+c.spin*dt)%TAU;
    for(const e of r.e){if(e.dead)continue;if(!o.ae&&e.d>see&&e.d<=r.s.range*1.05&&!e.T.lurk&&Math.abs(adiff(o.A,e.a))<c.w){if(!(e.rv>r.t))fx({k:'found',x:e.x,y:e.y,r:e.sz});e.rv=r.t+c.keep;}
      const hide=!e.T.boss&&!e.evt&&e.d>see&&!(e.rv>r.t);

@@ -16,8 +16,7 @@
   const add = (u, f, max) => { f.t = 0; let n = 0, first = -1; for (let i = 0; i < u.l.length; i++) if (u.l[i].k === f.k) { n++; if (first < 0) first = i; } if (n >= max) u.l.splice(first, 1); u.l.push(f); };
   const pct = v => Math.round(v * 100) + '%', mul = v => 'x' + (Math.round(v * 10) / 10);
   const SAY = { gold: () => 'Coins ' + mul(G.uwVal('gold', 0)), chrono: () => 'Enemies ' + pct(G.uwVal('chrono', 0)) + ' slower', poison: () => 'Damage every second', hole: () => 'Pulls enemies in', wave: () => 'Hits every enemy', missile: () => 'Strongest enemies targeted', dome: () => 'Blocks ' + Math.round(G.run.dome) + ' hits' };
-  const call = (u, id) => { if (spd() > 6 || id === 'gold') return;   
-    const o = u.call.find(q => q.id === id); if (o) { o.t = Math.min(o.t, .2); return; } if (u.call.length > 1) u.call.shift(); u.call.push({ id, t: 0, s: SAY[id]() }); };
+  const call = () => {};   
 
   LKUI.ultEvent = (view, r, t, a, b, c) => {
     const u = st(view, r);

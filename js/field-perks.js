@@ -13,7 +13,7 @@ const P=FP.P=[
 for(const p of P){const k='x'+p.id[2].toUpperCase()+p.id.slice(3)+'F';D.EFF[k]={n:p.t,flag:1};const q={id:p.id,n:p.n,e:{[k]:1},max:p.max,f:1,on:p.on};D.PERKS.push(q);D.PERK[p.id]=q;}
 D.SYS.push({id:'fieldperks',lv:K.lv,n:'Field Perks',i:'uw',d:'Every perk choice now has one extra option that changes the battlefield.'});D.SYSL.fieldperks=K.lv;
 const has=FP.has=(r,id)=>!!(r&&r.perks&&r.perks[id]);
-const open=r=>!r.trial&&G.S.lv>=K.lv,dps=r=>{const s=r.s;return s.dmg*(1+s.critC*(s.critD-1))*s.aspd;};
+const open=r=>!r.trial&&G.has('fieldperks'),dps=r=>{const s=r.s;return s.dmg*(1+s.critC*(s.critD-1))*s.aspd;};
 /* de keuze zelf: eerst de gewone, dan komt er een veldperk bij */
 {const f=G.offerPerks;G.offerPerks=function(r){const all=D.PERKS;let n;
   D.PERKS=all.filter(p=>!p.f);const em=G.emit;let go=0;G.emit=(k,...a)=>{if(k==='perk'){go=1;return;}return em(k,...a);};

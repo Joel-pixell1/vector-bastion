@@ -16,7 +16,7 @@ EI.book=()=>{const S=G.S;if(!S.foe||typeof S.foe!=='object'){S.foe={};if(S.st.ki
 EI.met=()=>Object.keys(EI.book()).filter(k=>D.EN[k]);
 /* de eerstvolgende onbekende soorten. Nooit een totaal: het spel is eindeloos */
 EI.next=(n=3)=>{const F=EI.book();return Object.keys(D.EN).filter(k=>!(k in F)&&EI.from(k)<Infinity).sort((a,b)=>EI.from(a)-EI.from(b)).slice(0,n);};
-function meet(k){const F=EI.book();if(k in F||!D.EN[k]||D.EN[k].sub)return;F[k]=0;if(G.fx){EI.fresh.push(k);if(EI.fresh.length>4)EI.fresh.shift();}}
+function meet(k){const F=EI.book();if(k in F||!D.EN[k]||D.EN[k].sub)return;F[k]=0;if(EI.first)EI.first(k);if(G.fx){EI.fresh.push(k);if(EI.fresh.length>9)EI.fresh.shift();}}
 /* combat.js roept dit aan bij elke vernietigde vijand. Een Swarmling die op de toren te pletter slaat telt niet */
 G.onKill=(r,e)=>{meet(e.k);const F=EI.book();if(e.k in F)F[e.k]++;};
 {const f=G.step;G.step=function(r,dt){f(r,dt);const E=r.e,m=r.foeId||0;if(r.id===m)return;r.foeId=r.id;for(let i=E.length-1;i>=0&&E[i].id>m;i--)meet(E[i].k);};}

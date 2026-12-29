@@ -1,5 +1,5 @@
 /* VECTOR BASTION - swipe notices away, with a finger or the mouse. Load after ui.js.
-   Small notices (.toast, .lvnote) and the notices in the field (LKUI.note, drawn by battle-draw.js): sideways or up.
+   Small notices (.toast): sideways or up.
    Windows that only say something and have one Close button: sideways. Windows that ask for a choice or show a text to copy stay.
    Once it moves, nothing underneath gets a tap. A plain tap keeps doing what it did. */
 (() => {
@@ -10,9 +10,8 @@
     back: () => { el.style.transition = 'transform .18s, opacity .18s'; el.style.transform = ''; el.style.opacity = ''; }, out: (x, y) => { el.style.pointerEvents = 'none'; el.style.transition = 'transform .18s ease-in, opacity .18s'; el.style.transform = `translate(${x}px,${y}px)`; el.style.opacity = 0; setTimeout(done, calm.matches ? 0 : 180); } });
   function pick(e) {
     const t = e.target; if (!t.closest) return null; const s = t.closest('.toast'); if (s) return dom(s, true, () => s.remove());
-    const l = t.closest('.lvnote'); if (l) return dom(l, true, () => { if (l.isConnected) LKUI.closeNotice(); });
     const w = only(); if (w && w.contains(t)) return dom(w, false, () => { if (only() === w) LK.ui.close(); });
-    if (t.id === 'cv' && LKUI.note) { const r = t.getBoundingClientRect(), h = LKUI.note.at(e.clientX - r.left, e.clientY - r.top); if (h) return { up: true, ...h }; } return null;
+    return null;
   }
   addEventListener('pointerdown', e => { if (d || !e.isPrimary || e.button) return; const p = pick(e); if (p) d = { p, id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, t: performance.now(), on: 0 }; }, true);
   addEventListener('pointermove', e => {

@@ -10,11 +10,11 @@
     if (t === 'exec') add(view, { k: 'exec', x: a.x, y: a.y, l: .4 }, 24);
     else if (t === 'over') add(view, { k: 'over', x: a.x, y: a.y, X: b.x, Y: b.y, l: .28, s: Math.random() * 99 }, 24);
     else if (t === 'first') add(view, { k: 'first', x: a.x, y: a.y, l: .3 }, 16);
-    else if (t === 'echo') { add(view, { k: 'echo', l: .8, t: -.18 }); view.number(0, -10, 'Repeat', true, '#cbb9ff'); }
-    else if (t === 'purge') { add(view, { k: 'purge', l: 1.1 }, 99); view.number(0, -10, 'Purge', true, '#ffffff'); }
+    else if (t === 'echo') { add(view, { k: 'echo', l: .8, t: -.18 }); }
+    else if (t === 'purge') { add(view, { k: 'purge', l: 1.1 }, 99); }
     else if (t === 'back') add(view, { k: 'back', x: a.x, y: a.y, l: .24, s: Math.random() * 99 }, 24);
     else if (t === 'aegis') { if (a) add(view, { k: 'aegis', l: .5 }, 24); }
-    else if (t === 'skip') { if (!(view.skT > performance.now())) { view.skT = performance.now() + 700; view.number(0, -13, 'Wave +' + a, true, '#a9dff5'); } }
+    else if (t === 'skip') return true;
     else if (t === 'fire' && a) { view.aim = Math.atan2(a.y, a.x); return false; } else return false; return true;
   };
   K.cardFx = (view, g, r, time, dt, z, R) => {

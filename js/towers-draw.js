@@ -29,5 +29,5 @@
   POP.bolt = (g, f, k, z) => { const a = clamp(k * 1.6 - .5), b = clamp(k * 1.6), X = f.x2 - f.x, Y = f.y2 - f.y; g.beginPath(); g.moveTo((f.x + X * a) * z, (f.y + Y * a) * z); g.lineTo((f.x + X * b) * z, (f.y + Y * b) * z); line(g, '#dcc2ff', 2, .9 * (1 - k * .5)); };
   let lastP = 0;
   OP.show = (f, now) => { if (f.k === 'lance') pop({ k: 'lance', x: 0, y: 0, a: f.a, r: f.r, l: .4 }); else if (f.k === 'pulse') { if (Math.abs(now - lastP) > .35) { lastP = now; pop({ k: 'pulse', x: 0, y: 0, r: f.r, l: .6 }); } } else if (f.k === 'bolt') pop({ k: 'bolt', x: f.x, y: f.y, x2: f.x2, y2: f.y2, l: .16 }); };
-  G.listeners.push((t, d) => { if (t === 'tower' && LK.ui && !LK.quiet && !LK.botting) LK.ui.toast('battle', `New tower: ${d.n}`, `${d.s}. Choose it under Operations.`, d.c); });
+  G.listeners.push((t, d) => { if (t === 'tower' && LK.ui && !LK.quiet && !LK.botting) LKUI.loud({ i: 'battle', t: `New tower: ${d.n}`, s: `${d.s}. Choose it under Operations.`, c: d.c }); });
 })();

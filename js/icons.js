@@ -4,7 +4,8 @@ window.LKUI = window.LKUI || {};
 (() => {
   const c = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
   const I = {
-    /* modi */
+/* modi */
+    message: { f: 'M4 5h16v11h-9l-4 4v-4H4z', s: 'M4 5h16v11h-9l-4 4v-4H4zM8 9h8M8 12.5h5' },
     fission: { f: 'M10 4L4 7.500v9L10 20zM14 4l6 3.500v9L14 20z', s: 'M10 4L4 7.500v9L10 20zM14 4l6 3.500v9L14 20z' },
     stronghold: { f: 'M5 9h14v11H5z', s: 'M5 20V5h3v3h2.500V5h3v3H16V5h3v15zM10 20v-6h4v6' },
     // stats: attack

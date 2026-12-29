@@ -28,18 +28,14 @@ window.LKUI = window.LKUI || {};
   let on = false, lastT = 0, lastN = 0;
   function run() { if (!on) { on = true; loop(performance.now()); } }
   function loop(now) {
-    const box = document.querySelectorAll('[data-foes]'), n = document.querySelector('.foenote canvas'); if (!box.length && !n) { on = false; return; }
+    const box = document.querySelectorAll('[data-foes]'); if (!box.length) { on = false; return; }
     requestAnimationFrame(loop); if (now - lastT < 30) return; lastT = now; const t = now / 1000, slow = now - lastN > 250; if (slow) lastN = now;
-    if (n) paint(n, n.dataset.k, t, false, 0);
     for (const b of box) { if (slow && b.dataset.foes !== sig()) { b.dataset.foes = sig(); b.innerHTML = inner(); }
       let i = 0; for (const e of b.children) { i++; const q = e.getBoundingClientRect(); if (q.bottom < 0 || q.top > innerHeight) continue; const k = e.dataset.foe, un = 'unmet' in e.dataset, c = e.firstChild; if (!un || !c.done) { paint(c, k, t, un, i); c.done = 1; }
         if (slow && !un) { const m = e.querySelector('em'), v = F(EI.book()[k]); if (m.textContent !== v) m.textContent = v; e.dataset.tip = tip(k); const q = e.querySelector('[data-mst]'), h = LKUI.masteryBar(k); if (q.h !== h) q.innerHTML = q.h = h; } } }
   }
 
-  /* ---------- melding ---------- klein, rechtsboven, een tegelijk; het gevecht loopt door. Zit je op een ander scherm, dan wacht hij */
-  setInterval(() => {
-    if (LK.quiet || LK.botting) { EI.fresh.length = 0; return; } if (!EI.fresh.length || document.hidden || LK.ui.scr !== 'battle' || document.querySelector('.foenote')) return;
-    const k = EI.fresh.shift(), e = D.EN[k], o = document.createElement('div'); o.className = 'toast foenote'; o.style.setProperty('--c', (LKUI.enemyColors[k] || [e.col])[0]);
-    o.innerHTML = `<canvas data-k="${k}"></canvas><div><small>New enemy</small><b>${e.n}</b>${text(e)}</div>`; document.querySelector('#toasts').append(o); run(); setTimeout(() => o.classList.add('out'), 4600); setTimeout(() => o.remove(), 5000);
-  }, 400);
+  /* ---------- nieuwe vijand ---------- stil in Messages */
+  setInterval(() => { for (const k of EI.fresh.splice(0)) if (!LK.quiet && !LK.botting) LKUI.hush({ foe: k, t: `New enemy: ${D.EN[k].n}`, s: text(D.EN[k]), c: (LKUI.enemyColors[k] || [D.EN[k].col])[0] }); }, 400);
+  LKUI.foePic = (c, k) => paint(c, k, 0, false, 0);
 })();

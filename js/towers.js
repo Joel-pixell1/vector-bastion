@@ -43,5 +43,5 @@ for(const id in OP.T)OP.T[id].id=id;
 OP.keep=r=>r.op.q?{q:+r.op.q.toFixed(3)}:undefined;OP.back=(r,x)=>{if(x.q>0)r.op.q=Math.min(2,x.q);};
 /* nieuwe toren open: melden, want hij hangt niet aan een level */
 {const FIRST=['vulcan','lancer','citadel','nexus','reaver','solaris','reprisal'];   /* o.tn telde alleen; o.ts onthoudt welke torens gemeld zijn */
- G.listeners.push(t=>{if(t!=='mark')return;const o=G.S.op,s=o.ts=Array.isArray(o.ts)?o.ts:FIRST.slice(0,o.tn||0);for(const q of Object.values(OP.T))if(q.marks&&!s.includes(q.id)&&OP.open('t',q.id)){s.push(q.id);o.tn=s.length;G.emit('tower',q);}});}
+ G.listeners.push(t=>{if(t!=='mark')return;if(OP.grow)OP.grow();const o=G.S.op,s=o.ts=Array.isArray(o.ts)?o.ts:FIRST.slice(0,o.tn||0);for(const q of Object.values(OP.T))if(q.marks&&!s.includes(q.id)&&OP.open('t',q.id)){s.push(q.id);o.tn=s.length;G.emit('tower',q);}});}
 })(typeof window!=='undefined'?window:globalThis);
