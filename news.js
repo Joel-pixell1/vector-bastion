@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 89, t: 'New special weapon: Magnetar', l: ['Slams enemies into each other. Find it in card packs; it combines with every other special weapon.'] },
     { n: 88, t: 'Nothing left to click', l: ["You no longer have to click anything in battle. Your tower goes after events, strongholds and Smugglers by itself and strikes the Duelist's ball back."] },
     { n: 87, t: 'Plainer waves', l: ['Announced enemy tactics such as Shield Wall are gone, and so are Bumper Yard, Hatch Bay and Shuffle. Marks you earned there still count.', 'See your weapon level up during a battle.', ...(LK.gift ? ['Every update now gives you a free card pack.'] : [])] },
     { n: 86, t: 'Less to click', l: ['Supply Drop, Tug of War, Rover and Deflector are gone. Marks you earned in those modes still count.'] },

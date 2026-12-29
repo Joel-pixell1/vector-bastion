@@ -14,6 +14,13 @@
 
   /* fr = binnenrand in de kleur van de zeldzaamheid, elke kaart een eigen vorm */
   const ART = {
+    magnet: { fr: 'M8 8H92L100 18L108 8H192V130L184 140L192 150V272H108L100 262L92 272H8V150L16 140L8 130Z', a: u => {
+      const R = '#ff5f73', B = '#6f9bff'; let s = `<defs>${grad(u, '#7d95ff', .5, 0)}</defs><circle cx="100" cy="98" r="92" fill="url(#${u})"/>`;
+      for (let i = 0; i < 3; i++) { const h = 26 + i * 20, y = 98; for (const e of [-1, 1]) s += P(`M${40 + i * 3} ${y}Q100 ${y + e * h * 1.5} 100 ${f(y + e * h * .75)}`, L(R, 1.3, .8 - i * .2)) + P(`M100 ${f(y + e * h * .75)}Q100 ${y + e * h * 1.5} ${160 - i * 3} ${y}`, L(B, 1.3, .8 - i * .2)); }
+      s += P('M48 98H86', L(R, 7, .25)) + P('M114 98H152', L(B, 7, .25)) + neon('M100 66V130', '#aebcff', 1.6);
+      for (const [x, y] of [[84, 44], [116, 40], [76, 154], [124, 158], [100, 28]]) s += P(`M100 ${y > 98 ? 130 : 66}L${x} ${y}`, L('#dfe6ff', 1, .6)) + poly(4, 3, x, y, .4, 'fill="#dfe6ff"');
+      s += foe(74, 98, 17, 0) + foe(126, 98, 17, 0) + poly(8, 26, 72, 98, TAU / 16, L(R, 1.8)) + poly(8, 26, 128, 98, TAU / 16, L(B, 1.8));
+      return s + P('M26 98H38M32 92V104', L(R, 3)) + P('M162 98H174', L(B, 3)); } },
     tesla: { fr: 'M8 8H192V96L186 104L192 112V192L186 200L192 208V272H8V208L14 200L8 192V112L14 104L8 96Z', a: u => {
       let s = `<defs>${grad(u, '#c79bff', .55, 0)}</defs><circle cx="100" cy="104" r="104" fill="url(#${u})"/>`;
       s += neon(zig(100, 96, 40, 62, 4, 7), '#c79bff', 1.7) + neon(zig(40, 62, 74, 24, 9, 6), '#c79bff', 1.3) + neon(zig(100, 96, 164, 58, 13, 7), '#c79bff', 1.7) + neon(zig(164, 58, 126, 26, 21, 6), '#c79bff', 1.3) + P(zig(100, 96, 22, 122, 31, 6) + zig(100, 96, 178, 126, 37, 6), L('#e6d5ff', .9, .7));

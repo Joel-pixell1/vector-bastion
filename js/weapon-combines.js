@@ -1,5 +1,5 @@
 /* Vector Bastion — combines: twee wapens smelten samen tot één nieuw wapen. Laden na weapon-cards.js.
-   Alle 21 paren. Het basiswapen vecht door zoals altijd; de combine voegt daar een eigen aanval aan toe
+   Alle 28 paren. Het basiswapen vecht door zoals altijd; de combine voegt daar een eigen aanval aan toe
    met de tegels (u.D, u.R, u.N, ...) en de skill tree van het tweede wapen. Elke gekochte knoop daarvan maakt die aanval 5% sterker (u.pw).
    Stand van de combine: w.f, verdwijnt met het gevecht. Niets hiervan wordt opgeslagen. */
 (function(){
@@ -28,6 +28,13 @@ F('venom','inferno','Volatile Fumes','#ffc93c','The core sets a pool on fire. It
 F('venom','prism','Acid Ray','#f6a0ff','A laser looks for the sickest enemy. It splits into one more ray for every layer of poison.',{set:wet,m:1.4});
 F('venom','cryo','Frozen Blight','#a6ffd8','Pools freeze solid, hold everything inside and then burst into ice needles.',{set:wet});
 F('venom','mortar','Blight Battery','#ffe45c','Heavy venom shells land far away and break open into a ring of puddles.',{set:wet});
+F('magnet','tesla','Dynamo','#a68cff','Every collision winds up the coil. When it is full, a ring of lightning rolls out over the field.',{m:1.6});
+F('magnet','inferno','Solar Flare','#ff9270','Loops of fire follow the field of the core. They leave on one side of the tower and come back on the other.');
+F('magnet','prism','Bent Light','#d77dff','The field bends the laser. One beam curves from enemy to enemy and burns all of them at once.');
+F('magnet','cryo','Ice Breaker','#8fc4ff','Every collision freezes into a block of ice. The field shoots the block through the next group.');
+F('magnet','venom','Ferrofluid','#a4d86a','Collisions spill a black, magnetic venom. The pools crawl together and stab at everything above them.',{m:1.7});
+F('magnet','mortar','Coil Battery','#ffc27d','Shells hang in a magnetic ring around the tower. When the ring is full, they all fire straight through the field.',{m:1.2});
+F('drone','magnet','Round-Up','#7fe0d8','The pack drives its prey together. Every enemy that a drone hunts gets a pole, and they all collide.',{m:1.2});
 
 const S=WP.FS={},H=WP.FH={},E=WP.FE={};
 /* treffer van de combine, met de kritieke kans en kracht van het tweede wapen */
@@ -105,4 +112,28 @@ S['cryo+venom']=(r,w,u,dt,f)=>{f.nd=f.nd||[];if(tick(f,'t',u.R*.8,dt)){const q=w
 S['mortar+venom']=(r,w,u,dt,f)=>{f.s=f.s||[];if(tick(f,'t',u.R*.8,dt)){const l=live(r,r.s.range*1.33);if(!l.length)f.t=0;for(let i=0;i<Math.min(3,Math.ceil(u.N/2))&&l.length;i++){const e=l[Math.floor(G.rnd()*l.length)];f.s.push({x:e.x,y:e.y,t:-i*.2});}}
   for(const q of f.s){q.t+=dt/1.1;if(q.t<1)continue;fx({k:'venom',x:q.x,y:q.y,r:u.S*1.4,l:.55,cap:12});area(r,q.x,q.y,u.S*1.4,e=>{if(w.dose)w.dose(e,1);Z(r,e,2);});for(let i=0;i<5;i++){const a=q.x+i*TAU/5;w.sh.push({x0:q.x,y0:q.y,x:q.x+Math.cos(a)*u.S*1.7,y:q.y+Math.sin(a)*u.S*1.7,t:0,s:.7});}}f.s=f.s.filter(q=>q.t<1);};
 if(typeof module!=='undefined'&&module.exports)module.exports=WP;
+
+/* ---------- MAGNETAR ---------- */
+/* de ring van de Dynamo: raakt elke vijand één keer als hij voorbijkomt */
+const need=f=>Math.round(8-.8*((f.c||[])[1]||0));WP.lib.need=need;
+E['magnet+tesla']=(r,w,u,x,y,R,f)=>{f.ch=(f.ch||0)+1;f.cx=x;f.cy=y;f.hit=(f.hit||0)+1;};
+S['magnet+tesla']=(r,w,u,dt,f)=>{f.rg=f.rg||[];f.c=r.s.fuse.c;if(f.ch>=need(f)){f.ch=0;f.rg.push({d:8,h:new Set(),m:1,s:G.rnd()*99});}for(const q of f.rg){q.d+=(q.b?-48:48)*dt;for(const e of r.e.slice())if(open(e)&&!q.h.has(e.id)&&Math.abs(e.d-q.d)<3+e.sz*.5){q.h.add(e.id);if(u.static)slow(r,e,2);Z(r,e,2.4*q.m);if(f.on)f.on(e);}}f.dn=f.rg.filter(q=>!q.b&&q.d>=r.s.range*1.1);f.rg=f.rg.filter(q=>q.b?q.d>6:q.d<r.s.range*1.1);};
+/* een lus van de zon: punt p (0..1) op de lus onder hoek a, met hoogte H */
+const loop=WP.lib.loop=(a,H,p)=>{const d=H*Math.sin(p*Math.PI),b=a+(p-.5)*1.5;return [Math.cos(b)*d,Math.sin(b)*d];};
+S['inferno+magnet']=(r,w,u,dt,f)=>{const c=r.s.fuse.c;f.a=(f.a||0)+.5*dt;f.H=r.s.range*(.8+.05*c[2]);if(!tick(f,'k',.25,dt))return;const s=new Set();for(let i=0;i<3;i++)for(let j=1;j<14;j++){const [x,y]=loop(f.a+i*TAU/3,f.H,j/14);area(r,x,y,4,e=>s.add(e));}for(const e of s){e.brn=Math.max(e.brn||0,u.B*.5);e.brk=Math.max(1,e.brk||0);Z(r,e,.5);}f.on=s;};
+/* één straal die van vijand naar vijand buigt */
+const chain=WP.lib.chain=(r,e,n,J)=>{const l=[e],s=new Set([e]);while(l.length<n){const q=l[l.length-1],o=around(r,q.x,q.y,J,1,o=>s.has(o))[0];if(!o)break;s.add(o);l.push(o);}return l;};
+S['magnet+prism']=(r,w,u,dt,f)=>{const c=r.s.fuse.c;if(f.l&&(f.l=f.l.filter(e=>open(e))).length)f.h=Math.min(1,(f.h||0)+dt/u.H);else f.h=Math.max(0,(f.h||0)-dt*.5);if(!tick(f,'k',.25,dt))return;const e=nearest(r,r.s.range);if(!e){f.l=[];return;}f.l=chain(r,e,3+u.N+c[2],r.s.w.J);for(const o of f.l.slice())Z(r,o,.25*1.7*(1+(u.F-1)*.6*f.h));};
+E['cryo+magnet']=(r,w,u,x,y,R,f)=>{f.bl=f.bl||[];if(f.bl.length>=7)return;const e=around(r,x,y,46,12,e=>(e.x-x)**2+(e.y-y)**2<64).pop();f.bl.push({x,y,a:e?Math.atan2(e.y-y,e.x-x):Math.atan2(y,x),t:.9,k:1,h:new Set(),s:G.rnd()*6});for(const o of around(r,x,y,R,6,()=>false))freeze(r,o,u.F*.5,1);};
+S['cryo+magnet']=(r,w,u,dt,f)=>{f.bl=f.bl||[];const c=r.s.fuse.c;f.br=[];for(const q of f.bl){q.t-=dt;const X=q.x+Math.cos(q.a)*46*dt,Y=q.y+Math.sin(q.a)*46*dt;onLine(r,q.x,q.y,X,Y,4*q.k,e=>{if(q.h.has(e.id))return;q.h.add(e.id);if(c[3])q.k=Math.min(2,q.k*(1+.04*c[3]));Z(r,e,(.45+(c[1]?.1+.06*c[1]:0))*q.k);freeze(r,e,.4,1);});q.x=X;q.y=Y;if(q.t<=0){const R=u.S*.75*q.k;fx({k:'ice',x:X,y:Y,r:R,l:.6,cap:10});fx({k:'shatter',x:X,y:Y,l:.45,cap:10,s:q.s});area(r,X,Y,R,e=>{Z(r,e,.7*q.k);freeze(r,e,u.F*.6,1);});f.br.push([X,Y]);}}f.bl=f.bl.filter(q=>q.t>0);};
+E['magnet+venom']=(r,w,u,x,y,R,f)=>{f.po=f.po||[];const c=r.s.fuse.c,t=8+(c[3]||0);const o=f.po.find(q=>(q.x-x)**2+(q.y-y)**2<q.r*q.r);if(o){o.t=t;o.r=Math.min(12,Math.hypot(o.r,3));return;}if(f.po.length>=7)f.po.shift();f.po.push({x,y,r:6,t,l:t,i:G.rnd()*99});};
+S['magnet+venom']=(r,w,u,dt,f)=>{f.po=f.po||[];const c=r.s.fuse.c,l=f.po;f.mg=[];for(const q of l){q.t-=dt;let b=null,n=45*45;for(const o of l)if(o!==q&&o.t>0&&q.t>0){const d=(o.x-q.x)**2+(o.y-q.y)**2;if(d<n){n=d;b=o;}}if(b){const d=Math.sqrt(n);if(d<(q.r+b.r)*.6){if(b.r>=q.r){b.r=Math.min(12,Math.hypot(b.r,q.r*.7));b.t=Math.max(b.t,q.t);q.t=0;f.mg.push(b);}}else{q.x+=(b.x-q.x)/d*7*dt;q.y+=(b.y-q.y)/d*7*dt;}}}
+  if(tick(f,'k',.4,dt)){f.up=.4;for(const q of l)if(q.t>0)area(r,q.x,q.y,q.r+2+.8*c[1],e=>{slow(r,e,.6);Z(r,e,.55);});}if(f.up>0)f.up-=dt;f.po=l.filter(q=>q.t>0);};
+/* de batterij: granaten hangen in de ring en gaan in één keer af, dwars door alles heen */
+const shell=WP.lib.shell=(r,f,a,m,g)=>{const L=r.s.range*1.2,c=Math.cos(a),s=Math.sin(a);f.sl.push({a,t:.28,L});onLine(r,0,0,c*L,s*L,3,e=>{Z(r,e,m);if(g)g(e);});};
+S['magnet+mortar']=(r,w,u,dt,f)=>{f.sl=f.sl||[];const c=r.s.fuse.c,mx=f.mx=6+c[1];f.n=f.n||0;f.a=(f.a||0)+.7*dt;for(const q of f.sl)q.t-=dt;f.sl=f.sl.filter(q=>q.t>0);f.v=0;if(f.n<mx&&tick(f,'k',u.R*.8/6/(1+.08*c[3]),dt))f.n++;if(f.n<mx)return;const l=live(r).sort((a,b)=>b.hp-a.hp);if(!l.length)return;f.n=0;f.vn=(f.vn||0)+1;f.v=1;f.hs=[];const seen=[];for(const e of l){if(seen.length>=mx)break;if(seen.some(a=>Math.abs(near(a,e.a))<.12))continue;seen.push(e.a);}for(let i=0;i<mx;i++){const a=seen.length>i?seen[i]:seen[i%seen.length]+(G.rnd()-.5)*.2;shell(r,f,a,.95,e=>f.hs.push(e));}};
+/* de roedel drijft zijn prooi bij elkaar */
+WP.lib.round=(r,f,l,x,y,m)=>{f.ru=f.ru||[];f.ru.push({l,x,y,t:0,m});};
+S['drone+magnet']=(r,w,u,dt,f)=>{f.ru=f.ru||[];f.cl=[];const c=r.s.fuse.c;if(tick(f,'k',u.R*.85,dt)){const s=new Set();for(const q of w.d)if(!(q.off>0)&&q.e&&open(q.e)&&q.e.d<=r.s.range*1.1)s.add(q.e);if(c[2])for(const e of [...s])for(const o of around(r,e.x,e.y,4+1.2*c[2],3,()=>false))s.add(o);const l=[...s].slice(0,16);if(!l.length)f.k=.2;else{const h=l.reduce((a,b)=>b.hp>a.hp?b:a);WP.lib.round(r,f,l,h.x,h.y,1);}}
+  for(const q of f.ru){q.t+=dt;if(q.t<.6)for(const e of q.l){if(!open(e))continue;const d=Math.hypot(e.x-q.x,e.y-q.y);if(d>2)drag(e,q.x,q.y,Math.min(1,(d*3+22)*dt/d));}else{fx({k:'clash',x:q.x,y:q.y,r:u.S+3,a:q.x,l:.5,cap:14});area(r,q.x,q.y,u.S+4,e=>Z(r,e,(1.5+(c[1]?.1+.1*c[1]:0))*q.m));f.cl.push(q);}}f.ru=f.ru.filter(q=>q.t<.6);};
 })();

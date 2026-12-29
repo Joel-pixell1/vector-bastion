@@ -1,4 +1,4 @@
-/* VECTOR BASTION - de skill trees van de zeven wapens: alleen gegevens en vorm. Laden na combat.js, vóór weapon-cards.js.
+/* VECTOR BASTION - de skill trees van de acht wapens: alleen gegevens en vorm. Laden na combat.js, vóór weapon-cards.js.
    Elke tree is één verhaal: een knoop bouwt voort op de knopen waar hij aan vastzit (die moeten allemaal minstens niveau 1 zijn).
    Elke tree heeft een eigen vorm. shape = vorm van de knoop, edge = vorm van de lijn, size = [breedte, hoogte], core = plek van de kern.
    knoop = [x, y, volgt uit (nummers, 0 = de kern), sleutel, naam, uitleg, wat het getal is, getal op niveau L]
@@ -171,6 +171,33 @@ WT.mortar={shape:'sq',edge:'grid',size:[390,1330],core:[195,40],n:[
  [325,1064,[21],'air','Airburst','Shells now go off above the ground. Every blast is larger.','Blast size',L=>'+'+5*L+'%'],
  [195,1178,[22,23],'war','Total War','All guns, no pause. For 4 seconds a salvo leaves the tower every half second.','Total war every',L=>s1(38-3*L)]]};
 
+/* een magneet: links wat trekt en blijft liggen, rechts wat vasthoudt en afstoot; in het midden komt alles samen */
+WT.magnet={shape:'oct',edge:'pole',size:[390,1460],core:[195,40],n:[
+ [195,152,[0],'scrap','Scrap Metal','Every collision leaves pieces of iron on the ground.','Second piece',L=>20*L+'% chance'],
+ [66,240,[1],'shrap','Shrapnel','The iron does not just fall. Pieces of it hit the enemies around the collision.','Each piece',L=>pc(.14+.05*L)+' damage'],
+ [324,240,[1],'lines','Field Lines','A field runs between the two poles. Whoever stands on the line is hit and dragged along.','On the line',L=>pc(.15+.07*L)+' damage'],
+ [195,266,[1],'a1','Charged Rounds','The coils charge the shots of the tower too.',['Charged Rounds','Chance for a normal shot to give its target a pole.',lin(.02,.004),45,'p','B']],
+ [58,362,[2],'recall','Recall','Iron remembers the field. With every pulse the scrap races to the next collision, through everything in between.','Each piece',L=>pc(.08+.04*L)+' damage'],
+ [332,362,[3],'lock','Polarity Lock','The field does not let go. Enemies that survive a collision stay magnetic for 3 seconds: slower and weaker.','Extra damage',L=>'+'+5*L+'%'],
+ [195,388,[2,3],'triple','Third Pole','More enemies are pulled into the same collision.','Extra enemies',L=>'up to '+L],
+ [58,484,[5],'post','Iron Posts','Scrap piles up into magnetic posts. They pull enemies in and hold them there.','Posts',L=>''+(1+(L>=3)+(L>=5))],
+ [332,484,[6],'a2','Magnetic Aim','A magnetic target pulls the shots in.',['Damage to Magnetic','Normal shots deal more damage to magnetic enemies.',lin(1.02,.02),60,'x','D']],
+ [195,510,[7],'mass','Dead Weight','A boss does not move, so everything else is thrown at it.','Damage to bosses',L=>x1(1.4+.3*L)],
+ [58,606,[8],'orbit','Iron Orbit','Loose scrap starts to circle the posts and cuts whoever is held there.','Scrap',L=>pc(.12+.08*L)+' damage / s'],
+ [332,606,[9],'repel','Repulsion','The core turns its pole around. Enemies that come close are thrown back.','Thrown back',L=>m1(4+1.6*L)+' every '+s1(10-.9*L)],
+ [195,632,[10],'domino','Domino','An enemy that dies in a collision flies on, into the next one.','Next hit',L=>pc(.4+.1*L)+' damage'],
+ [195,752,[11,12,13],'crunch','Big Crunch','One pulse for the whole field. Every enemy gets a pole and they all collide at once.','Big Crunch every',L=>s1(19-1.6*L)],
+ [58,850,[14],'wreck','Wrecking Ball','The scrap melts into one heavy ball. It shoots around the tower from pole to pole.','Ball',L=>x1(1+.3*L)+' damage'],
+ [332,850,[14],'skin','Iron Skin','Iron sticks to the tower as well. After a number of collisions it blocks one hit, up to 3.','One block every',L=>(32-3*L)+' collisions, tower health +'+6*L+'%'],
+ [58,972,[15],'a3','Nail Gun','The guns pick up what is lying around.',['Nail Gun','Chance for a normal shot to fire a piece of scrap at its target too.',lin(.04,.006),45,'p','B']],
+ [332,972,[16],'flip','Pole Flip','After the collision the poles flip. The enemies fly apart and hit each other again.','Second hit',L=>pc(.25+.1*L)+' damage'],
+ [195,998,[15,16],'belt','Iron Belt','A ring of scrap settles around the tower and grinds whatever crosses it.','Belt',L=>pc(.16+.08*L)+' damage / s'],
+ [195,1118,[19,17,18],'star','Collapse','A second star opens on the field. Everything near it falls in, and then it bursts.','Collapse',L=>x1(3+1.2*L)+' damage, every '+s1(30-2.4*L)],
+ [58,1216,[20],'debris','Debris Field','The burst covers the field with iron. All scrap hits harder and stays longer.','Scrap damage',L=>'+'+12*L+'%'],
+ [332,1216,[20],'stick','Compression','Enemies are pressed together so hard that they stay stuck.','Stuck for',L=>(.2+.14*L).toFixed(1)+' s'],
+ [195,1242,[20],'twins','Twin Stars','Every star has an opposite pole. A second one opens on the other side of the tower.','Second star',L=>pc(.4+.12*L)+' damage'],
+ [195,1362,[21,22,23],'omni','Magnetic Field','The whole field is one magnet. New enemies arrive magnetic, and each one makes collisions harder, up to 25.','For each enemy',L=>'+'+(1.2*L).toFixed(1)+'% damage']]};
+
 /* een roedel: één soort drone, een driehoek met een kanon en een plasmaschild, die in squads jaagt. De fabriek bouwt de roedel en maakt hem beter.
    big = de vijf grote momenten, die krijgen een eigen, grotere knoop */
 WT.drone={shape:'arrow',edge:'line',big:[1,7,13,19,24],size:[390,1580],core:[195,40],n:[
@@ -208,7 +235,8 @@ const GR={
  prism:[[1,'More Beams','The crystal gets another face. The laser holds more targets at once.','Beams',L=>(1+(L>=1)+(L>=3)+(L>=5))+', +'+4*L+'% damage'],[12,'Clear Crystal','Nothing is lost in the glass. Beams reach full heat sooner.','Full heat after',L=>s1(4-.5*L)],[17,'Light Show','Too much light for one crystal. Loose beams flash through the field.','Beams',L=>(.27*L).toFixed(1)+' / s'],['Endless Light','No shadow is left on the field.']],
  cryo:[[1,'Larger Shells','More ice in every shell. The blast covers more ground.','Blast size',L=>m1(12+2*L)],[13,'Deep Freeze','The ice gets thicker. Enemies stay frozen for longer.','Frozen for',L=>s1(1.8+.3*L)],[16,'Ice Rain','The Ice Age leaves its mark. Chunks of ice keep falling.','Ice',L=>(.27*L).toFixed(1)+' / s'],['Endless Frost','The cold has no bottom.']],
  venom:[[1,'Heavy Drops','Thicker venom. Every splash and every puddle is larger.','Splash size',L=>m1(6+.8*L)],[13,'More Drops','The core throws more than one drop at a time.','Extra drops',L=>'+'+(.5*L)],[18,'Spitter','The swamp has pressure left. Drops fly in every direction.','Drops',L=>(.27*L).toFixed(1)+' / s'],['Endless Plague','Every drop finds another host.']],
- drone:[[1,'Larger Hangars','More room in the factory. It keeps more drones in the air.','Drones',L=>'+'+L],[7,'Turbines','The line builds better engines. Drones reach their target sooner.','Speed',L=>(70+14*L)+' m/s'],[19,'Overproduction','The factory no longer stops. Pups keep leaving the line.','Pups',L=>(.27*L).toFixed(1)+' / s'],['Endless Swarm','The factory builds until the sky is full.']]};
+ drone:[[1,'Larger Hangars','More room in the factory. It keeps more drones in the air.','Drones',L=>'+'+L],[7,'Turbines','The line builds better engines. Drones reach their target sooner.','Speed',L=>(70+14*L)+' m/s'],[19,'Overproduction','The factory no longer stops. Pups keep leaving the line.','Pups',L=>(.27*L).toFixed(1)+' / s'],['Endless Swarm','The factory builds until the sky is full.']],
+ magnet:[[1,'Stronger Pulse','More current through the core. Every pulse makes more pairs.','Pairs',L=>''+(2+L)],[14,'Wider Field','The field grows. Poles find each other from farther away and hit a larger area.','Collision size',L=>m1(8+L)],[20,'Loose Poles','The field no longer needs a pulse. Enemies crash into each other all over the place.','Collisions',L=>(.27*L).toFixed(1)+' / s'],['Endless Attraction','Nothing stays apart anymore.']]};
 for(const id in GR){const T=WT[id],N=T.n,up=T.core[1]>700,cell=T.shape==='cell',G1=GR[id],H=cell?128:122,gp=cell?128:114,d=[0];
   T.dep=N.map((q,i)=>d[i+1]=1+Math.max(...q[2].map(f=>d[f]||0)));
   const put=(m,a,k)=>{const M=m?N[m-1]:[T.core[0],T.core[1]],y0=M[1],x=M[0],no=25+k;

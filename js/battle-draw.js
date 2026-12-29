@@ -66,8 +66,8 @@
   const attach = view => { const f = G.fx; on = (t, a, b, c, d, e) => { f && f(t, a, b, c, d, e); if (V && now2() && LK.ui.scr === 'battle') listen(t, a, b, c, d); }; G.fx = on; };
 
   /* ---------- BOSSBALK ---------- de felle vulling is altijd de echte stand; alleen het verloren stuk wordt opgegeten */
-  const WCOL = { tesla: '#c79bff', inferno: '#ff7a3c', prism: '#ff6be0', cryo: '#9fe8ff', poison: '#b4f03c', mortar: '#ffd166', drone: '#6dffb0', shot: '#62c9f2' };
-  const HIT = { tesla: .1, inferno: .05, prism: .05, cryo: .3, poison: .4, mortar: .34, drone: .36, shot: .04 }, EVERY = { tesla: .22, inferno: .16, prism: .16, cryo: .5, poison: .3, mortar: .3, drone: .24, shot: .2 };
+  const WCOL = { magnet: '#7d95ff', tesla: '#c79bff', inferno: '#ff7a3c', prism: '#ff6be0', cryo: '#9fe8ff', poison: '#b4f03c', mortar: '#ffd166', drone: '#6dffb0', shot: '#62c9f2' };
+  const HIT = { magnet: .3, tesla: .1, inferno: .05, prism: .05, cryo: .3, poison: .4, mortar: .34, drone: .36, shot: .04 }, EVERY = { magnet: .36, tesla: .22, inferno: .16, prism: .16, cryo: .5, poison: .3, mortar: .3, drone: .24, shot: .2 };
   const BK = .62;   /* de balk is klein: hij past boven de cirkel van het bereik */
   const bar = { id: 0, show: 0, fx: [], src: {}, p: 1, from: 1, wait: {}, heat: {},
     hit(e, d, s) { const w = G.run && G.run.s.w, k = s === 'weapon' && w ? (WCOL[w.id] ? w.id : 'poison') : 'shot'; this.src[k] = (this.src[k] || 0) + d; if (k !== 'shot') { this.heat[k] = 1; this.last = 1.8; } },
@@ -106,6 +106,8 @@
   const blast = (g, x, y, R, u, c, n = 8) => { if (u <= 0 || u >= 1) return; poly(g, n, R * Math.sqrt(u), u * 1.5, x, y); neon(g, c, 1.8, 1 - u); poly(g, 4, R * .55 * (1 - u), S4 + u * 3, x, y); fill(g, '#ffffff', .9 * (1 - u)); g.beginPath(); for (let i = 0; i < n; i++) { const q = i / n * TAU + .3; g.moveTo(x + C(q) * R * (.5 + u * .8), y + S(q) * R * (.5 + u * .8)); g.lineTo(x + C(q) * R * (.7 + u * 1.1), y + S(q) * R * (.7 + u * 1.1)); } line(g, c, 1.6, 1 - u); };
   const zig = (g, x, y, X, Y, s, amp) => { const n = Math.max(3, Math.round(Math.hypot(X - x, Y - y) / 11)); g.moveTo(x, y); for (let i = 1; i < n; i++) g.lineTo(x + (X - x) * i / n + (rnd(i, s) - .5) * 4, y + (Y - y) * i / n + (rnd(i, s + 1) - .5) * amp * 2); g.lineTo(X, Y); };
   const WAY = {
+    /* twee polen, rood van links en blauw van rechts, klappen het stuk plat */
+    magnet(g, f, a, b, m, Y, H, q, u, c) { const o = u ? 1 - u : 1, d = u ? 5 + 14 * u : 5 + 46 * (1 - q * q); for (const e of [-1, 1]) { const x = m + e * d, k = e < 0 ? '#ff5f73' : '#6f9bff'; path(g, [x, Y - 5, x + e * 11, Y - 5, x + e * 16, Y + H / 2, x + e * 11, Y + H + 5, x, Y + H + 5]); g.closePath(); fill(g, e < 0 ? '#260d13' : '#0c1430', o); line(g, k, 2, o); } if (u) { g.beginPath(); for (const e of [-1, 1]) for (let i = -1; i <= 1; i++) { const y = e < 0 ? Y - 6 : Y + H + 6; g.moveTo(m + i * 5, y + e * 14 * u); g.lineTo(m + i * 12, y + e * (12 + 22 * u)); } line(g, '#eef2ff', 1.6, 1 - u); } },
     /* drones vliegen van onderaf in en ontploffen op de balk */
     drone(g, f, a, b, m, Y, H, q, u, c) { const n = b - a > 34 ? 3 : b - a > 12 ? 2 : 1; for (let i = 0; i < n; i++) { const X = n === 1 ? m : a + (b - a) * (i + .5) / n, sx = X + (rnd(i, f.s) - .5) * 150, sy = Y + 105, k = clamp(q * 1.12 - i * .06), e = k * k; if (!u) { const x = sx + (X - sx) * e, y = sy + (Y + H / 2 - sy) * e, A = Math.atan2(Y + H / 2 - sy, X - sx); g.beginPath(); g.moveTo(x - C(A) * 11, y - S(A) * 11); g.lineTo(x - C(A) * (14 + 26 * k), y - S(A) * (14 + 26 * k)); line(g, c, 2, .7); dart(g, x, y, A, 1, c); } else blast(g, X, Y + H / 2, 25, clamp(u * 1.35 - i * .1), c); } },
     /* zware granaat valt van boven */

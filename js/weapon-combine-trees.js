@@ -13,7 +13,7 @@ const MAPS=[
  {n:[[195,0,[]],[70,110,[1]],[320,110,[1]],[120,235,[2]],[270,235,[3]],[195,360,[4,5]]],h:592},
  {n:[[195,0,[]],[90,105,[1]],[300,165,[2]],[90,235,[3]],[300,300,[4]],[195,400,[5]]],h:632},
  {n:[[195,0,[]],[62,130,[1]],[328,130,[1]],[195,185,[2,3]],[195,300,[4]],[195,415,[5]]],h:647}];
-const X=WP.FT={},ids=['drone','tesla','inferno','prism','cryo','venom','mortar'];
+const X=WP.FT={},ids=['drone','tesla','inferno','prism','cryo','venom','mortar','magnet'];
 const T=(base,met,l,step)=>{const key=WP.fuseKey(base,met),F=WP.FUSE[key],M=MAPS[(ids.indexOf(base)*2+ids.indexOf(met))%3],w=WP.BY[key]={id:key,fuse:F,name:F.n,col:F.col,c:[F.n,0,'',0,0,F.d],node:{},at:[],t:[],card:null,map:M};
     l.forEach(([n,d,wh,val],i)=>{w.node['c'+(i+1)]={id:'c'+(i+1),flag:'c'+(i+1),n,d,wh,val,max:5,c:[2,3,3,4,5,5][i],from:M.n[i][2].map(q=>'c'+q)};});
   w.node.end={id:'end',n:'Endless '+F.n,d:'Two weapons, one storm. The whole combine speeds up, up to twice as fast. No maximum.',wh:'Damage',val:L=>'+'+3*L+'%, speed +'+Math.min(100,3*L)+'%',max:1e9,c:5,from:['c6']};X[key]=step;};
@@ -307,4 +307,90 @@ T('venom','mortar',[
   if(f.sat&&(f.sat.k-=dt)<=0){const q=f.sat;q.k=.16;q.n--;fx({k:'venom',x:q.x,y:q.y,r:u.S*1.2,l:.5,cap:12});area(r,q.x+(G.rnd()-.5)*8,q.y+(G.rnd()-.5)*8,u.S*1.2,e=>Z(r,e,.8));if(q.n<=0)f.sat=null;}
   if(c[6])every(r,f,'pl',30,dt,()=>{const e=thick(r,30);f.pg={x:e.x*.9,y:e.y*.9,t:1};});if(f.pg){if(tk(f,'pw',.2,dt))fx({k:'ring',x:f.pg.x,y:f.pg.y,r:34,l:.35,c:'#ffe45c',cap:8});if((f.pg.t-=dt)<=0){const q=f.pg;f.pg=null;for(const [d,n] of [[0,1],[18,6]])for(let i=0;i<n;i++){const a=i*TAU/n;fx({k:'venom',x:q.x+Math.cos(a)*d,y:q.y+Math.sin(a)*d,r:16,l:.8,cap:14});if(w.sh.length<40)w.sh.push({x0:q.x,y0:q.y,x:q.x+Math.cos(a)*d,y:q.y+Math.sin(a)*d,t:.5,s:.95});}area(r,q.x,q.y,34,e=>{if(w.dose){w.dose(e,1);w.dose(e,1);}Z(r,e,2+.8*c[6]);});}}});
 if(typeof module!=='undefined'&&module.exports)module.exports=WP;
+
+/* ---------- MAGNETAR ---------- */
+const {loop,chain,shell,round}=WP.lib;
+T('magnet','tesla',[
+ ['Tighter Winding','The coil needs fewer collisions to fill up.','Collisions',L=>''+Math.round(8-.8*L)],
+ ['Eddy Currents','Loose scrap sparks when the ring rolls over it.','Each piece',dm(.15,.07)],
+ ['Induction','The ring slows every enemy that it passes.','Slowed for',L=>s1(.6+.4*L)],
+ ['Return Current','At the edge the ring turns around and rolls back.','On the way back',L=>pc(.2+.1*L)+' damage'],
+ ['Spark Gap','Every collision throws off a spark to three enemies nearby.','Spark',dm(.2,.09)],
+ ['Perpetual Motion','The coil never stops. Two arms of lightning keep turning around the tower.','Arm',L=>x1(.12+.06*L)+' damage / 0.3 s']],
+(r,w,u,dt,f,c)=>{f.on=c[3]?e=>slow(r,e,.6+.4*c[3]):null;if(c[2])for(const q of f.rg)for(const o of w.sc)if(q.sk!==o&&Math.abs(Math.hypot(o.x,o.y)-q.d)<2&&!(o.sp>r.t)){o.sp=r.t+1;const e=around(r,o.x,o.y,20,1,()=>false)[0];if(e){arc([o.x,o.y,e.x,e.y],'arc',12);Z(r,e,.15+.07*c[2]);}}
+  if(c[4]&&f.dn)for(const q of f.dn)f.rg.push({d:q.d-2,b:1,h:new Set(),m:.2+.1*c[4],s:q.s});
+  if(c[5]&&f.hit){const p=[];for(const e of around(r,f.cx,f.cy,26,3,()=>false)){p.push(f.cx,f.cy,e.x,e.y);Z(r,e,.2+.09*c[5]);}arc(p,'arc',10);}f.hit=0;
+  if(c[6]){f.ar=(f.ar||0)+1.1*dt;if(tk(f,'ak',.3,dt)){const L=r.s.range*.7,p=[];for(const o of [0,Math.PI]){const x=Math.cos(f.ar+o)*L,y=Math.sin(f.ar+o)*L;p.push(0,0,x,y);onLine(r,0,0,x,y,3.5,e=>Z(r,e,.12+.06*c[6]));}arc(p,'arc',10);}}});
+
+T('magnet','inferno',[
+ ['Brighter Loops','The loops burn hotter.','Extra damage',L=>x1(.05+.04*L)+' / 0.25 s'],
+ ['Taller Loops','The field stretches. The loops reach farther out.','Reach',L=>pc(.8+.05*L)+' of your range'],
+ ['Falling Fire','Drops of fire fall from the top of every loop and keep burning.','Fire',L=>x1(.15+.06*L)+' damage / s'],
+ ['Hot Iron','Scrap inside a loop starts to glow and burns whoever is near it.','Each piece',dm(.08,.05)],
+ ['Eruption','Now and then a loop tears loose and bursts at its highest point.','Burst',dm(1.2,.5)],
+ ['Corona','The tower wears a crown of fire. Enemies that come close burn in it.','Corona',L=>x1(.1+.06*L)+' damage / 0.25 s']],
+(r,w,u,dt,f,c)=>{const top=i=>loop(f.a+i*TAU/3,f.H,.5);if(c[1]&&f.on&&f.on!==f.lo){f.lo=f.on;for(const e of f.on)Z(r,e,.05+.04*c[1]);}
+  if(c[3]&&tk(f,'fk',1.1,dt)){f.fi=((f.fi||0)+1)%3;const [x,y]=top(f.fi);patch(r,'fire',x,y,8,4,.15+.06*c[3]);}
+  if(c[4]&&tk(f,'hk',.5,dt)){let n=0;for(const q of w.sc){if(n>=12)break;const a=Math.abs(near(Math.atan2(q.y,q.x),f.a)%(TAU/3));if(a>.7&&a<TAU/3-.7||Math.hypot(q.x,q.y)>f.H)continue;n++;fx({k:'burn',x:q.x,y:q.y,l:.4,cap:12});area(r,q.x,q.y,5,e=>Z(r,e,.08+.05*c[4]));}}
+  if(c[5])every(r,f,'ek',11,dt,()=>{const i=Math.floor(G.rnd()*3),[x,y]=top(i);boom(r,x,y,14,1.2+.5*c[5],'#ff9270',e=>{e.brn=Math.max(e.brn||0,2);});patch(r,'fire',x,y,11,3,.2);});
+  if(c[6]&&tk(f,'ck',.25,dt)){const R=f.cr=r.s.range*.36;for(const e of r.e.slice())if(open(e)&&e.d<R+2){e.brn=Math.max(e.brn||0,1);Z(r,e,.1+.06*c[6]);}}});
+
+T('magnet','prism',[
+ ['First Contact','The beam is brightest where it leaves the tower. The first enemy burns harder.','First enemy',L=>x1(.08+.05*L)+' damage / 0.25 s'],
+ ['Longer Path','The field carries the light farther, to more enemies.','Extra enemies',L=>'+'+L],
+ ['Hot Bends','Light spills out in every bend and burns the enemies beside it.','Each bend',L=>x1(.05+.03*L)+' damage / 0.25 s'],
+ ['Second Path','A second beam looks for its own way, starting at the strongest enemy.','Second beam',L=>pc(.2+.1*L)+' damage'],
+ ['Overexposure','An enemy that dies in the beam bursts into light.','Burst',dm(.7,.3)],
+ ['Closed Loop','Every 15 seconds the beam bites its own tail. For 4 seconds it circles the tower.','Circle',L=>x1(.15+.08*L)+' damage / 0.25 s']],
+(r,w,u,dt,f,c)=>{const l=f.l||[];for(const e of l)watch(f,e);died(f,e=>{if(c[5]&&e.d<=r.s.range*1.1)boom(r,e.x,e.y,11,.7+.3*c[5],'#e6a6ff');});
+  if(tk(f,'bk',.25,dt)){const h=1+(f.h||0);if(c[1]&&l[0]&&open(l[0]))Z(r,l[0],(.08+.05*c[1])*h);if(c[3])for(const e of l.slice())area(r,e.x,e.y,8,o=>{if(!l.includes(o))Z(r,o,(.05+.03*c[3])*h);});
+    if(c[4]){const e=best(r,r.s.range,e=>l.includes(e)?-1:e.hp);f.l2=e&&!l.includes(e)?chain(r,e,2+u.N,r.s.w.J):[];for(const o of f.l2.slice())Z(r,o,.42*(.2+.1*c[4])*(1+(u.F-1)*.6*(f.h||0)));}
+    if(f.lp>0){const R=f.lr=r.s.range*.55;for(const e of r.e.slice())if(open(e)&&Math.abs(e.d-R)<3.5+e.sz*.5)Z(r,e,(.15+.08*c[6])*h);}}
+  if(f.lp>0)f.lp-=dt;if(c[6])every(r,f,'ck',15,dt,()=>{f.lp=4;});});
+
+T('magnet','cryo',[
+ ['Harder Ice','The block hits like a rock.','Extra damage',dm(.1,.06)],
+ ['Cold Trail','The block leaves a trail of ice behind it.','Ice lasts',L=>s1(1.5+.5*L)],
+ ['Snowball','The block grows with every enemy that it runs over.','Growth',L=>'+'+4*L+'%'],
+ ['Needles','When a block bursts, three needles of ice fly on.','Each needle',dm(.2,.09)],
+ ['Aftershock','The burst can start a new block.','Chance',L=>8*L+'%'],
+ ['Deep Winter','Every 18 seconds all frozen enemies burst at once.','Burst',dm(.9,.4)]],
+(r,w,u,dt,f,c)=>{if(c[2]&&tk(f,'tk',.2,dt))for(const q of f.bl)patch(r,'ice',q.x,q.y,6,1.5+.5*c[2],0);
+  for(const [x,y] of f.br||[]){if(c[4])for(const e of around(r,x,y,34,3,()=>false)){fx({k:'zap',x,y,x2:e.x,y2:e.y,l:.22,cap:16,c:'#cfeaff',w:1.6});Z(r,e,.2+.09*c[4]);}if(c[5]&&f.bl.length<7&&G.rnd()<.08*c[5])WP.FE['cryo+magnet'](r,w,u,x,y,6,f);}f.br=[];
+  if(c[6])every(r,f,'dk',18,dt,()=>{for(const e of inR(r).filter(e=>e.fz>0).slice(0,16)){fx({k:'ice',x:e.x,y:e.y,r:9,l:.6,cap:16});area(r,e.x,e.y,9,o=>Z(r,o,(.9+.4*c[6])*(o===e?1:.35)));}});});
+
+T('magnet','venom',[
+ ['Longer Spikes','The spikes reach past the edge of the pool.','Extra reach',L=>(.8*L).toFixed(1)+' m'],
+ ['Pull of the Deep','The fluid draws enemies into it.','Pull',L=>(2+1.2*L).toFixed(1)+' m / s'],
+ ['Thick Fluid','The fluid dries up more slowly.','Pools last',L=>s1(8+L)],
+ ['Clash of Pools','Two pools that meet throw their spikes out in every direction.','Spikes',dm(.8,.35)],
+ ['Feeding','An enemy that dies in the fluid becomes part of it.','Pool size',L=>'+'+3*L+'%'],
+ ['Black Tide','Every 18 seconds a spike of fluid rises under every enemy that touches a pool.','Black Tide',dm(1.2,.5)]],
+(r,w,u,dt,f,c)=>{const l=f.po||[];for(const q of l){if(c[2])for(const e of around(r,q.x,q.y,q.r+10,10,()=>false)){const d=Math.hypot(e.x-q.x,e.y-q.y);if(d>2)drag(e,q.x,q.y,Math.min(1,(2+1.2*c[2])*dt/d));}if(c[5])area(r,q.x,q.y,q.r+2,e=>watch(f,e));}
+  died(f,e=>{if(!c[5])return;const q=l.find(q=>(q.x-e.x)**2+(q.y-e.y)**2<(q.r+5)**2);if(q){q.r=Math.min(14,q.r*(1+.03*c[5]));q.t=Math.min(q.l,q.t+.5);}});
+  if(c[4])for(const q of f.mg||[]){fx({k:'spike',x:q.x,y:q.y,r:q.r+9,l:.6,cap:8});area(r,q.x,q.y,q.r+9,e=>Z(r,e,.8+.35*c[4]));}f.mg=[];
+  if(c[6])every(r,f,'tk',18,dt,()=>{const s=new Set();for(const q of l)area(r,q.x,q.y,q.r+4,e=>s.add(e));if(!s.size){f.tk=1;return;}for(const e of s){fx({k:'spike',x:e.x,y:e.y,r:7,l:.7,cap:16});Z(r,e,1.2+.5*c[6]);}});});
+
+T('magnet','mortar',[
+ ['Longer Ring','More shells fit in the ring.','Shells',L=>''+(6+L)],
+ ['Shell Shock','Every shell goes off inside the first enemy that it hits.','Blast',dm(.25,.1)],
+ ['Fast Loader','The ring fills up faster.','Loading speed',L=>'+'+8*L+'%'],
+ ['Rebound','The field catches shells at the edge and sends them back.','Chance',L=>10*L+'%'],
+ ['Recoil','Enemies that are hit are thrown back.','Thrown back',L=>(1+.8*L).toFixed(1)+' m'],
+ ['Full Broadside','Every 4th volley fires in all directions at once.','Each shell',dm(.5,.2)]],
+(r,w,u,dt,f,c)=>{if(f.rb&&(f.rt-=dt)<=0){for(const a of f.rb)shell(r,f,a,.6);f.rb=null;}if(!f.v)return;f.v=0;const s=new Set(f.hs);if(c[5])for(const e of s)push(e,1+.8*c[5]);
+  if(c[2]){const d=[];for(const q of f.sl){const e=[...s].filter(e=>Math.abs(near(e.a,q.a))<.15).sort((a,b)=>a.d-b.d)[0];if(e&&!d.includes(e))d.push(e);}for(const e of d.slice(0,8))boom(r,e.x,e.y,8,.25+.1*c[2],'#ffc27d');}
+  if(c[4]){const l=f.sl.filter(()=>G.rnd()<.1*c[4]).map(q=>q.a+(G.rnd()-.5)*.8);if(l.length){f.rb=l;f.rt=.35;}}
+  if(c[6]&&f.vn%4===0)for(let i=0;i<14;i++)shell(r,f,f.a+i*TAU/14,.5+.2*c[6]);});
+
+T('drone','magnet',[
+ ['Harder Drive','The pack drives harder. The collision hurts more.','Extra damage',dm(.1,.1)],
+ ['Flanks','The pack takes everything beside its prey along.','Reach',L=>(4+1.2*L).toFixed(1)+' m'],
+ ['Held at Bay','Whoever survives the collision is surrounded and slowed.','Slowed for',L=>s1(.5+.4*L)],
+ ['Iron Teeth','Each drone snaps up a piece of iron and spits it at its target.','Each piece',dm(.12,.07)],
+ ['Second Drive','The pack does not let go. Sometimes it drives the same prey together again.','Chance',L=>10*L+'%'],
+ ['The Great Hunt','Every 20 seconds the pack drives the whole field to one spot.','Collision',dm(1,.4)]],
+(r,w,u,dt,f,c)=>{for(const q of f.cl||[]){const l=q.l.filter(e=>open(e));if(c[3])for(const e of l)slow(r,e,.5+.4*c[3]);if(c[5]&&!q.g&&l.length>1&&G.rnd()<.1*c[5]){round(r,f,l,q.x,q.y,.8);f.ru[f.ru.length-1].g=1;for(const e of l)push(e,5);}
+    if(c[4]){let n=0;for(const d of w.d)if(!(d.off>0)&&d.e&&open(d.e)&&n++<14){fx({k:'nail',x:d.x,y:d.y,x2:d.e.x,y2:d.e.y,l:.22,cap:16});Z(r,d.e,.12+.07*c[4]);}}}f.cl=[];
+  if(c[6])every(r,f,'gk',20,dt,()=>{const e=thick(r,20);round(r,f,inR(r,1.05).slice(0,40),e.x,e.y,(1+.4*c[6])/1.5);f.ru[f.ru.length-1].g=1;});});
 })();
