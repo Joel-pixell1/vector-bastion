@@ -70,7 +70,7 @@ for(const w of WP.LIST){
 {const f=G.fval;G.fval=(v,k)=>k==='s2'?v.toFixed(2)+'s':k==='ms'?Math.round(v)+'m/s':f(v,k);}
 
 /* ---------- STAND: S.wpn = gekozen wapen, S.wpt = skill trees, S.wpx = ervaring per wapen ---------- */
-{const f=G.fresh;G.fresh=()=>{const S=f();S.wpn=null;S.wpn2=null;S.wpt={};S.wpx={};S.auto.cat[WP.CAT]=1;return S;};}
+{const f=G.fresh;G.fresh=()=>{const S=f();S.wpn=null;S.wpn2=null;S.wpt={};S.wpx={};S.auto.cat[WP.CAT]=1;S.fix={...S.fix,wcop:1};return S;};}
 WP.cur=()=>{const w=WP.BY[G.S.wpn];return w&&G.cardLv(w.card)>0?w:null;};
 WP.live=()=>{const t=G.run&&!G.run.over&&G.run.trial&&D.TRIAL[G.run.trial.id];return t&&t.rule==='nocard'?null:WP.cur();};
 /* ---------- COMBINES: twee wapens smelten samen tot één nieuw wapen ----------
@@ -97,6 +97,9 @@ WP.xpBend=60;                                 /* tot hier loopt de prijs flink o
 WP.xpNeed=l=>l<WP.xpBend?20+4*l:20+4*WP.xpBend+.5*(l-WP.xpBend);   /* ervaring van niveau l naar l+1 */
 WP.xpAt=l=>{const b=WP.xpBend,q=l=>18*l+2*l*l;if(l<=b)return q(l);const k=l-b;return q(b)+(20+4*b)*k+.25*k*(k-1);};   /* alles bij elkaar tot niveau l */
 WP.xpWave=tier=>1.2*(1+.5*(tier-1));
+/* extra ervaring in het begin en het trage midden, van niveau 160 af weer gewoon. Op de winst en niet op de prijs: zo houdt iedereen zijn niveau, ook in een oudere versie */
+WP.BOOST=[[0,2.5],[20,2.5],[60,2],[160,1]];
+WP.xpBoost=l=>{const B=WP.BOOST;for(let i=1;i<B.length;i++)if(l<B[i][0]){const [a,x]=B[i-1],[b,y]=B[i];return x+(y-x)*(l-a)/(b-a);}return B[B.length-1][1];};
 /* tot en met 1.16.0 waren de eerste levels goedkoper. Zelfde level en zelfde deel van het volgende level, op de nieuwe schaal */
 WP.xpOld=x=>{const b=WP.xpBend,B=6*b+2*b*b,y=x-B,m=8+4*b-.25,l=Math.max(0,y<0?Math.floor((-6+Math.sqrt(36+8*x))/4+1e-9):b+Math.floor((-m+Math.sqrt(m*m+y))/.5+1e-9)),k=l-b,at=l<=b?6*l+2*l*l:B+(8+4*b)*k+.25*k*(k-1),n=l<b?8+4*l:8+4*b+.5*k;return WP.xpAt(l)+Math.min(.99,Math.max(0,x-at)/n)*WP.xpNeed(l);};
 WP.level=id=>{const x=G.S.wpx[id]||0,b=WP.xpBend,y=x-WP.xpAt(b),m=20+4*b-.25;let l=y<0?Math.floor((-18+Math.sqrt(324+8*x))/4+1e-9):b+Math.floor((-m+Math.sqrt(m*m+y))/.5+1e-9);l=Math.max(0,l);return {l,x:Math.max(0,x-WP.xpAt(l)),n:WP.xpNeed(l)};};
@@ -149,7 +152,7 @@ function calc(s,w,run){const v={id:w.id,K:1,W:.12,G:2,tH:1,C:0,...WP.BASE[w.id]}
   for(const t of w.t)s['w_'+w.id+t[0]]=v[t[0]];
   return v;}
 {const f=G.step;G.step=function(r,dt){f(r,dt);if(!r.over&&G.run===r)WP.step(r,dt);};}
-{const f=G.onWave;G.onWave=function(r,w){const o=f(r,w),l=WP.active(),F=WP.fusion();if(F&&l.length)l.push({id:F.key});if(w>1)for(const c of l)G.S.wpx[c.id]=(G.S.wpx[c.id]||0)+WP.xpWave(r.tier,c.id)*(w<(G.S.best[r.tier]||0)*.5?.5:1);   /* de makkelijke eerste waves tellen half */
+{const f=G.onWave;G.onWave=function(r,w){const o=f(r,w),l=WP.active(),F=WP.fusion();if(F&&l.length)l.push({id:F.key});if(w>1)for(const c of l)G.S.wpx[c.id]=(G.S.wpx[c.id]||0)+WP.xpWave(r.tier,c.id)*WP.xpBoost(WP.level(c.id).l)*(w<(G.S.best[r.tier]||0)*.5?.5:1);   /* de makkelijke eerste waves tellen half */
   if(l.length)r.dirty=true;return o;};}
 
 /* ---------- HET GEVECHT ---------- */
