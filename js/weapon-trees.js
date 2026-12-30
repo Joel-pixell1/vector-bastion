@@ -146,30 +146,30 @@ WT.cryo={shape:'cell',edge:'none',size:[390,1290],core:[195,72],n:[
 
 /* een aanvalsplan: een ruitjesveld met rechte lijnen */
 WT.mortar={shape:'sq',edge:'grid',size:[390,1330],core:[195,40],big:[6,7,9,13,15,20,21,24],n:[
- [195,152,[0],'crater','Long Fuses','Charges wait longer and sense enemies from farther away.','Charges wait',L=>s1(7+1.5*L)],
- [65,152,[1],'cluster','Cluster Shells','Salvo shells and charges break into 3 smaller blasts.','Small blasts',L=>pc(.04+.025*L)+' damage'],
- [325,152,[1],'napalm','Incendiary','Blasts set enemies on fire. Burning enemies can react with other effects.','Fire',L=>pc(.04+.024*L)+' damage / s'],
- [195,266,[1],'a1','Explosive Rounds','The gunners load the small guns with powder too.',['Explosive Rounds','Chance for a normal shot to explode for its full damage.',lin(.02,.004),45,'p','B']],
- [65,266,[2],'stun','Concussion','Salvo blasts stun and leave enemies charged with shock. Half as long for bosses.','Stun',L=>(.2+.1*L).toFixed(1)+' s'],
+ [195,152,[0],'skip','Skipping Shells','Shells bounce on across the field and blast again at every bounce.','Bounces',L=>''+Math.ceil(L/2)],
+ [65,152,[1],'burrow','Burrower','A shell drills under the ground and erupts behind the group.','Every',L=>s1(9-.8*L)],
+ [325,152,[1],'trench','Burning Trenches','Craters link up into burning trenches that slow all who cross.','Fire',L=>pc(.05+.03*L)+' damage / s'],
+ [195,266,[1],'a1','Grenade Rounds','The small guns lob grenades too.',['Grenade Rounds','Chance for a normal shot to drop a skipping grenade on its target.',lin(.02,.004),45,'p','B']],
+ [65,266,[2],'lift','Uplift','Blasts throw enemies into the air. They crash down on the rest.','Chance',L=>6+5*L+'%'],
  [65,380,[5],'echo','Chain Reaction','Charges set each other off from farther away, and every link hits harder.','Each link',L=>'+'+8*L+'% damage'],
  [325,266,[3],'oil','Ring Pattern','Every other salvo lands as a ring that closes in on the group.','Ring',()=>'closes in'],
- [325,380,[7],'hell','Kill Box','When a ring has closed, one heavy shell lands in the middle.','Heavy shell',L=>x1(.6+.3*L)+' damage'],
+ [325,380,[7],'cage','Light Cage','Walls of light rise between the blasts of a ring and trap what is inside.','Walls stand',L=>s1(.8+.3*L)],
  [195,380,[6,8],'mines','Minefield','Some shells do not go off. They fly ahead of the enemies and wait as charges.','Extra charges',L=>Math.ceil(L/2)+' per salvo'],
- [65,494,[6],'push','Shockwave','Every blast throws enemies toward the middle of the pattern, ready for the next shell.','Thrown',L=>m1(1+.9*L)],
- [195,494,[9],'siege','Siege Shell','The shell in the middle of a pattern is huge.','Middle shell',L=>x1(1.3+.3*L)+' damage'],
- [325,494,[8],'a2','Long Shot','Fire lights up the far field.',['Damage at Long Range','Normal shots deal more damage to enemies in the outer half of your range.',lin(1.02,.02),60,'x','D']],
- [65,608,[10],'rain','Cross Pattern','A third pattern: a cross of shells through the group.','Cross',()=>'joins the salvos'],
- [195,608,[11],'smart','Fire Control','Patterns aim at the strongest enemies and hurt bosses more.','Boss damage',L=>'+'+16*L+'%'],
+ [65,494,[6],'wave','Ground Wave','Each salvo sends a shock ring over the ground that throws enemies back.','Wave',L=>pc(.1+.08*L)+' damage'],
+ [195,494,[9],'anchor','Sky Anchor','A giant shell hangs high above the strongest enemy, then falls.','Every',L=>s1(15-1.4*L)],
+ [325,494,[8],'a2','Seed Rounds','The guns plant charges.',['Seed Rounds','Chance for a normal shot to leave a charge under its target.',lin(.02,.003),60,'p','B']],
+ [65,608,[10],'mstar','Star Figure','A third pattern: a great star that goes off line by line.','Star',()=>'joins the salvos'],
+ [195,608,[11],'mshard','Shrapnel Fan','Blasts on bosses and heavy enemies throw a fan of splinters behind them.','Splinters',L=>pc(.15+.08*L)+' damage'],
  [65,722,[13],'carpet','Rolling Barrage','Rows of shells walk across the field toward the tower.','Barrage every',L=>s1(20-1.6*L)],
- [195,722,[14],'bore','Bunker Buster','The same spot again. Every salvo shell that hits an enemy makes the next one hit harder, up to 10 times.','Each hit',L=>'+'+3*L+'%'],
+ [195,722,[14],'fault','Fault Line','The ground splits open from the tower, and the crack erupts piece by piece.','Every',L=>s1(13-L)],
  [325,722,[12,14],'a3','Fire Mission','The gunners call in the big gun.',['Fire Mission','Chance for a critical normal shot to call a shell on its target.',lin(.03,.005),40,'p','B']],
- [65,836,[15],'creep','Creeping Barrage','The barrage grows deeper.','Extra rows',L=>(.4*L).toFixed(1)],
- [195,836,[16],'second','Second Gun','One gun is not enough. A salvo is sometimes followed by another.','Chance',L=>8*L+'%'],
+ [65,836,[15],'mhop','Leaping Mines','A charge that wakes up leaps onto an enemy before it goes off.','Leap damage',L=>'+'+12*L+'%'],
+ [195,836,[16],'canister','Cluster Canister','A canister bursts high up and rains two rings of bomblets.','Every',L=>s1(12-L)],
  [325,836,[17],'sink','Sinkhole','The end of a long chain collapses and drags enemies to its center.','Pull',L=>m1(4+2*L)+' / s'],
  [195,950,[18,19,20],'nuke','Splitting Shell','A giant shell that breaks into four, and each of those into three.','Every',L=>Math.max(3,9-L)+' salvos, '+x1(2+.5*L)+' damage'],
  [65,1064,[21],'zone','Aftermath','The giant shell leaves a circle of charges around where it lands.','Charges',L=>x1(.5+.2*L)+' damage'],
- [325,1064,[21],'air','Airburst','Shells now go off above the ground. Every blast is larger.','Blast size',L=>'+'+5*L+'%'],
- [195,1178,[22,23],'war','Total War','All guns, no pause. For 4 seconds salvos leave the tower back to back.','Total war every',L=>s1(38-3*L)]]};
+ [325,1064,[21],'clap','Thunderclap','Every giant shell sends a ring across the whole field that hurls all back.','Ring',L=>pc(.3+.15*L)+' damage'],
+ [195,1178,[22,23],'war','Grand Finale','All guns at once. A spiral of shells sweeps the field from edge to tower.','Every',L=>s1(38-3*L)]]};
 
 /* een boom: begint onderaan bij de stam en groeit omhoog */
 WT.ironwood={shape:'bud',edge:'bough',size:[390,1460],core:[195,1392],n:[
