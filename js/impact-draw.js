@@ -141,7 +141,10 @@
     g.restore();
   };
   LKUI.impactField = field;
-  { const f = LKUI.ground; LKUI.ground = (view, g, z, R, t, dt) => { if (f) f(view, g, z, R, t, dt); const r = G.run; if (!r || r.trial || view === LKUI.homeView || LK.ui && LK.ui.scr !== 'battle') return;
-    const a = LK.AN && LK.AN.area(r.tier), o = a && LK.OP && LK.OP.A && LK.OP.A[a], col = o && /^#[0-9a-f]{6}$/i.test(o.c) ? o.c : '#62c9f2';
-    field(g, z, R, view.w, view.h, r.wave, col, t); }; }
+  /* het meegroeiende veld beweegt bijna niet: het wordt bij de achtergrond getekend en hooguit eens per seconde opnieuw */
+  LKUI.backdrop = (view, R, t) => { const r = G.run; if (!r || r.trial || view === LKUI.homeView || LK.ui && LK.ui.scr !== 'battle') return view.bg;
+    const a = LK.AN && LK.AN.area(r.tier), o = a && LK.OP && LK.OP.A && LK.OP.A[a], col = o && /^#[0-9a-f]{6}$/i.test(o.c) ? o.c : '#62c9f2', key = [r.wave, col, Math.round(calm() * 10), t | 0, r.s.range].join();
+    let B = view.back; if (!B || B.bg !== view.bg) { B = view.back = document.createElement('canvas'); B.width = view.bg.width; B.height = view.bg.height; B.bg = view.bg; }
+    if (B.key !== key) { B.key = key; const g = B.getContext('2d'), d = view.d; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, B.width, B.height); g.drawImage(view.bg, 0, 0); g.setTransform(d, 0, 0, d, 0, 0); g.save(); g.translate(view.w / 2, view.h / 2); field(g, R / r.s.range, R, view.w, view.h, r.wave, col, t | 0); g.restore(); }
+    return B; };
 })();

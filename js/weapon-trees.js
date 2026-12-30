@@ -38,30 +38,30 @@ WT.venom={shape:'hex',edge:'root',size:[390,1480],core:[195,40],n:[
 
 /* een bliksem: de stam springt van links naar rechts, de takken slaan uit */
 WT.tesla={shape:'dia',edge:'bolt',size:[390,1500],core:[195,40],n:[
- [140,146,[0],'fork','Forked Lightning','The bolt splits up and reaches more enemies.','Extra jumps',L=>'+'+Math.ceil(L*.8)],
- [262,216,[1],'static','Static Charge','Every enemy it hits stays charged for 2 seconds. Charged enemies are slower and take more damage from lightning.','Extra damage',L=>'+'+5*L+'%'],
- [56,262,[1],'volt','Live Ground','The bolt runs into the ground. The spot stays charged and shocks whoever crosses it.','Shock',L=>pc(.1+.06*L)+' damage / s'],
+ [140,146,[0],'fork','Forked Lightning','The bolt splits up and charges more enemies for the net.','Extra jumps',L=>'+'+Math.ceil(L*.8)],
+ [262,216,[1],'static','Static Charge','Charged enemies stay linked longer, move slower and take more damage. Reactions with lightning hit harder.','Extra damage',L=>'+'+5*L+'%'],
+ [56,262,[1],'volt','Live Ground','The bolt runs into the ground. The spot shocks and charges whoever crosses it.','Shock',L=>pc(.1+.06*L)+' damage / s'],
  [338,316,[2],'a1','Arc Rounds','The charge jumps over to the guns.',['Arc Rounds','Chance for a normal shot to arc to 2 enemies nearby.',lin(.02,.004),45,'p','B']],
- [204,340,[2],'storm','Chain Reaction','A charged enemy that dies lets go of its charge in a new bolt.','New bolt',L=>pc(.25+.1*L)+' damage'],
+ [204,340,[2],'storm','Chain Reaction','When a charged enemy dies, its charge now strikes the enemy it jumps to.','New bolt',L=>pc(.25+.1*L)+' damage'],
  [54,384,[3],'over','Overcharge','The core draws the charge back in. Every 4th bolt carries it all at once.','4th bolt',L=>x1(1.4+.35*L)+' damage'],
- [150,466,[3,5],'pylon','Pylons','Charged ground grows into pylons that zap the enemies near them.','Pylons',L=>''+(1+(L>=3)+(L>=5))],
- [52,560,[6],'focus','Closed Circuit','Jumps that run out of targets race back to the first enemy.','Each jump back',L=>pc(.15*L)+' damage'],
- [276,526,[7],'net','Tesla Grid','Lightning closes the gaps between the pylons.','Between pylons',L=>pc(.2+.14*L)+' damage / s'],
+ [150,466,[3,5],'pylon','Pylons','Charged ground grows into pylons. They are fixed corners of the net.','Pylons',L=>''+(1+(L>=3)+(L>=5))],
+ [52,560,[6],'focus','Closed Circuit','A closed shape discharges a second time. Jumps without a target race back to the first enemy.','Each jump back',L=>pc(.15*L)+' damage'],
+ [276,526,[7],'net','Tesla Grid','Every enemy holds three lines, shapes can have five corners and the lines bite harder.','Line damage',L=>'+'+12*L+'%'],
  [124,652,[8],'grid','Shield Coil','The circuit also feeds the tower. It charges a shield that blocks one hit, up to 3.','A shield every',L=>s1(20-2*L)],
- [252,646,[8,9],'ball','Ball Lightning','Too much power for the wires. The core throws out ball lightning that drifts and zaps.','A ball every',L=>s1(9-.8*L)],
+ [252,646,[8,9],'ball','Ball Lightning','The core throws out ball lightning. It drifts, zaps and drags the net with it.','A ball every',L=>s1(9-.8*L)],
  [342,736,[9],'a2','Conductive Rounds','Charged enemies draw the bullets in.',['Critical Hits on Charged','Extra critical chance of normal shots on charged enemies.',lin(.02,.005),40,'p','B']],
- [186,770,[10,11],'thunder','Thunderstorm','The charge fills the sky. Lightning strikes every enemy in range at once.','A strike every',L=>s1(18-1.4*L)],
+ [186,770,[10,11],'thunder','Thunderstorm','The sky charges everything in range. Then the whole net pulses four seconds long.','A strike every',L=>s1(18-1.4*L)],
  [58,854,[13],'aura','Storm Wall','The storm closes a ring around the tower. It slows and shocks what comes close.','Ring',L=>pc(.2+.08*L)+' damage / s'],
- [278,872,[13],'magnet','Magnetic Field','Ball lightning becomes magnetic and drags enemies along.','Pull',L=>m1(1+.8*L)+' / s'],
+ [278,872,[13],'magnet','Magnetic Field','Ball lightning becomes magnetic and drags enemies into the net.','Pull',L=>m1(1+.8*L)+' / s'],
  [156,966,[15],'rail','Rail Strike','The field becomes a barrel. A straight bolt shoots through everything on its line.','A strike every',L=>s1(11-L)],
- [48,974,[14],'emp','Pulse','The storm knocks out every engine. A thunderstorm leaves all enemies stunned.','Stun',L=>s1(.2+.15*L)],
+ [48,974,[14],'emp','Pulse','The storm knocks out every engine. Its strikes and shapes leave enemies stunned.','Stun',L=>s1(.2+.15*L)],
  [58,1094,[17],'a3','Storm Drive','While the enemy stands still, the guns turn faster.',['Storm Drive','Extra attack speed for 4 seconds after a thunderstorm.',lin(.1,.02),45,'p','B']],
- [304,1010,[16],'rod','Lightning Rod','Every bolt looks for the strongest enemy it passed and strikes it once more.','Extra strike',L=>pc(.3+.14*L)+' damage'],
- [204,1100,[16,19],'loop','Feedback Loop','A bolt gains power with every jump.','For each jump',L=>'+'+4*L+'%'],
- [92,1204,[20,18],'god','Storm Core','The core is a storm. More bolts leave it with every strike.','Extra bolts',L=>(L*.4).toFixed(1)],
+ [304,1010,[16],'rod','Lightning Rod','Every bolt and every shape strikes its strongest enemy once more.','Extra strike',L=>pc(.3+.14*L)+' damage'],
+ [204,1100,[16,19],'loop','Feedback Loop','Bolts gain power with every jump. Shapes hit harder for each corner, up to six.','For each jump',L=>'+'+4*L+'%'],
+ [92,1204,[20,18],'god','Storm Core','More bolts leave the core. A charged boss becomes the center of the net.','Extra bolts',L=>(L*.4).toFixed(1)],
  [262,1222,[21],'eye','Eye of the Storm','A storm cloud breaks loose. It crosses the field and strikes what is under it.','Cloud',L=>pc(.4+.12*L)+' damage'],
  [58,1322,[21],'superc','Supercharge','Every charged enemy feeds the coil, up to 10. It recharges faster.','For each enemy',L=>'+'+L+'% speed'],
- [196,1372,[22,23],'perp','Perpetual Storm','A storm that feeds itself. Each charged enemy that dies brings the next thunderstorm closer.','Closer by',L=>(.12*L).toFixed(2)+' s']]};
+ [196,1372,[22,23],'perp','Perpetual Storm','A storm that feeds itself. Each charged enemy that dies brings the next one closer.','Closer by',L=>(.12*L).toFixed(2)+' s']]};
 
 /* een vlam: begint onderaan bij de kern, wordt breed en loopt boven in een punt uit */
 WT.inferno={shape:'pent',edge:'flame',size:[390,1450],core:[195,1392],n:[
@@ -312,7 +312,7 @@ WT.drone={shape:'arrow',edge:'line',big:[1,7,13,19,24],size:[390,1580],core:[195
 const GR={
  constel:[[1,'More Stars','Another star appears. There are more small figures at once, and every large one gets longer.','Stars',L=>''+(6+L)],[14,'Longer Lines','The lines grow. Small figures close around larger groups.','Small figure',L=>m1(11+.8*L)],[20,'Loose Stars','The sky has too many stars to hold. They fall all over the field.','Stars',L=>(.27*L).toFixed(1)+' / s'],['Endless Night','There is always one more star.']],
  mortar:[[0,'More Barrels','Another barrel on the tower. Every salvo fires more shells.','Shells per salvo',L=>''+(3+L)],[9,'Heavy Shells','The barrels get wider. Every blast and every crater is larger.','Blast size',L=>m1(8+1.2*L)],[21,'Free Fire','The gunners stop waiting for orders. Between salvos single shells fall all over the field.','Shells',L=>(.27*L).toFixed(1)+' / s'],['Endless Barrage','The sky never clears again.']],
- tesla:[[1,'Longer Chain','The lightning finds more enemies before it dies out.','Jumps',L=>''+(3+L)],[13,'Long Arcs','The air is charged. Lightning crosses wider gaps.','Jump range',L=>m1(32+4*L)],[21,'Loose Current','The coil can no longer hold it all. Small bolts strike all over the field.','Bolts',L=>(.27*L).toFixed(1)+' / s'],['Endless Storm','The storm feeds itself.']],
+ tesla:[[1,'Longer Chain','The lightning finds more enemies before it dies out.','Jumps',L=>''+(3+L)],[13,'Long Arcs','The air is charged. Lightning and net lines cross wider gaps.','Jump range',L=>m1(32+4*L)],[21,'Loose Current','The coil can no longer hold it all. Small bolts strike all over the field.','Bolts',L=>(.27*L).toFixed(1)+' / s'],['Endless Storm','The storm feeds itself.']],
  inferno:[[1,'Wider Flame','The mouth opens. The cloud of fire gets wider.','Flame width',L=>(50+12*L)+'°'],[12,'Longer Flame','More pressure behind the fire. It reaches farther.','Reach',L=>pc(.8+.08*L)+' of your range'],[20,'Fireballs','The core boils over. Fireballs burst from the ground.','Fireballs',L=>(.27*L).toFixed(1)+' / s'],['Endless Fire','There is nothing left that does not burn.']],
  prism:[[1,'More Beams','The crystal gets another face. The laser holds more targets at once.','Beams',L=>(1+(L>=1)+(L>=3)+(L>=5))+', +'+4*L+'% damage'],[12,'Clear Crystal','Nothing is lost in the glass. Beams reach full heat sooner.','Full heat after',L=>s1(4-.5*L)],[17,'Light Show','Too much light for one crystal. Loose beams flash through the field.','Beams',L=>(.27*L).toFixed(1)+' / s'],['Endless Light','No shadow is left on the field.']],
  cryo:[[1,'Wider Beam','More cold in the beam. The beam, the trail and the surge cover more ground.','Surge size',L=>m1(12+2*L)],[13,'Deep Freeze','The ice gets thicker. Enemies stay frozen for longer.','Frozen for',L=>s1(1.8+.3*L)],[16,'Ice Rain','The Ice Age leaves its mark. Chunks of ice keep falling.','Ice',L=>(.27*L).toFixed(1)+' / s'],['Endless Frost','The cold has no bottom.']],
