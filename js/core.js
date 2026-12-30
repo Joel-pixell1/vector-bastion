@@ -161,12 +161,22 @@ G.nextUnlock=cat=>D.UPS.find(u=>u.cat===cat&&u.un&&!G.S.un[u.id]);
 /* wat zonder level niets doet (Orbs, Thorns, Wall ...) krijgt bij het ontgrendelen level 1 */
 G.first=function(S){S=S||G.S;for(const u of D.UPS)if(u.un&&S.un[u.id]&&!S.ws[u.id]&&u.v(0)===0)S.ws[u.id]=1;};
 G.unlockUp=function(cat){const u=G.nextUnlock(cat);if(!u||G.S.coins<u.un)return false;G.S.coins-=u.un;for(const v of D.UPS)if(v.cat===cat&&v.un===u.un)G.S.un[v.id]=1;G.first();if(G.run)G.run.dirty=true;G.emit('unlock',u);return true;};
+/* Auto Workshop en Auto Lab delen dezelfde coins. Zonder sparen kocht de Workshop alles weg: nieuwe upgrades en onderzoek kwamen nooit.
+   Daarom spaart hij voor het goedkoopste doel dat binnen een uur inkomen ligt, en koopt intussen alleen wat hooguit 5% daarvan kost. */
+G.nextLab=function(max){const S=G.S;let b=null,bt=Infinity;for(const l of D.LABS){if((S.labs[l.id]||0)>=l.max||l.id===G.labNo||!G.labOpen(l)||S.labQ.some(q=>q&&q.id===l.id)||G.labCost(l.id)>max)continue;const t=G.labTime(l.id);if(t<bt){bt=t;b=l;}}return b;};
+G.saving=function(){
+  const S=G.S,reach=S.coins+((S.rate.avg===undefined?S.rate.cpm:S.rate.avg)||0)*60||Infinity,goals=[];
+  for(const c in S.auto.cat){const u=S.auto.cat[c]&&G.nextUnlock(c);if(u)goals.push(u.un);}
+  if(G.M.aLab&&S.auto.lab&&S.labQ.some((q,i)=>i<S.labSlots&&!q)){const l=G.nextLab(Infinity);if(l)goals.push(G.labCost(l.id));}
+  return Math.min(Infinity,...goals.filter(g=>g<=reach));
+};
 G.autoWs=function(limit){
   const S=G.S;let n=0;
-  for(const c of ['a','d','u']){const u=G.nextUnlock(c);if(u&&S.coins>=u.un*1.02&&S.auto.cat[c])G.unlockUp(c);}
+  for(const c of ['a','d','u'])while(S.auto.cat[c]){const u=G.nextUnlock(c);if(!u||S.coins<u.un||!G.unlockUp(c))break;}
+  const cap=G.saving()*.05;
   for(let i=0;i<(limit||40);i++){
-    let b=null,bc=Infinity;for(const u of D.UPS){if(!S.auto.cat[u.cat]||!G.unlocked(u.id)||(S.ws[u.id]||0)>=u.max)continue;const c=G.wsCost(u.id)*u.w;if(c<bc){bc=c;b=u;}}
-    if(!b)break; let k=1;while(k<50&&G.wsCost(b.id,k*2)<S.coins*.05&&(S.ws[b.id]||0)+k*2<=b.max)k*=2;
+    let b=null,bc=Infinity;for(const u of D.UPS){if(!S.auto.cat[u.cat]||!G.unlocked(u.id)||(S.ws[u.id]||0)>=u.max)continue;const p=G.wsCost(u.id),c=p*u.w;if(c<bc&&p<=cap){bc=c;b=u;}}
+    if(!b)break; let k=1;while(k<50&&G.wsCost(b.id,k*2)<Math.min(S.coins*.05,cap)&&(S.ws[b.id]||0)+k*2<=b.max)k*=2;
     if(!G.buyWs(b.id,k))break;n++;
   }
   return n;
@@ -185,7 +195,7 @@ G.stopLab=function(slot,id){const S=G.S,q=S.labQ[slot];if(!q||q.id!==id)return f
 G.rushCost=q=>Math.max(1,Math.ceil(q.left/60/6));
 G.rushLab=function(slot){const S=G.S,q=S.labQ[slot];if(!q)return false;const c=G.rushCost(q);if(S.gems<c)return false;S.gems-=c;q.left=0;G.tickLabs(0);return true;};
 G.buyLabSlot=function(){const S=G.S;if(S.labSlots>=5)return false;const c=D.LAB_SLOTS[S.labSlots];if(S.gems<c)return false;S.gems-=c;S.labSlots++;S.labQ.push(null);return true;};
-G.autoLab=function(){const S=G.S;for(let i=0;i<S.labSlots;i++)if(!S.labQ[i]){let b=null,bt=Infinity;for(const l of D.LABS){if((S.labs[l.id]||0)>=l.max||l.id===G.labNo||!G.labOpen(l)||S.labQ.some(q=>q&&q.id===l.id))continue;if(G.labCost(l.id)>S.coins*.5)continue;const t=G.labTime(l.id);if(t<bt){bt=t;b=l;}}if(b)G.startLab(i,b.id);}};
+G.autoLab=function(){const S=G.S,part=G.M.aWs&&S.auto.ws?1:.5;/* koopt de Workshop ook zelf, dan mag onderzoek alles gebruiken wat die spaart */for(let i=0;i<S.labSlots;i++)if(!S.labQ[i]){const b=G.nextLab(S.coins*part);if(b)G.startLab(i,b.id);}};
 G.tickLabs=function(dt,off){
   const S=G.S;let any=false;
   if(G.M.xPassive&&!off&&S.rate.cpm){const c=S.rate.cpm*G.M.xPassive/60*dt;S.coins+=c;S.cyc.coins+=c;S.st.coins+=c;}

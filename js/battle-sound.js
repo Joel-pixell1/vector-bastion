@@ -42,6 +42,9 @@ titandown: [1500, 2, () => { tone(120, 24, 1.9, 'sine', .46); hiss(4200, 60, 2.1
 /* wapens */
 splint: [130, 1, () => { tone(720, 300, .05, 'square', .035, 0, 2400); hiss(4200, 1800, .06, 'bandpass', .12, .01, 2); tone(240, 120, .08, 'triangle', .08); }],
 creak: [420, 0, () => { tone(92, 58, .3, 'sawtooth', .06, 0, 500); hiss(500, 180, .22, 'lowpass', .12); }],
+link: [60, 0, () => { tone(pit(1180), 1160, .07, 'triangle', .05); hiss(6200, 4200, .025, 'bandpass', .05); }],
+lnk2: [140, 0, () => { tone(620, 1500, .12, 'triangle', .05); hiss(2400, 900, .08, 'bandpass', .07); }],
+gatl: [120, 0, () => { tone(1250, 820, .1, 'triangle', .035); hiss(5200, 3000, .06, 'bandpass', .04); }],
 snap: [170, 1, () => { tone(320, 110, .09, 'square', .05, 0, 1400); hiss(3200, 1200, .045, 'bandpass', .13, .01, 2); }],
 dive: [600, 1, () => { tone(90, 34, .4, 'sine', .2); hiss(700, 120, .4, 'lowpass', .16); }],
 clash: [150, 1, () => { tone(150, 48, .2, 'sine', .2); tone(pit(660), 600, .12, 'triangle', .05); hiss(2600, 700, .07, 'bandpass', .12, 0, 2); }],
@@ -100,7 +103,7 @@ if (BT && BT.fx) hear(BT.fx, q => { if (q.k === 'arrive') B.play(q.titan ? 'tita
 if (LK.OP && LK.OP.fx) hear(LK.OP.fx, q => { if (q.k === 'howgun') B.play('mortar'); else if (q.k === 'asfire') B.play('mortar'); else if (q.k === 'asdown') B.play('heavy', q.x); else if (q.k === 'howz' && q.r > 9) B.play('shell', q.x); });
 const BLAST = { inferno: 'ember', mortar: 'shell' };
 const ZAP = { tesla: 'arc', prism: 'prism', cryo: 'shatter', drone: 'drone' };
-const FX = { spray: 'splint', ispike: 'creak', ispear: 'dive', ibloom: 'nova', snap: 'snap', jaws: 'snap', burst2: 'dive', clash: 'clash', burst: 'nova', tesla: 'tesla', arc: 'arc', column: 'tesla', ice: 'ice', shatter: 'shatter', venom: 'venom', splat: 'drop', bolt: 'drone', bite: 'bite', mark: 'mark', nova: 'nova' };
+const FX = { cclick: 'link', ccut: 'gatl', cshut: 'lnk2', cbrug: 'lnk2', cnova: 'lnk2', cwave: 'nova', spray: 'splint', ispike: 'creak', ispear: 'dive', ibloom: 'nova', snap: 'snap', jaws: 'snap', burst2: 'dive', clash: 'clash', burst: 'nova', tesla: 'tesla', arc: 'arc', column: 'tesla', ice: 'ice', shatter: 'shatter', venom: 'venom', splat: 'drop', bolt: 'drone', bite: 'bite', mark: 'mark', nova: 'nova' };
 if (WP && WP.fx) hear(WP.fx, q => { const id = G.run && G.run.wp && G.run.wp.id, n = q.k === 'blast' ? BLAST[id] || 'boom' : q.k === 'zap' ? ZAP[id] : FX[q.k]; if (n) B.play(n, q.x2 === undefined ? q.x : q.x2); });
 /* wapens zonder losse animatie: vuurstoot, straal en afschieten lezen we af uit de stand van het wapen */
 let W = null, o = {};

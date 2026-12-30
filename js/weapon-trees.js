@@ -198,6 +198,33 @@ WT.ironwood={shape:'bud',edge:'bough',size:[390,1460],core:[195,1392],n:[
  [195,190,[20],'spear','Heartwood','Every 6th volley the tree throws a spear of heartwood through the whole row.','Spear',L=>x1(2+.6*L)+' damage'],
  [195,70,[21,22,23],'world','World Tree','For 6 seconds the tree is at full size. It has two more roots and fires twice as fast.','World Tree every',L=>s1(30-2*L)]]};
 
+/* een sterrenkaart: links wat klein klikt, rechts wat groot wordt; in het midden komt alles samen */
+WT.constel={shape:'astra',edge:'chart',size:[390,1460],core:[195,40],n:[
+ [195,152,[0],'kspk','Spark','Stars that click together throw sparks. Every joint hurts the enemies around it.','Each joint',L=>pc(.12+.06*L)+' damage'],
+ [66,240,[1],'kecho','Afterimage','The outline of a small figure stays in the air. A moment later it snaps shut once more.','Afterimage',L=>pc(.2+.08*L)+' damage'],
+ [324,240,[1],'ktail','Comet Tail','Stars leave a trail on the way to their figure. It cuts everything it crosses.','Trail',L=>pc(.2+.09*L)+' damage'],
+ [195,266,[1],'a1','Falling Star','The tower points at a target and a star falls on it.',['Falling Star','Chance for a normal shot to bring down a star on its target.',lin(.03,.005),45,'p','B']],
+ [58,362,[2],'ksnr','Tight Knot','A figure that closes ties its enemies together. They are slowed, and a square holds them still.','Slowed for',L=>s1(.8+.4*L)],
+ [332,362,[3],'kspir','Double Spiral','A new large figure. Two long arms turn over the whole field.','Double Spiral',L=>x1(1.7+.3*L)+' damage'],
+ [195,388,[2,3],'kglow','Bright Sky','Every star that glows makes the small figures stronger.','For each glowing star',L=>'+'+(1+L)+'% damage'],
+ [58,484,[5],'kpent','Fifth Star','Five stars form a saw. It spins over a large group and cuts six times per second.','Each cut',L=>pc(.35+.1*L)+' damage'],
+ [332,484,[6],'karr','Arrow','A new large figure. It aims at the strongest enemy and flies straight through the rows. Bosses come first.','Arrow',L=>x1(2.6+.5*L)+' damage'],
+ [195,510,[7],'a2','Marked by Light','The cuts keep glowing. The tower aims at them.',['Damage to Marked','Normal shots deal more damage to enemies that a figure cut in the last 3 seconds.',lin(1.02,.02),60,'x','D']],
+ [58,606,[8],'kwave','Light Wave','A bridge breaks open. Two waves of light roll away from it.','Each wave',L=>pc(.35+.15*L)+' damage'],
+ [332,606,[9],'ktwin','Mirror Figure','Every large figure gets a reflection that cuts along.','Reflection',L=>pc(.25+.1*L)+' damage'],
+ [195,632,[10],'kward','Guardian Stars','After a large figure the stars protect the tower. They block one hit, up to 3.','One block after',L=>{const n=Math.max(1,4-Math.floor(L/2));return n+(n>1?' large figures':' large figure')+', tower health +'+6*L+'%';}],
+ [195,752,[11,12,13],'kburst','Final Burst','At the end of a large figure every star bursts. Each step makes the bursts stronger.','Each star',L=>x1(.6+.3*L)+' damage'],
+ [58,850,[14],'klong','Horizon Line','Every 4th bridge runs on in both directions, right across the field.','Horizon Line',L=>x1(1+.3*L)+' damage'],
+ [332,850,[14],'krain','Star Rain','The burst shakes the sky. Stars fall all over the field.','Falling stars',L=>(4+2*L)+' for '+pc(.5+.15*L)+' damage'],
+ [58,972,[15],'kfast','Restless Sky','The stars cannot sit still. They fly, click and cut faster.','Speed',L=>'+'+6*L+'%'],
+ [332,972,[16],'kstay','Lasting Glow','Some stars keep glowing after the large figure. The next one comes sooner.','Stars that stay lit',L=>''+L],
+ [195,998,[15,16],'a3','Lamplighter','The tower lights the stars too.',['Lamplighter','Chance for a normal shot to make one more star glow.',lin(.02,.003),45,'p','B']],
+ [195,1118,[19,17,18],'kzod','Zodiac','The whole sky lights up. A wheel of twelve stars turns over the field and then bursts.','Zodiac',L=>x1(.7+.22*L)+' damage per cut, every '+s1(34-2.4*L)],
+ [58,1216,[20],'kghost','Hidden Stars','The small figures no longer wait. During a large figure, faint stars keep forming new ones.','Their figures',L=>pc(.25+.1*L)+' damage'],
+ [332,1216,[20],'kpull','Pull of the Stars','The stars of a large figure drag enemies into their lines.','Pull',L=>m1(5+3*L)+' / s'],
+ [195,1242,[20],'khot','White Light','The lines burn white. They are thicker, and everything hits harder.','Damage',L=>'+'+18*L+'%'],
+ [195,1362,[21,22,23],'kend','Eternal Sky','The stars remember. Every large figure in this battle makes all figures stronger, up to 25 times.','For each large figure',L=>'+'+2*L+'% damage']]};
+
 /* een slang: één lijf dat door de hele tree kronkelt, met onderaan drie koppen */
 WT.hydra={shape:'fang',edge:'snake',size:[390,1460],core:[195,40],n:[
  [195,152,[0],'fang','Wide Jaws','The jaws open wider. A bite hits the enemies beside its prey too.','Beside the prey',L=>pc(.2+.08*L)+' damage'],
@@ -283,6 +310,7 @@ WT.drone={shape:'arrow',edge:'line',big:[1,7,13,19,24],size:[390,1580],core:[195
    g1 en g2: aantal en grootte. g3: het begin van de chaos. inf: geen hoogste niveau.
    [na knoop (0 = helemaal vooraan), naam, uitleg, wat, waarde]. De knopen krijgen nummer 25 tot 28, zodat gekochte stappen blijven staan. */
 const GR={
+ constel:[[1,'More Stars','Another star appears. There are more small figures at once, and every large one gets longer.','Stars',L=>''+(6+L)],[14,'Longer Lines','The lines grow. Small figures close around larger groups.','Small figure',L=>m1(11+.8*L)],[20,'Loose Stars','The sky has too many stars to hold. They fall all over the field.','Stars',L=>(.27*L).toFixed(1)+' / s'],['Endless Night','There is always one more star.']],
  mortar:[[0,'More Barrels','Another barrel on the tower. Every salvo fires more shells.','Shells per salvo',L=>''+(3+L)],[9,'Heavy Shells','The barrels get wider. Every blast and every crater is larger.','Blast size',L=>m1(8+1.2*L)],[21,'Free Fire','The gunners stop waiting for orders. Between salvos single shells fall all over the field.','Shells',L=>(.27*L).toFixed(1)+' / s'],['Endless Barrage','The sky never clears again.']],
  tesla:[[1,'Longer Chain','The lightning finds more enemies before it dies out.','Jumps',L=>''+(3+L)],[13,'Long Arcs','The air is charged. Lightning crosses wider gaps.','Jump range',L=>m1(32+4*L)],[21,'Loose Current','The coil can no longer hold it all. Small bolts strike all over the field.','Bolts',L=>(.27*L).toFixed(1)+' / s'],['Endless Storm','The storm feeds itself.']],
  inferno:[[1,'Wider Flame','The mouth opens. The cloud of fire gets wider.','Flame width',L=>(50+12*L)+'°'],[12,'Longer Flame','More pressure behind the fire. It reaches farther.','Reach',L=>pc(.8+.08*L)+' of your range'],[20,'Fireballs','The core boils over. Fireballs burst from the ground.','Fireballs',L=>(.27*L).toFixed(1)+' / s'],['Endless Fire','There is nothing left that does not burn.']],

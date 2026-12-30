@@ -13,7 +13,7 @@ const MAPS=[
  {n:[[195,0,[]],[70,110,[1]],[320,110,[1]],[120,235,[2]],[270,235,[3]],[195,360,[4,5]]],h:592},
  {n:[[195,0,[]],[90,105,[1]],[300,165,[2]],[90,235,[3]],[300,300,[4]],[195,400,[5]]],h:632},
  {n:[[195,0,[]],[62,130,[1]],[328,130,[1]],[195,185,[2,3]],[195,300,[4]],[195,415,[5]]],h:647}];
-const X=WP.FT={},ids=['drone','tesla','inferno','prism','cryo','venom','mortar','magnet','hydra','ironwood'];
+const X=WP.FT={},ids=['drone','tesla','inferno','prism','cryo','venom','mortar','magnet','hydra','ironwood','constel'];
 const T=(base,met,l,step)=>{const key=WP.fuseKey(base,met),F=WP.FUSE[key],M=MAPS[(ids.indexOf(base)*2+ids.indexOf(met))%3],w=WP.BY[key]={id:key,fuse:F,name:F.n,col:F.col,c:[F.n,0,'',0,0,F.d],node:{},at:[],t:[],card:null,map:M};
     l.forEach(([n,d,wh,val],i)=>{w.node['c'+(i+1)]={id:'c'+(i+1),flag:'c'+(i+1),n,d,wh,val,max:5,c:[2,3,3,4,5,5][i],from:M.n[i][2].map(q=>'c'+q)};});
   w.node.end={id:'end',n:'Endless '+F.n,d:'Two weapons, one storm. The whole combine speeds up, up to twice as fast. No maximum.',wh:'Damage',val:L=>'+'+3*L+'%, speed +'+Math.min(100,3*L)+'%',max:1e9,c:5,from:['c6']};X[key]=step;};
@@ -596,4 +596,115 @@ T('ironwood','hydra',[
  ['World Serpent','Every 20 seconds a giant serpent root shoots out through the largest group.','Serpent',dm(1.4,.5)]],
 (r,w,u,dt,f,c)=>{for(const [q,e] of f.bt){if(c[3]){const o=around(r,e.x,e.y,9,1,o=>o===e)[0];if(o)Z(r,o,.25+.12*c[3]);}if(c[5]&&(f.n=(f.n||0)+1)%12===0){const o=rndE(r,r.s.range);if(o){fx({k:'jaws',x:o.x,y:o.y,r:7,l:.45,cap:8});area(r,o.x,o.y,7,e=>Z(r,e,.8+.35*c[5]));}}}
   if(c[6])every(r,f,'wk',20,dt,()=>{const e=thick(r,14);if(e)f.ws2={a:e.a,p:0,h:new Set()};});const s=f.ws2;if(s){s.p+=dt/1.1;const d=Math.sin(Math.min(1,s.p)*Math.PI)*r.s.range*1.1,x=Math.cos(s.a)*d,y=Math.sin(s.a)*d;onLine(r,0,0,x,y,5,e=>{if(s.h.has(e.id))return;s.h.add(e.id);push(e,4);Z(r,e,1.4+.5*c[6]);});if(s.p>=1)f.ws2=null;}});
+
+/* ---------- CONSTELLATION ---------- */
+const big=(r,q,R)=>thick(r,q||14,R),fan=(r,x,y,n,L,m,c,a0)=>{for(let i=0;i<n;i++){const a=a0+i*TAU/n,X=x+Math.cos(a)*L,Y=y+Math.sin(a)*L;fx({k:'zap',x,y,x2:X,y2:Y,l:.3,cap:26,c,w:1.7});onLine(r,x,y,X,Y,1.8,e=>Z(r,e,m));}};
+T('constel','tesla',[
+ ['More Conductors','Every glowing star strikes more enemies.','Enemies for each star',L=>''+(1+Math.ceil(L/2))],
+ ['Ball Lightning','A closing figure leaves a ball of lightning that shocks everything around it.','Ball',L=>x1(.15+.06*L)+' damage / 0.3 s'],
+ ['Live Bridge','A bridge of light sparks to the enemies beside it.','Each spark',dm(.4,.18)],
+ ['Overload','A struck enemy can pass the charge on.','Chance',L=>12*L+'%'],
+ ['High Voltage','Every glowing star makes the lightning stronger.','For each star',L=>'+'+(1.5*L).toFixed(1)+'% damage'],
+ ['Thunderclap','At the end of a large figure lightning strikes the ten nearest groups.','Each strike',dm(1,.4)]],
+(r,w,u,dt,f,c)=>{r.s.fuse.lm=1+.015*c[5]*w.lit;f.ba=(f.ba||[]).filter(q=>(q.t+=dt)<1.8);if(c[2]){for(const q of w.ev.cl)if(f.ba.length<8)f.ba.push({x:q.x,y:q.y,t:0,s:G.rnd()*9});if(f.ba.length&&tk(f,'bk',.3,dt))for(const q of f.ba)area(r,q.x,q.y,9,e=>Z(r,e,.15+.06*c[2]));}
+  if(c[3])for(const b of w.ev.br){const p=[];for(const t of [.2,.5,.8]){const x=b.x+(b.X-b.x)*t,y=b.y+(b.Y-b.y)*t;for(const e of around(r,x,y,22,3,()=>false)){p.push(x,y,e.x,e.y);Z(r,e,.4+.18*c[3]);}}arc(p,'arc',6);}
+  if(c[4]&&f.hit){const p=[];for(const e of f.hit)if(p.length<48&&G.rnd()<.12*c[4]){const o=around(r,e.x,e.y,u.J,1,o=>o===e)[0];if(o){p.push(e.x,e.y,o.x,o.y);Z(r,o,.6);}}arc(p,'arc',6);}f.hit=null;
+  if(c[6]&&w.ev.end)for(let i=0,l=inR(r,1.1).sort((a,b)=>b.hp-a.hp);i<10&&l.length;i++){const e=l[i%l.length];fx({k:'column',x:e.x,y:e.y,c:'#b9b0ff',l:.4,cap:10,s:G.rnd()*99});area(r,e.x,e.y,7,e=>Z(r,e,1+.4*c[6]));}});
+T('constel','inferno',[
+ ['Slow Burn','Burning figures last longer.','Burns for',L=>s1(1.8+.35*L)],
+ ['Bridge on Fire','A bridge of light leaves a line of flames.','Flames',L=>x1(.2+.08*L)+' damage / 0.3 s'],
+ ['Last Flare','A burning figure flares up when it goes out.','Flare',dm(.6,.25)],
+ ['Sparks in the Sky','Now and then a burning enemy draws a falling star.','Falling star',dm(.4,.15)],
+ ['Red Giant','Figures that burn over each other heat up everything between them.','For each fire',L=>'+'+4*L+'% damage'],
+ ['Supernova','Every 18 seconds a small sun grows over the largest group and explodes.','Explosion',dm(3,1.1)]],
+(r,w,u,dt,f,c)=>{r.s.fuse.lm=1+.04*c[5]*Math.min(8,f.sf.length);f.bl=(f.bl||[]).filter(q=>(q.t+=dt)<2.2);if(c[2]){for(const b of w.ev.br)f.bl.push({x:b.x,y:b.y,X:b.X,Y:b.Y,t:0,s:G.rnd()*9});if(f.bl.length&&tk(f,'bk',.3,dt)){const s=new Set();for(const q of f.bl)onLine(r,q.x,q.y,q.X,q.Y,3.5,e=>s.add(e));for(const e of s)Z(r,e,.2+.08*c[2]);}}
+  if(c[3])for(const q of f.off)boom(r,q.x,q.y,q.R*1.3,.6+.25*c[3],'#ffa45c');
+  if(c[4]&&f.on&&f.on.size&&tk(f,'sk',.5,dt)){const l=[...f.on].filter(open),e=l[Math.floor(G.rnd()*l.length)];if(e&&w.fall)w.fall(e,.4+.15*c[4]);}
+  if(c[6]&&!f.su)every(r,f,'uk',18,dt,()=>{const e=big(r);if(e)f.su={x:e.x,y:e.y,t:0,e};});const s=f.su;if(s){s.t+=dt/1.3;if(open(s.e)){s.x=s.e.x;s.y=s.e.y;}if(s.t>=1){f.su=null;boom(r,s.x,s.y,24,3+1.1*c[6],'#ffd08a',e=>{e.brn=Math.max(e.brn||0,4);});fx({k:'cwave',x:s.x,y:s.y,r:30,l:.6,cap:3});}}});
+T('constel','prism',[
+ ['More Facets','The light fans out into more rays.','Rays',L=>''+(3+Math.ceil(L/2))],
+ ['Afterglow','A lens stays bright for longer.','Shines for',L=>s1(.6+.12*L)],
+ ['Focal Point','Light gathers inside the lens itself.','In the lens',L=>x1(.15+.07*L)+' damage / 0.15 s'],
+ ['Hall of Mirrors','Lenses that shine at the same time send light to each other.','Link',L=>x1(.12+.06*L)+' damage / 0.15 s'],
+ ['Growing Light','The rays get hotter while the lens shines.','Up to',L=>'+'+10*L+'% damage'],
+ ['Polar Light','Every 18 seconds all stars shine at once and sweep the sky with their rays.','Rays',L=>x1(.4+.14*L)+' damage / 0.15 s']],
+(r,w,u,dt,f,c)=>{if(c[6]&&!(f.pn>0))every(r,f,'pk',18,dt,()=>{f.pn=2.4;f.pa=0;});if(f.pn>0){f.pn-=dt;f.pa+=dt*1.1;}if(!f.go)return;if(c[3])for(const q of f.bm)area(r,q.x,q.y,7,e=>Z(r,e,.15+.07*c[3]));
+  if(c[4])for(let i=1;i<f.bm.length;i++){const a=f.bm[i-1],b=f.bm[i];onLine(r,a.x,a.y,b.x,b.y,1.8,e=>Z(r,e,.12+.06*c[4]));}
+  if(f.pn>0){const s=new Set(),n=Math.min(10,w.sr.length);for(let i=0;i<n;i++){const a=f.pa+i*TAU/n;onLine(r,Math.cos(a)*9,Math.sin(a)*9,Math.cos(a)*r.s.range*1.05,Math.sin(a)*r.s.range*1.05,2,e=>s.add(e));}for(const e of s)Z(r,e,.4+.14*c[6]);}});
+T('constel','cryo',[
+ ['Larger Crystals','Crystals grow larger before they shatter.','Size',L=>'+'+7*L+'%'],
+ ['Ice Bridge','A bridge of light freezes into a wall of ice.','Ice',L=>x1(.2+.08*L)+' damage / 0.3 s'],
+ ['Six Splinters','A shattering crystal shoots a splinter from every arm.','Each splinter',dm(.35,.15)],
+ ['Seed Crystal','A shattering crystal can start a small one nearby.','Chance',L=>10*L+'%'],
+ ['Cold Light','Glowing stars chill the enemies around them.','Cold',L=>x1(.1+.05*L)+' damage / 0.4 s'],
+ ['Absolute Zero','Every 18 seconds one giant crystal grows over the whole field and shatters.','Shatter',dm(1.6,.6)]],
+(r,w,u,dt,f,c)=>{f.wl=(f.wl||[]).filter(q=>(q.t+=dt)<2.4);if(c[2]){for(const b of w.ev.br)f.wl.push({x:b.x,y:b.y,X:b.X,Y:b.Y,t:0,s:G.rnd()*9});if(f.wl.length&&tk(f,'bk',.3,dt)){const s=new Set();for(const q of f.wl)onLine(r,q.x,q.y,q.X,q.Y,3,e=>s.add(e));for(const e of s){slow(r,e,.7);Z(r,e,.2+.08*c[2]);}}}
+  for(const q of f.br){if(c[3])fan(r,q.x,q.y,6,q.R*1.9,(.35+.15*c[3])*q.k,'#d8f6ff',q.a);if(c[4]&&G.rnd()<.1*c[4]*(q.k<1?.6:1)){const e=around(r,q.x,q.y,32,5,o=>(o.x-q.x)**2+(o.y-q.y)**2<100)[0];if(e)f.cy.push({x:e.x,y:e.y,t:0,l:.7,k:.7,a:q.a+.5,R:1});}}
+  if(c[5]&&tk(f,'ck',.4,dt)){const s=new Set();for(const q of w.sr)if(q.c)area(r,q.x,q.y,7,e=>s.add(e));for(const e of s){slow(r,e,.6);Z(r,e,.1+.05*c[5]);}}
+  if(c[6]&&!f.gz)every(r,f,'zk',18,dt,()=>{f.gz={t:0};});if(f.gz&&(f.gz.t+=dt/1.4)>=1){f.gz=null;fx({k:'cwave',x:0,y:0,r:r.s.range,l:.7,cap:2});for(const e of inR(r)){fx({k:'shatter',x:e.x,y:e.y,l:.45,cap:14,s:e.x});freeze(r,e,1.6,1);Z(r,e,1.6+.6*c[6]);}}});
+T('constel','venom',[
+ ['Thick Clouds','Clouds stay longer.','Stays for',L=>s1(3+.4*L)],
+ ['Heavy Mix','Clouds that have merged are more poisonous.','For each merge',L=>'+'+(8+5*L)+'% damage'],
+ ['Dark Stars','Stars inside a cloud sting the enemies near it.','Each star',dm(.35,.14)],
+ ['Dark Matter','A cloud pulls the enemies around it toward its center.','Pull',L=>'+'+20*L+'%'],
+ ['Fallout','A cloud that fades collapses first.','Collapse',dm(.6,.25)],
+ ['Dead Star','Every 18 seconds a dark star swallows the light over the largest group, then bursts.','Burst',dm(2.6,1)]],
+(r,w,u,dt,f,c)=>{if(c[3]&&f.po.length&&tk(f,'sk',.7,dt))for(const q of f.po)for(const e of around(r,q.x,q.y,q.r+14,2,()=>false)){fx({k:'zap',x:q.x,y:q.y,x2:e.x,y2:e.y,l:.22,cap:16,c:'#dcff9a',w:1.4});Z(r,e,.35+.14*c[3]);}
+  if(c[4])for(const q of f.po)area(r,q.x,q.y,q.r*1.3,e=>{const d=Math.hypot(e.x-q.x,e.y-q.y);if(d>3)drag(e,q.x,q.y,Math.min(.4,(2+c[4])*dt/d*1.4));});
+  if(c[5])for(const q of f.end)boom(r,q.x,q.y,q.r*1.1,.6+.25*c[5],'#b2e86a');
+  if(c[6]&&!f.ds)every(r,f,'dk',18,dt,()=>{const e=big(r);if(e)f.ds={x:e.x,y:e.y,t:0};});const s=f.ds;if(s){s.t+=dt/1.6;area(r,s.x,s.y,28,e=>{const d=Math.hypot(e.x-s.x,e.y-s.y);if(d>2)drag(e,s.x,s.y,Math.min(.4,2.6*dt));});if(s.t>=1){f.ds=null;boom(r,s.x,s.y,22,2.6+c[6],'#b2e86a');fx({k:'cwave',x:s.x,y:s.y,r:30,l:.6,cap:3});}}});
+T('constel','mortar',[
+ ['Larger Shells','Every impact covers more ground.','Blast size',L=>'+'+7*L+'%'],
+ ['Bullseye','A heavy shell lands in the middle of the figure.','Heavy shell',dm(.8,.3)],
+ ['Bridge Barrage','Shells walk along every bridge of light.','Each shell',dm(.4,.16)],
+ ['Glowing Craters','An impact leaves the ground glowing.','Glow',L=>x1(.08+.035*L)+' damage / 0.3 s'],
+ ['Star Battery','Every 4 seconds all glowing stars fire a shell.','Each shell',dm(.4,.16)],
+ ['Extinction','At the end of a large figure a giant meteor falls on the largest group.','Meteor',dm(2.5,1)]],
+(r,w,u,dt,f,c)=>{if(c[2])for(const q of w.ev.cl)f.sh.push({x:q.x,y:q.y,t:-.45,m:.8+.3*c[2],R:u.S*.95,big:1});if(c[3])for(const b of w.ev.br)for(let i=0;i<5;i++)f.sh.push({x:b.x+(b.X-b.x)*i/4,y:b.y+(b.Y-b.y)*i/4,t:-.1*i,m:.4+.16*c[3],R:u.S*.55});
+  f.gc=(f.gc||[]).filter(q=>(q.t+=dt)<2);if(c[4]){for(const q of f.bl){if(f.gc.length>=22)f.gc.shift();f.gc.push({x:q.x,y:q.y,R:q.R*.8,t:0,s:G.rnd()*9});}if(f.gc.length&&tk(f,'gk',.3,dt)){const s=new Set();for(const q of f.gc)area(r,q.x,q.y,q.R,e=>s.add(e));for(const e of s)Z(r,e,.08+.035*c[4]);}}
+  if(c[5]&&tk(f,'bk',4,dt)){let i=0;for(const q of w.sr)if(q.c){const e=rndE(r,r.s.range*1.05);if(e)f.sh.push({x:e.x,y:e.y,ox:q.x,oy:q.y,t:-.05*i++,m:.4+.16*c[5],R:u.S*.6});}}
+  if(c[6]&&w.ev.end){const e=big(r);if(e)f.mt={x:e.x,y:e.y,t:0};}const s=f.mt;if(s&&(s.t+=dt/.9)>=1){f.mt=null;boom(r,s.x,s.y,24,2.5+c[6],'#ffd98a');fx({k:'cwave',x:s.x,y:s.y,r:32,l:.6,cap:3});}});
+T('constel','drone',[
+ ['Longer Flight','A comet dives through more enemies before it burns out.','Enemies',L=>''+(4+L)],
+ ['Burning Tail','The tail of a comet burns whoever it touches.','Tail',L=>x1(.12+.05*L)+' damage / 0.25 s'],
+ ['Breakup','A comet that burns out breaks into two small ones.','Each',dm(.3,.12)],
+ ['Formation','Every comet in the air makes all of them stronger.','For each comet',L=>'+'+(2+L)+'% damage'],
+ ['Boss Hunters','Comets look for the boss first and hit it harder.','Against bosses',L=>'+'+15*L+'% damage'],
+ ['Meteor Shower','Every 18 seconds twelve comets dive in from the edge of the sky.','Each hit',dm(.6,.2)]],
+(r,w,u,dt,f,c)=>{if(c[2]&&f.cm.length&&tk(f,'tk',.25,dt)){const s=new Set();for(const q of f.cm)for(let i=0;i<q.tr.length;i+=6)area(r,q.tr[i],q.tr[i+1],2.6,e=>s.add(e));for(const e of s)Z(r,e,.12+.05*c[2]);}
+  if(c[3])for(const q of f.dn)if(!q.sp&&f.launch){for(const e of [-1,1]){const n=f.cm.length;if(n<26)f.cm.push({x:q.x,y:q.y,a:q.a+e,n:2,m:(.3+.12*c[3])/1.15,h:new Set(),t:.3,tr:[],sp:1});}}
+  if(c[6])every(r,f,'mk',18,dt,()=>{const o=G.rnd()*TAU,S=r.s.range*1.05;for(let i=0;i<12;i++){const a=o+i*TAU/12;f.cm.push({x:Math.cos(a)*S,y:Math.sin(a)*S,a:a+Math.PI,n:5,m:(.6+.2*c[6])/1.15,h:new Set(),t:0,tr:[],sp:1});}});});
+T('constel','magnet',[
+ ['Wider Field','The poles pull from farther away.','Reach',L=>'+'+2*L+' m'],
+ ['Heavy Traffic','A collision hurts more for every enemy in it.','For each enemy',L=>'+'+(4+2*L)+'% damage'],
+ ['Field Lines','The lines between two poles cut whoever crosses them.','Lines',L=>x1(.2+.08*L)+' damage / 0.15 s'],
+ ['Rebound','A collision is followed by a second one.','Second collision',L=>(20+8*L)+'% damage'],
+ ['Shaken Loose','A collision shakes stars out of the sky.','Each star',dm(.4,.15)],
+ ['Singularity','Every 18 seconds everything in range is pulled to one point and crushed.','Crush',dm(2.4,.9)]],
+(r,w,u,dt,f,c)=>{if(c[3]&&f.pr.length&&tk(f,'lk',.15,dt))for(const q of f.pr)onLine(r,q.a.x,q.a.y,q.b.x,q.b.y,2.5,e=>Z(r,e,.2+.08*c[3]));
+  for(const q of f.cl){if(c[4]&&q.m===1)f.pr.push({a:q.a,b:q.b,x:q.x,y:q.y,l:around(r,q.x,q.y,18,20,()=>false),t:.35,m:.2+.08*c[4]});if(c[5]&&q.m===1&&w.fall)for(const e of around(r,q.x,q.y,45,3,()=>false))w.fall(e,.4+.15*c[5]);}
+  if(c[6]&&!f.sn)every(r,f,'nk',18,dt,()=>{const e=big(r);if(e){const k=Math.max(1,22/e.d);f.sn={x:e.x*k,y:e.y*k,t:0};}});const s=f.sn;if(s){s.t+=dt/1.3;for(const e of inR(r,1.05))drag(e,s.x,s.y,Math.min(.4,2.4*dt));if(s.t>=1){f.sn=null;fx({k:'clash',x:s.x,y:s.y,r:22,a:0,l:.6,cap:10});boom(r,s.x,s.y,22,2.4+.9*c[6],'#9db0ff');fx({k:'cwave',x:s.x,y:s.y,r:34,l:.6,cap:3});}}});
+T('constel','hydra',[
+ ['More Stars in Line','The dragon can grow longer.','Extra stars',L=>'+'+2*L],
+ ['Starlight Breath','Every 3 seconds the dragon breathes a cone of light.','Breath',dm(.7,.28)],
+ ['Sharp Scales','Its body cuts deeper.','Body',L=>x1(.35+.07*L)+' damage / 0.3 s'],
+ ['Hatchling','A small dragon flies along and hunts on its own.','Hatchling',L=>(20+10*L)+'% damage'],
+ ['Under the Stars','Every glowing star makes the dragon faster and stronger.','For each star',L=>'+'+(1+.5*L).toFixed(1)+'%'],
+ ['Dragon Dive','Every 15 seconds the dragon shoots straight through the largest group, and its trail explodes.','Trail',dm(1.4,.5)]],
+(r,w,u,dt,f,c)=>{const l=f.dr;if(!l||!l.length)return;r.s.fuse.lm=1+(c[5]?.01+.005*c[5]:0)*w.lit;if(c[4]&&l.length<2)l.push({x:l[0].x,y:l[0].y,a:l[0].a+1,tr:[],k:0,sm:1});
+  if(c[4]&&tk(f,'hk',.5,dt)&&l[1]){const e=around(r,l[1].x,l[1].y,9,1,()=>false)[0];if(e)Z(r,e,.2+.1*c[4]);}
+  const h=l[0];if(f.fi>0)f.fi-=dt;if(c[2]&&h.e&&open(h.e)&&Math.hypot(h.e.x-h.x,h.e.y-h.y)<26&&tk(f,'fk',3,dt)){f.fi=.55;for(const e of around(r,h.x,h.y,27,30,()=>false))if(Math.abs(near(Math.atan2(e.y-h.y,e.x-h.x),h.a))<.6)Z(r,e,.7+.28*c[2]);}
+  if(c[6]){every(r,f,'dk',15,dt,()=>{const e=big(r);if(e){h.a=Math.atan2(e.y-h.y,e.x-h.x);h.ds=.8;f.dt=[];}});if(h.ds>0&&f.dt&&(!f.dt.length||Math.hypot(h.x-f.dt[f.dt.length-1][0],h.y-f.dt[f.dt.length-1][1])>9))f.dt.push([h.x,h.y]);else if(f.dt&&!(h.ds>0)){for(const [x,y] of f.dt)boom(r,x,y,10,1.4+.5*c[6],'#7cf0d6');f.dt=null;}}});
+T('constel','ironwood',[
+ ['More Branches','Every figure grows more branches.','Branches',L=>''+(4+L)],
+ ['Snapping Wood','Branches burst into splinters when they let go.','Each splinter',dm(.3,.13)],
+ ['Forked','A branch grows on from an enemy that dies in its hold.','New branches',L=>''+(1+Math.ceil(L/2))],
+ ['Star Fruit','A closing figure can leave a fruit that bursts when an enemy comes near.','Burst',dm(.7,.3)],
+ ['Hedge of Light','Thorns grow out of every bridge.','Thorns',L=>x1(.2+.08*L)+' damage / 0.3 s'],
+ ['Crown of the Sky','Every 18 seconds branches grow out of the tower to every enemy in range.','Squeeze',dm(1.8,.7)]],
+(r,w,u,dt,f,c)=>{if(c[2])for(const q of f.sn)fan(r,q.x,q.y,7,16,.3+.13*c[2],'#d6ffc4',q.s);
+  if(c[3])for(const q of f.tk)for(const o of q.l)if(o.e.dead&&!o.dn){o.dn=1;if(q.m===1)f.grow(o.x,o.y,1+Math.ceil(c[3]/2),20,.8);}
+  f.ft=f.ft||[];if(c[4]){for(const q of w.ev.cl)if(f.ft.length<8&&G.rnd()<.6)f.ft.push({x:q.x,y:q.y,t:0,s:G.rnd()*9});for(const q of f.ft){q.t+=dt;if(q.t>1&&around(r,q.x,q.y,7,1,()=>false).length){q.z=1;boom(r,q.x,q.y,11,.7+.3*c[4],'#ffe08a');}}f.ft=f.ft.filter(q=>!q.z);}
+  f.hg=(f.hg||[]).filter(q=>(q.t+=dt)<2.6);if(c[5]){for(const b of w.ev.br)f.hg.push({x:b.x,y:b.y,X:b.X,Y:b.Y,t:0,s:G.rnd()*9});if(f.hg.length&&tk(f,'bk',.3,dt)){const s=new Set();for(const q of f.hg)onLine(r,q.x,q.y,q.X,q.Y,3.2,e=>s.add(e));for(const e of s){slow(r,e,.5);Z(r,e,.2+.08*c[5]);}}}
+  if(c[6]&&!f.cr)every(r,f,'ck',18,dt,()=>{f.cr={t:0,l:inR(r).slice(0,30).map(e=>({e,x:e.x,y:e.y})),s:G.rnd()*99};});const s=f.cr;if(s){s.t+=dt/1.2;for(const o of s.l)if(open(o.e)){slow(r,o.e,.4);o.x=o.e.x;o.y=o.e.y;}if(s.t>=1){f.cr=null;for(const o of s.l)if(open(o.e))Z(r,o.e,1.8+.7*c[6]);fx({k:'cwave',x:0,y:0,r:r.s.range*.9,l:.6,cap:2});}}});
 })();
