@@ -5,10 +5,10 @@
 'use strict';
 const LK=root.LK,G=LK.G,BT=LK.BT,X=BT.x,EV=LK.EV,SV=LK.SV,N=SV.N,TAU=Math.PI*2;
 const K=SV.K3={slot:[[4,7],[8,11]],p:[.85,.6],ring:{n:8,at:1.14,wait:5,turn:.12},helix:{step:.17}};      /* slot = waves waar er een mag vallen (6 is van de Champions), p = kans per slot; ring: at = wachtplek als deel van het bereik, wait = hooguit zo lang; helix: step = hoek tussen twee vijanden */
-const roads=r=>r.op&&(r.op.a==='cross'||r.op.a==='rail'||r.op.a==='storm'),EARLY=['ring','helix','tetra'];
-N.ring={w:4,n:'Ring Wave',c:'#8fd8ff',d:'Enemies form a circle, then close in together.',hp:1,atk:1,sp:1.1,sz:1,pay:1,not:roads,early:1,
+const EARLY=['ring','helix','tetra'];
+N.ring={w:4,n:'Ring Wave',c:'#8fd8ff',d:'Enemies form a circle, then close in together.',hp:1,atk:1,sp:1.1,sz:1,pay:1,early:1,
  on(r,e){if(e.k==='tetra')return;const L=r.rgs||(r.rgs=[]);let g=L[L.length-1];if(!g||g.go||g.l.length>=K.ring.n)L.push(g={l:[],t:0,a:G.rnd()*TAU});e.rg=g;e.ri=g.l.length;g.l.push(e);e.rv=e.w0!==undefined?e.w0:e.sp;}};
-N.helix={w:6,n:'Helix Wave',c:'#9df0b4',d:'Enemies arrive one by one in a long curve.',hp:1,atk:1,sp:1.05,sz:1,pay:1,not:roads,early:1,
+N.helix={w:6,n:'Helix Wave',c:'#9df0b4',d:'Enemies arrive one by one in a long curve.',hp:1,atk:1,sp:1.05,sz:1,pay:1,early:1,
  on(r,e,s){if(e.k==='tetra')return;if(s.dir===undefined){s.dir=G.rnd()<.5?-1:1;s.a0=e.a;s.hn=0;}X.turn(e,s.a0+s.dir*K.helix.step*s.hn++);}};
 N.tetra={w:11,n:'Tetra Wave',c:'#b59cff',d:'Blocks in every shape.',hp:1,atk:1,sp:1,sz:1,pay:1,early:1,mix:[['basic',9],['tetra',6]]};
 const hash=(a,b)=>{const v=Math.sin(a*63.1+b*29.7)*43758.5453;return v-Math.floor(v);};

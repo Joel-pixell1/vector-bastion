@@ -6,7 +6,7 @@
 (function(root){
 'use strict';
 const LK=root.LK,D=LK.D,G=LK.G,OP=LK.OP,WP=LK.WP,{fx,free}=OP.x,TAU=Math.PI*2,ON=LK.ON={};
-const K=ON.K={lv:4,until:2,look:15,not:['pact','draft','voyage'],
+const K=ON.K={lv:4,until:2,look:15,
   heavy:{rate:.6,dmg:1.75,through:.6,wide:5,far:34},
   heat:{kill:.025,max:.5,hit:.5},
   near:{in:1.4,out:.85},
@@ -29,7 +29,7 @@ ON.L={
  core:{n:'Hot Core',c:'#ffb347',need:()=>!!WP.cur(),d:()=>`${WP.cur()?WP.cur().name:'Your weapon'} glows hot again and again and then hits much harder.`}
 };
 for(const k in ON.L)ON.L[k].id=k;
-ON.can=r=>!!(r&&!r.trial&&!r.over&&G.reach(K.lv,LK.IN.OPEN[1])&&!(r.op&&K.not.includes(r.op.m)));
+ON.can=r=>!!(r&&!r.trial&&!r.over&&G.reach(K.lv,LK.IN.OPEN[1]));
 const is=(r,k)=>!!(r&&r.st0&&r.st0.id===k);ON.is=is;
 const dps=r=>{const s=r.s;return s.dmg*(1+s.critC*(s.critD-1))*s.aspd;},plain=e=>!e.evt&&!e.late&&!e.T.boss&&!e.T.heavy&&!e.T.stop;
 const fresh=r=>{r.dirty=true;const h=r.hp/r.s.hp;r.s=G.stats(r);r.hp=Math.min(r.s.hp,h*r.s.hp);};

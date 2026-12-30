@@ -1,11 +1,7 @@
-/* VECTOR BASTION - beeld bij pacts.js: de keuze van een pact, en de geraamten van Solaris en Reprisal. Laden na area-events-draw.js, voor ui.js. */
+/* VECTOR BASTION - beeld bij pacts.js: de geraamten van Solaris en Reprisal. Laden na area-events-draw.js, voor ui.js. */
 (() => {
   'use strict';
-  const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, { G, OP, PC, BT } = LK, { poly, path, line, fill } = BT.d, INK = '#0a0f17', I = n => LKUI.icon(n);
-  /* ---------- KEUZE ---------- zelfde plek en vorm als de route van Expedition */
-  let seen = '';
-  { const f = LKUI.routeHTML; LKUI.routeHTML = r => { const p = r.op && r.op.m === 'pact' && !r.trial && r.op.pc; if (!p) return f(r); if (!p.off) return ''; const key = r.id + '.' + p.s, fresh = seen !== key; seen = key;
-    return `<div class="perks route pact${fresh ? ' new' : ''}"><header><h3>Accept a pact?</h3><button class="btn" data-act="route" data-v="-1">No pact</button></header><div data-n="3">${p.off.map((id, i) => { const q = PC.L[id], n = p.l[id] || 0; return `<button class="perk" data-act="route" data-v="${i}"><b>${q.n}${n ? ` <i>${n} active</i>` : ''}</b><span>${q.bad}</span><em>${q.good}</em></button>`; }).join('')}</div></div>`; }; }
+  const TAU = Math.PI * 2, C = Math.cos, S = Math.sin, { G, OP, PC, BT } = LK, { poly, path, line, fill } = BT.d, INK = '#0a0f17';
   /* ---------- TORENS ---------- */
   const st = { a: -TAU / 4, t: 0 }, plate = (g, l, c, w) => { path(g, l); g.closePath(); fill(g, INK, 1); line(g, c, w, 1); };
   const FRAME = {

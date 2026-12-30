@@ -63,7 +63,7 @@ function spawn(r,k,a,d,hpM){
   e.x=e.c*e.d;e.y=e.s*e.d;r.e.push(e);return e;
 }
 /* coins gaan in hele munten; de rest blijft staan tot er weer een hele is. Kills en golven sparen apart, zodat het getal bij een kill klopt */
-function coin(r,c,kill){const S=G.S,M=r.s.M,k=kill?'cfK':'cfW';if(r.wave>r.best0)c*=1+M.xRecord;else if(M.xGamble)c*=.75;c+=r[k]||0;const p=Math.floor(c+1e-9);r[k]=Math.max(0,c-p);r.coins+=p;S.coins+=p;S.cyc.coins+=p;S.st.coins+=p;if(p&&!r.trial){r.cq=(r.cq||0)+p;G.misAdd('coins',p);}return p;}   /* cq = al meegeteld voor quests */
+function coin(r,c,kill){const S=G.S,M=r.s.M,k=kill?'cfK':'cfW';if(G.pace)c*=G.pace();if(r.wave>r.best0)c*=1+M.xRecord;else if(M.xGamble)c*=.75;c+=r[k]||0;const p=Math.floor(c+1e-9);r[k]=Math.max(0,c-p);r.coins+=p;S.coins+=p;S.cyc.coins+=p;S.st.coins+=p;if(p&&!r.trial){r.cq=(r.cq||0)+p;G.misAdd('coins',p);}return p;}   /* cq = al meegeteld voor quests */
 
 /* ---------- schade ---------- */
 function hurt(r,e,dmg,src,crit){

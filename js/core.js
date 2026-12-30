@@ -274,7 +274,7 @@ G.nodeCost=function(tk,id){const n=D.TREES[tk].by[id],L=G.S.tree[tk][id]||0;retu
 G.nodeOpen=function(tk,id){const n=D.TREES[tk].by[id],o=G.S.tree[tk];if(n.k){let c=0;for(const m of D.TREES[tk].nodes)if(m.k===n.k&&m.id!==id&&o[m.id])c++;if(c>=(tk==='nova'&&G.M.xSecond?2:1))return false;}return !n.par.length||(n.all?n.par.every(p=>o[p]>0):n.par.some(p=>o[p]>0));};
 G.buyNode=function(tk,id,want){const S=G.S,cur=D.PRES[tk].cur,n=D.TREES[tk].by[id];if(!G.nodeOpen(tk,id))return 0;let k=0;const lim=want==='max'?1000:want||1;while(k<lim&&(S.tree[tk][id]||0)<n.max){const c=G.nodeCost(tk,id);if(S[cur]<c)break;S[cur]-=c;S.tree[tk][id]=(S.tree[tk][id]||0)+1;k++;}if(k)G.recalc();return k;};
 G.treeSpent=function(tk){let s=0;const o=G.S.tree[tk];for(const id in o){const n=D.TREES[tk].by[id];for(let i=0;i<o[id];i++)s+=Math.ceil(n.c*Math.pow(n.g,i));}return s;};
-G.respec=function(tk){const S=G.S;S[D.PRES[tk].cur]+=G.treeSpent(tk);S.tree[tk]={};S.eq=S.eq.slice();G.recalc();S.eq.length=Math.min(S.eq.length,G.cardSlots());G.endRun(false,true);G.recalc();S.tier=G.fitTier();};
+G.respec=function(tk){const S=G.S;S[D.PRES[tk].cur]+=G.treeSpent(tk);S.tree[tk]={};S.eq=S.eq.slice();G.recalc();S.eq.length=Math.min(S.eq.length,G.cardSlots());G.endRun(false,true);G.recalc();S.tp=0;S.tier=G.fitTier();};
 
 /* ---------- prestige ---------- */
 G.gain=function(tk){const S=G.S,M=G.M;return Math.floor(tk==='nova'?D.dustFor(S.cyc.coins)*M.dust+(!S.st.novas&&S.cyc.coins>=D.DUST0?D.FIRST_AP:0):tk==='sing'?D.darkFor(S.cyc.dust)*M.dark+(!S.st.sings&&S.cyc.dust>=D.DARK0?D.FIRST_TP:0):D.eonFor(S.cyc.dark)*M.eon+(!S.st.eters&&S.cyc.dark>=D.EON0?D.FIRST_OP:0));};
@@ -288,23 +288,25 @@ G.prestige=function(tk){
   else{S.dust=0;S.tree.nova={};S.cyc.dust=0;S.cyc.tDust=0;
     if(tk==='sing'){S.dark+=g;S.cyc.dark+=g;S.st.sings++;}
     else{S.dark=0;S.tree.sing={};S.cyc.dark=0;S.cyc.tDark=0;S.eons+=g;S.st.eters++;}}
-  G.recalc();S.eq.length=Math.min(S.eq.length,G.cardSlots());G.recalc();S.tier=G.fitTier();
+  G.recalc();S.eq.length=Math.min(S.eq.length,G.cardSlots());G.recalc();S.tp=0;S.tier=G.fitTier();
   G.checkGoals();G.emit('prestige',{tk,g});return g;
 };
 
 /* ---------- tier ----------
-   De speler kiest geen tier. Doel gehaald: het volgende gevecht is een tier hoger. Te zwaar: een stap terug, zodat niemand vastloopt. */
+   Vanzelf: doel gehaald = het volgende gevecht een tier hoger, te zwaar = een stap terug.
+   Kiest de speler zelf een tier, dan blijft het die: S.tp = 1 een lagere, 2 de hoogste (die gaat nog wel omhoog als het doel gehaald is). */
+G.pickTier=t=>{const S=G.S;t=Math.floor(t);if(!(t>=1&&t<=S.maxTier))return false;S.tier=t;S.tp=t<S.maxTier?1:2;return true;};
 G.fitTier=function(){const S=G.S,s=G.stats(null),w=15;let t=S.maxTier;
   while(t>1&&(D.waveHp(w)*D.tierHp(t)*s.M.eHp>s.dmg*Math.max(1,s.critC*s.critD)*6||D.waveAtk(w)*D.tierAtk(t)*s.M.eAtk*(1-s.defP)-s.defA>s.hp*.5))t--;return t;};
-G.moveTier=function(r){const S=G.S;if(r.trial||LK.OP&&LK.OP.own(r)||r.tier!==S.tier)return;
-  if(r.wave>=D.tierNeed(r.tier+1))S.tier=Math.min(S.maxTier,r.tier+1);
-  else if(r.hp<=0&&r.tier>1&&r.wave-r.sw0<15)S.tier=Math.min(r.tier-1,G.fitTier());};
+G.moveTier=function(r){const S=G.S;if(r.trial||r.tier!==S.tier)return;
+  if(S.tp!==1&&r.wave>=D.tierNeed(r.tier+1)){S.tier=Math.min(S.maxTier,r.tier+1);S.tp=0;}
+  else if(!S.tp&&r.hp<=0&&r.tier>1&&r.wave-r.sw0<15)S.tier=Math.min(r.tier-1,G.fitTier());};
 
 /* ---------- mijlpalen, prestaties, missies ---------- */
 G.mileRew=(t,i)=>({gems:5+2*i+Math.floor(t*1.5),stones:i<2?0:1+Math.floor(i*.7+t*.5)});
 G.onWave=function(run,w){
   const S=G.S;S.st.waves++;G.misAdd('waves',1);{const x=D.XP.wave(run.tier);run.xpB=(run.xpB||0)+x;G.addXp(x);}
-  if(run.trial||LK.OP&&LK.OP.own(run)){return;}   /* een andere modus heeft een eigen record: operations.js */
+  if(run.trial)return;
   const t=run.tier;if(w>(S.best[t]||0)){S.best[t]=w;if(!S.cyc.rec){S.cyc.rec=1;if(G.M.xRecDust)G.recalc();}}
   if(w>S.st.bestWave)S.st.bestWave=w;
   let m=S.mile[t]||0;while(G.has('quests')&&w>=D.mileW(m)){const r=G.mileRew(t,m);S.gems+=r.gems;r.stones=G.addCells(r.stones);m++;S.mile[t]=m;G.addXp(G.xpPart(D.XP.mile));G.emit('mile',{t,w:D.mileW(m-1),r});G.recalc();}

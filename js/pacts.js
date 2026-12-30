@@ -1,39 +1,8 @@
-/* VECTOR BASTION - de modus Pact en twee speciale torens: Solaris en Reprisal. Laden na area-events.js. Alleen regels; beeld in pacts-draw.js.
-   Pact: aan het begin en na elke boss krijg je drie afspraken aangeboden: iets wordt zwaarder, iets anders levert meer op, tot het einde van het gevecht. Je mag er een nemen, of geen.
-   Niets kiezen = geen pact; het aanbod vervalt na een paar waves. Stand: r.op.pc = {l: {id: aantal}, off: drie ids of 0, s: het hoeveelste aanbod}. */
+/* VECTOR BASTION - twee speciale torens: Solaris en Reprisal. Laden na area-events.js. Alleen regels; beeld in pacts-draw.js. */
 (function(root){
 'use strict';
-const LK=root.LK,G=LK.G,OP=LK.OP,WK=LK.WK,FM=OP.FM,{fx,adiff}=OP.x,PC=LK.PC={};
-/* ---------- PACT ---------- c = maal per pact (telt door), g = erbij per pact (telt op) */
-const K=PC.K={every:10,stay:6,week:2974};
-OP.M.pact={id:'pact',n:'Pact',lv:31,c:'#ff9d6b',i:'c_transfer',wk:K.week,d:'After every boss you may accept one of three pacts. Each makes the battle harder and pays you for it, until the battle ends.',s:'Risk for reward',coin:.75};
-PC.L={
- armor:{n:'Thick Armor',bad:'Enemies have 25% more health',good:'+10% coins',c:{eHp:1.25},g:{coins:.1}},
- fangs:{n:'Sharp Edges',bad:'Enemies hit 40% harder',good:'+8% coins',c:{eAtk:1.4},g:{coins:.08}},
- haste:{n:'Open Road',bad:'Enemies move 12% faster',good:'+8% coins',c:{eSpd:1.12},g:{coins:.08}},
- glass:{n:'Thin Walls',bad:'You have 20% less health',good:'+12% damage',c:{hp:.8},g:{dmg:.12}},
- focus:{n:'Close Quarters',bad:'You have 6% less range',good:'+12% attack speed',c:{range:.94},g:{aspd:.12}},
- tax:{n:'War Tax',bad:'You earn 20% less cash',good:'+6% coins',c:{cash:.8},g:{coins:.06}},
- blunt:{n:'Heavy Rounds',bad:'You fire 10% slower',good:'+22% damage',c:{aspd:.9},g:{dmg:.22}},
- horde:{n:'Blood Price',bad:'Enemies have 15% more health and hit 20% harder',good:'+30% cash',c:{eHp:1.15,eAtk:1.2},g:{cash:.3}}
-};
-const on=r=>!!(r&&r.op&&r.op.m==='pact'&&!r.trial),fresh=()=>({l:{},off:0,s:-1});
-PC.count=r=>on(r)&&r.op.pc?Object.values(r.op.pc.l).reduce((a,b)=>a+b,0):0;
-{const f=G.mods;G.mods=function(run){const M=f(run);if(on(run)&&run.op.pc){const g={};for(const id in run.op.pc.l){const n=run.op.pc.l[id],p=PC.L[id];for(const k in p.c)M[k]*=Math.pow(p.c[k],n);for(const k in p.g)g[k]=(g[k]||0)+p.g[k]*n;}for(const k in g)M[k]*=1+g[k];}return M;};}
-{const f=OP.routeSig;OP.routeSig=r=>on(r)?'p'+(r.op.pc&&r.op.pc.off?r.op.pc.off.join():''):f(r);}
-/* i = 0 tot 2, of -1 voor geen */
-{const f=OP.route;OP.route=(r,i)=>{if(!on(r))return f(r,i);const p=r.op.pc;if(!p||!p.off||i!==-1&&!p.off[i])return false;if(i>=0){const id=p.off[i];p.l[id]=(p.l[id]||0)+1;const h=r.hp/r.s.hp;r.dirty=true;r.s=G.stats(r);r.hp=Math.min(r.s.hp,h*r.s.hp);G.emit('pact',{id,n:p.l[id]});}p.off=0;return true;};}
-function offer(r){const l=Object.keys(PC.L),o=[];while(o.length<3)o.push(l.splice(Math.floor(G.rnd()*l.length),1)[0]);
-  /* altijd minstens een die coins geeft */
-  if(!o.some(k=>PC.L[k].g.coins)){const c=l.filter(k=>PC.L[k].g.coins);o[Math.floor(G.rnd()*3)]=c[Math.floor(G.rnd()*c.length)];}
-  return o;}
-{const f=G.step;G.step=function(r,dt){f(r,dt);if(!on(r)||r.over||G.run!==r)return;const p=r.op.pc||(r.op.pc=fresh()),w=r.wave-1,s=Math.floor(w/K.every);if(s>p.s){p.s=s;p.off=offer(r);}else if(p.off&&w%K.every>=K.stay)p.off=0;};}
-/* opslag: samen met de stand van de toren */
-{const f=OP.keep;OP.keep=r=>{const o=f(r);return on(r)&&r.op.pc?{...o,pc:r.op.pc}:o;};}
-{const f=OP.back;OP.back=(r,x)=>{f(r,x);const v=x.pc;if(!on(r)||!v||typeof v!=='object')return;const p=r.op.pc=fresh();p.s=Math.max(-1,v.s|0);for(const id in PC.L){const n=Math.floor(+(v.l||{})[id]);if(n>0)p.l[id]=Math.min(n,999);}if(Array.isArray(v.off)&&v.off.length===3&&v.off.every(k=>PC.L[k]))p.off=v.off.slice();r.dirty=true;};}
-/* de operatie van een week die al bezig is, mag door iets nieuws niet veranderen */
-{const f=WK.of;WK.of=w=>{const hid=[];for(const k of ['M','T','A'])for(const id in OP[k])if(OP[k][id].wk>w)hid.push([k,id,OP[k][id]]);if(!hid.length)return f(w);for(const [k,id] of hid)delete OP[k][id];try{return f(w);}finally{for(const [k,id,q] of hid)OP[k][id]=q;}};}
-
+const LK=root.LK,G=LK.G,OP=LK.OP,FM=OP.FM,{fx,adiff}=OP.x,PC=LK.PC={};
+const K=PC.K={week:2974};
 /* ---------- TORENS ---------- */
 const T=PC.T={
  solaris:{gun:.65,tick:.25,part:.62,max:2.2,up:5,keep:.4,split:.5,line:.45,w:2.6},   /* part = schade van de straal bij het begin, max = maal op volle hitte, up = seconden tot heet */

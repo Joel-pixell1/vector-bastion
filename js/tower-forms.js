@@ -21,8 +21,8 @@ const st=()=>G.S.op.f&&typeof G.S.op.f==='object'?G.S.op.f:(G.S.op.f={});
 OP.formOpen=(t,i)=>!i||!!OP.FORM[t]&&!!OP.FORM[t][i-1]&&OP.open('t',t)&&OP.marks('t',t)>=K.marks[i-1];
 OP.form=t=>{const i=st()[t]|0;return OP.formOpen(t,i)?i:0;};
 OP.setForm=(t,i)=>{if(!OP.formOpen(t,i))return false;st()[t]=i;return true;};
-{const f=OP.pick;OP.pick=()=>{const o=f(),i=o.u?0:OP.form(o.t);return i?{...o,f:i}:o;};}
-{const f=OP.title;OP.title=r=>{const s=f(r),o=r.op;return o&&o.f&&OP.FORM[o.t]&&!o.u?s.replace(OP.T[o.t].n,OP.T[o.t].n+' '+OP.FORM[o.t][o.f-1].n):s;};}
+{const f=OP.pick;OP.pick=()=>{const o=f(),i=OP.form(o.t);return i?{...o,f:i}:o;};}
+{const f=OP.title;OP.title=r=>{const s=f(r),o=r.op;return o&&o.f&&OP.FORM[o.t]?s.replace(OP.T[o.t].n,OP.T[o.t].n+' '+OP.FORM[o.t][o.f-1].n):s;};}
 const dps=s=>s.dmg*(1+s.critC*(s.critD-1))*s.aspd,ok=(r,e)=>!e.dead&&!(e.gh>0)&&!(e.po>0)&&e.d<=r.s.range;
 const all=(r,R,d,c,f)=>{let n=0;for(const e of r.e.slice())if(ok(r,e)&&e.d<=R){n++;G.hurt(r,e,d,'twr');if(f&&!e.dead)f(e);}if(n)fx({k:'form',r:R,c});return n;};
 const STEP={

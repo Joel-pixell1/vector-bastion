@@ -15,7 +15,7 @@ const K=VO.K={p:.12,burn:.03,every:.5,spd:.3,atk:1.35,
   blow:{at:.74,t:5,n:3,shots:3,cap:.02},
   boss:{first:20,step:30,at:.56,near:.36,late:30,rest:3,rows:3,fan:5,cap:.011,heat:6,need:.05,open:4,waves:3,ring:8,ringCap:.009}};
 /* burn = deel van het leven per seconde; spd en atk = wat een hete vijand erbij krijgt; heat, need en open van de boss = seconden tot de uitbarsting, het deel van zijn leven dat hem dooft en hoe lang hij dan stilstaat */
-OP.A.volcano={id:'volcano',n:'Volcano',lv:19,c:'#ff8f66',wk:LK.PC.K.week+1,d:'Lava breaks through the floor. It burns the enemies on it, but they come off faster and hit harder.',s:'Lava floor',coin:1,foe:'furnace',mod:{eHp:1.1}};
+OP.A.volcano={id:'volcano',n:'Volcano',lv:19,c:'#ff8f66',d:'Lava breaks through the floor. It burns the enemies on it, but they come off faster and hit harder.',s:'Lava floor',coin:1,foe:'furnace',mod:{eHp:1.1}};
 HX.on.volcano=1;
 const N=VO.N={
  strider:{n:'Strider',w0:5,hp:1.3,atk:1.2,spd:8,size:2.4,col:'#ffb45c',max:3,d:'Leaves lava behind wherever it walks.'},
