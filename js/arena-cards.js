@@ -31,6 +31,21 @@ R('xTide','dmg','Every 30s, a wave pushes enemies back and deals {v}x damage','t
 R('xWell','dmg','Enemies within 15 m lose {v}% of their health every second','v van het leven dat over is, per seconde',{p:1,cap:.35});
 R('xShadow','dmg','Every 3rd kill hits the next enemy with {v}% of its health','elke derde kill: v*max van de gedode vijand op de dichtstbijzijnde',{p:1});
 R('xVoid','dmg','Every 40s, every enemy in range loses {v}% of its health','tik: elke 40 s v*max eraf',{p:1,cap:.7});
+R('xHammer','dmg','Every 9s, a hammer hits the nearest enemy and those around it for {v}x damage','tik: elke 9 s v*schade binnen 9 m van de dichtstbijzijnde');
+R('xTemper','defP','Your tower takes {v}% less damage while it is below half Health','defP zwaarder onder 50%',{p:1,cap:.6});
+R('xForge','dmg','+{v}% damage for every wave you survive with it, up to 40 waves','maal 1 + v per wave sinds het begin',{p:1});
+R('xRipple','dmg','Every 8th kill sends a ripple through your range for {v}x damage','elke achtste kill: v*schade op alles in bereik');
+R('xReply','dmg','When your tower is hit, it answers the nearest enemy with {v}x damage','na een klap, hoogstens elke 1,2 s: v*schade op de dichtstbijzijnde');
+R('xImage','dmg','Every 14s, a mirror image fires 8 shots for {v}x damage each','tik: elke 14 s acht schoten van v*schade');
+R('xCount','dmg','Every 10s, marks the strongest enemy. After 4s it takes {v}x damage','tik: elke 10 s, na 4 s v*schade');
+R('xTimeUp','dmg','Enemies in range for over 8s lose {v}x damage per second','v*schade per seconde na 8 s in bereik');
+R('xLoop','dmg','Every 15s, repeats {v}% of the damage of the last 3 seconds','tik: elke 15 s v van het verlies van de laatste 3 s',{p:1,cap:1.5});
+R('xThorns','dmg','Enemies within 13 m take {v}x damage per second','v*schade per seconde binnen 13 m');
+R('xRoots','dmg','Every 10s, roots the 3 nearest enemies for {v}s','tik: elke 10 s drie vijanden v seconden stil',{cap:5});
+R('xBloom','regen','Every 20th kill repairs {v}% of Health','elke twintigste kill: v*maxHp erbij',{p:1,cap:.4});
+R('xStar','dmg','Every 7s, a star falls on a random enemy for {v}x damage','tik: elke 7 s v*schade op een willekeurige vijand');
+R('xLong','dmg','+{v}% damage to enemies in the outer half of your range','maal 1 + v boven 50% van het bereik',{p:1});
+R('xShower','dmg','Every 28s, 12 meteors fall for {v}x damage each','tik: elke 28 s twaalf inslagen van v*schade binnen 8 m');
 const C=(id,n,r,ar,k,v,s,d)=>({id,n,r,ar,e:{[k]:v},s:{[k]:s},d,extra:1});
 for(const c of [
  C('c_icicle','Icicle',0,2,'xIcicle',5,3,'The tower throws it by itself. Damage and Attack Speed make it stronger.'),
@@ -59,7 +74,22 @@ for(const c of [
  C('c_tide','Tidal Wave',2,9,'xTide',14,9,'Pushes enemies back 12 m. Bosses take the damage but stay where they are.'),
  C('c_well','Gravity Well',1,10,'xWell',.06,.025,'Counts the health an enemy has left. Bosses lose a tenth of that.'),
  C('c_shadow','Second Shadow',2,10,'xShadow',.25,.08,'Hits the enemy closest to the destroyed one.'),
- C('c_collapse','Collapse',3,10,'xVoid',.3,.05,'Bosses lose a tenth of that.')
+ C('c_collapse','Collapse',3,10,'xVoid',.3,.05,'Bosses lose a tenth of that.'),
+ C('c_hammer','Hammer Fall',0,11,'xHammer',5,3,'The blow is 9 m wide on each side.'),
+ C('c_temper','Tempered Steel',1,11,'xTemper',.12,.05,'Works on top of Defense Percent, only while Health is below 50%.'),
+ C('c_forge','Forged',2,11,'xForge',.01,.004,'Counts from the start of every battle.'),
+ C('c_ripple','Ripple Effect',0,12,'xRipple',2.5,1.5,'Reaches every enemy in range.'),
+ C('c_reply','Reflection',1,12,'xReply',4,2.5,'At most once every 1.2 seconds.'),
+ C('c_image','Mirror Image',3,12,'xImage',5,3.2,'The shots pick random enemies in range.'),
+ C('c_count','Countdown',0,13,'xCount',10,6,'The mark shows how much time is left.'),
+ C('c_over','Overtime',1,13,'xTimeUp',1.2,.7,'Works well on bosses, which stay the longest.'),
+ C('c_loop','Time Loop',2,13,'xLoop',.35,.13,'Counts all damage, whatever dealt it.'),
+ C('c_thorns','Thorn Ring',0,14,'xThorns',1.4,.9,'The dotted ring shows how far it reaches.'),
+ C('c_roots','Rooted',1,14,'xRoots',1.5,.5,'Bosses and heavy enemies can not be rooted.'),
+ C('c_bloom','In Bloom',2,14,'xBloom',.06,.02,'Swarmlings do not count.'),
+ C('c_fallstar','Shooting Star',0,15,'xStar',7,4,'The star never misses.'),
+ C('c_farshot','Long Shot',1,15,'xLong',.12,.07,'Counts for every source of damage except burning and other damage over time.'),
+ C('c_shower','Meteor Shower',3,15,'xShower',4,2.6,'Each meteor hits everything within 8 m.')
 ]){if(D.CARD[c.id])throw new Error('dubbele kaart '+c.id);D.CARDS.push(c);D.CARD[c.id]=c;}
 return D;
 }

@@ -19,6 +19,11 @@ AN.cards=t=>D.CARDS.filter(c=>c.ar===t);
 /* de boss van een gebied staat ook op de doelwave van zijn arena (glacier.js, volcano.js) */
 AN.gate=w=>{const r=G.run;return !!r&&!r.trial&&w%50!==0&&w===AN.need(r.tier);};
 
+/* ---------- MOEILIJKHEID ---------- bovenop de gewone groei per tier: meer leven en hardere klappen vanaf arena 2, een sprong bij 11 */
+AN.HARD={hp:.7,atk:.25,hpMax:7,atkMax:3.5,far:1.5};
+AN.hard=t=>{const h=AN.HARD,n=Math.max(0,t-1),k=t>10?h.far:1;return {hp:Math.min(h.hpMax,1+h.hp*n)*k,atk:Math.min(h.atkMax,1+h.atk*n)*(t>10?1.2:1)};};
+{const f=G.mods;G.mods=function(run,...a){const M=f(run,...a);if(run&&!run.trial&&run.tier>1&&!AN.flat){const h=AN.hard(run.tier);M.eHp*=h.hp;M.eAtk*=h.atk;}return M;};}
+
 /* ---------- KEUZE ---------- het gebied hoort bij de arena en is geen losse keuze meer */
 {const f=OP.pick;OP.pick=r=>{const o=f();if(!AN.free)o.a=AN.area(r&&r.tier||G.S.tier);return o;};}     /* AN.free: alleen in de tests */
 {const f=OP.open;OP.open=(k,id)=>{if(k!=='a')return f(k,id);if(AN.free)return !!OP.A[id];if(id===OP.DEF.a)return true;for(let t=1;t<=AN.top();t++)if(AN.area(t)===id)return true;return false;};}
@@ -32,7 +37,7 @@ AN.win=t=>{const S=G.S;if(t<S.maxTier)return;while(S.maxTier<=t){S.maxTier++;AN.
 
 /* ---------- ARENA PACK ---------- een keer per arena: een nieuwe kaart van die arena en vier gewone, waarvan een Rare of beter */
 AN.pay=(S=G.S)=>{if(!Array.isArray(S.arg))S.arg=[];if(!Array.isArray(S.arp))S.arp=[];for(let t=2;t<=S.maxTier;t++)if(AN.cards(t).length&&!S.arg.includes(t)){S.arg.push(t);S.arp.push(t);}};
-{const f=G.fresh;G.fresh=()=>{const S=f();S.arx=0;S.arg=[];S.arp=[];return S;};}
+{const f=G.fresh;G.fresh=()=>{const S=f();S.arx=0;S.arb=[];S.arg=[];S.arp=[];return S;};}
 {const f=G.parse;G.parse=s=>{const S=f(s),o=JSON.parse(s);if(o.arx===undefined)S.arx=S.lv>=19?3:S.lv>=14||S.lv0>=21?2:0;AN.pay(S);return S;};}
 AN.openPack=()=>{const S=G.S;if(!S.arp.length||!G.has('cards'))return null;const t=S.arp.shift(),W=[6,3,1.5,.5];let l=AN.cards(t).filter(c=>!S.cards[c.id]);if(!l.length)l=AN.cards(t).filter(c=>!G.cardMax(c));
   const out=[];if(l.length){let x=G.rnd()*l.reduce((n,c)=>n+W[c.r],0),k=l[0];for(const c of l){k=c;if((x-=W[c.r])<0)break;}

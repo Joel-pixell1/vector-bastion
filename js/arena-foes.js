@@ -6,7 +6,7 @@
 (function(root){
 'use strict';
 const LK=root.LK,D=LK.D,G=LK.G,BT=LK.BT,OP=LK.OP,AN=LK.AN,X=BT.x,TAU=Math.PI*2,{DO,fan,shot}=BT.BX,{fx,free}=OP.x;
-const K=AN.B={p:.13,first:20,step:30,at:.56,near:.36,late:30,rest:2.6,tell:1.1,cap:.011,ring:.009,open:3.5,need:.05,kids:14};
+const K=AN.B={p:.13,first:20,step:30,at:.56,near:.36,late:30,rest:2.1,tell:1,tough:2,cap:.011,ring:.009,open:3.5,need:.05,kids:14};
 const HOME={},TINY={};
 AN.kid=(r,k,a,d,hpM)=>{const e=X.add(r,r.bt,k,a,d,hpM);if(e){e.cp=1;e.st=0;e.q=0;e.T=TINY[k]||(TINY[k]={...D.EN[k],cash:0,coin:0});}return e;};
 AN.base=e=>e.w0!==undefined?e.w0:e.sp;
@@ -42,7 +42,7 @@ AN.ART={
 /* onder water: niet te raken, komt ergens anders boven met een krans */
  dive:{start(r,e){e.gh=1;fx({k:'arsink',x:e.x,y:e.y,c:e.bs.c});},step(r,e,s,u){X.speed(e,0);e.gh=1;if(s.w<1.8)return;stop(e,s);X.turn(e,e.a+(G.rnd()<.5?-1:1)*(1+G.rnd()*1.6));fx({k:'arsink',x:e.x,y:e.y,c:e.bs.c,up:1});AN.ring(r,e,12);}}
 };
-function act(r,e,dt,b){const B=e.bs,R=r.s.range,s=e.ab||(e.ab={t:0,q:2,n:0,m:0}),u=dt*(e.sl>0?.7:1);
+function act(r,e,dt,b){const B=e.bs,R=r.s.range,s=e.ab||(e.hp*=K.tough,e.max*=K.tough,e.ab={t:0,q:2,n:0,m:0}),u=dt*(e.sl>0?.7:1);
   e.cd=9;e.st=0;B.hold=0;s.t+=dt;
   if(e.ph<2&&e.hp<=e.max*[.66,.33][e.ph]){e.ph++;X.fx({k:'phase',x:e.x,y:e.y,c:B.c});}
   if(s.m){s.w+=u;AN.ART[s.m].step(r,e,s,u,b);return;}

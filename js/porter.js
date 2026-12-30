@@ -9,7 +9,7 @@ const K=PO.K={w:46,share:.5,from:3,to:6,p:.12,R:.76,corners:4,step:Math.PI/3,v:1
 D.EN.porter={sides:6,no:1,nw:1,cap:.1,early:1,n:'Porter',hp:1.5,atk:.5,spd:10,size:2.7,col:'#e6e1d2',w:K.w,cash:3,coin:3,d:'Brings armor to the next boss. Destroy it before it gets away.'};
 LK.AA.solo.add('porter');
 {const f=BT.early;BT.early=(r,w)=>{const m=w%10,t=Math.floor(w/10);
-  if(r.trial||w<K.w||m<K.from||m>K.to||(t+1)%5===0||r.ptd===t||r.pt||r.sv&&r.sv.k||LK.IN&&!LK.IN.ok('porter')||G.rnd()>=K.p)return f(r,w);
+  if(r.trial||w<K.w||m<K.from||m>K.to||(t+1)%5===0||r.ptd===t||r.pt||r.sv&&r.sv.k||LK.IN&&!LK.IN.ok('porter')||G.rnd()>=K.p||LK.SO&&LK.SO.busy(r))return f(r,w);
   r.ptd=t;const first=!(G.S.foe&&'porter' in G.S.foe);if(!first&&G.rnd()>=K.share)return f(r,w);
   const e=X.add(r,r.bt,'porter',G.rnd()*Math.PI*2,X.born(r),1);if(e){e.bo=1;e.bt=1;e.st=0;e.q=0;e.elc=1;}return f(r,w);};}      /* hij komt er als extra bij */
 X.ACT.porter=(r,e,dt)=>{const c=K,R=r.s.range*c.R,u=dt*(e.sl>0?.6:1);e.cd=9;

@@ -6,7 +6,7 @@ const LK=root.LK,D=LK.D,G=LK.G,OP=LK.OP,Q=D.QK;
 const add=(id,f,n,o)=>{if(!Q[id])Q[id]={n,b:0,nw:1,f,...o};};
 /* bijzondere vijanden, ook die van Glacier en Volcano. Tellen doet G.onKill in quests-extra.js */
 const MANY={strongbox:'Strongboxes',kindred:'Kindred'};
-for(const k of ['hopper','buckler','kindred','smuggler','snare','pacer','crusher','racer','strongbox','scavenger','sweeper','splicer','weaver','stack','tetra','porter','surveyor','strafer','fractal','siphon','convoy','gyre','longshot','marshal','reflector','tether','detonator','borer','shroud','revenant','keystone','nullifier','gatekeeper','juggernaut','skater','hailstone','frostcaller','strider','furnace','delver','eruptor']){
+for(const k of ['hopper','buckler','kindred','smuggler','snare','pacer','crusher','racer','strongbox','scavenger','sweeper','splicer','weaver','stack','tetra','porter','surveyor','trickster','liquidator','drover','strafer','fractal','siphon','convoy','gyre','longshot','marshal','reflector','tether','detonator','borer','shroud','revenant','keystone','nullifier','gatekeeper','juggernaut','skater','hailstone','frostcaller','strider','furnace','delver','eruptor']){
   const T=D.EN[k];if(T)add('n_'+k,'enemy','Destroy {0} '+(MANY[k]||T.n+'s'),{one:'Destroy 1 '+T.n});}
 /* diep in een gevecht: alleen de grenzen die bij je record passen */
 const DEEP=[20,30,50,75,100,150,200,300,400,500,700,1000,1500,2000],fits=(S,d)=>d<=S.st.bestWave*.8&&d>=S.st.bestWave*.35;

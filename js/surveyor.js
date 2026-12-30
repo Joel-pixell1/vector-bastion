@@ -9,7 +9,7 @@ const K=SU.K={w:125,share:.4,p:.1,R:.8,v:11,place:1.3,wait:1,n:8,out:1.15};     
 D.EN.surveyor={sides:3,no:1,nw:1,cap:.1,early:1,n:'Surveyor',hp:1.8,atk:.5,spd:11,size:2.6,col:'#6be0ff',w:K.w,cash:3,coin:3,d:'Marks three spots around your tower, then calls a swarm to each one. Destroy it before the third mark.'};
 LK.AA.solo.add('surveyor');
 {const f=BT.early;BT.early=(r,w)=>{const m=w%10,t=Math.floor(w/10);
-  if(r.trial||w<K.w||m<1||m>7||r.syd===t||r.syv||r.sv&&r.sv.k||LK.IN&&!LK.IN.ok('surveyor')||G.rnd()>=K.p||r.e.some(e=>e.k==='porter'&&!e.dead))return f(r,w);
+  if(r.trial||w<K.w||m<1||m>7||r.syd===t||r.syv||r.sv&&r.sv.k||LK.IN&&!LK.IN.ok('surveyor')||G.rnd()>=K.p||r.e.some(e=>e.k==='porter'&&!e.dead)||LK.SO&&LK.SO.busy(r))return f(r,w);
   r.syd=t;const first=!(G.S.foe&&'surveyor' in G.S.foe);if(!first&&G.rnd()>=K.share)return f(r,w);
   const e=X.add(r,r.bt,'surveyor',G.rnd()*Math.PI*2,X.born(r),1);if(e){e.bo=1;e.bt=1;e.st=0;e.q=0;e.elc=1;}return f(r,w);};}
 X.ACT.surveyor=(r,e,dt)=>{const R=r.s.range,u=dt*(e.sl>0?.6:1);e.cd=9;
