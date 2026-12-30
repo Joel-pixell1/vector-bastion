@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 105, t: 'Harder Challenges and rebuilt weapons', l: ['Challenges are tougher: new twists break loose during the battle and end in a Final Stand.', 'Tesla Coil, Mortar, Venom, Prism Laser and Inferno are rebuilt. Your bought steps stay.', 'Smoother on phones: flames and backgrounds are drawn much faster.'] },
     { n: 104, t: 'A small gift', l: LK.gift ? ['Two free card packs, each with a new special weapon. Open them on the title screen or the Cards screen.'] : ['A free card pack with this update.'] },
     { n: 103, t: 'New: Siege', l: ['You are the monster: send your army at enemy towers and take their power for your own (level 19).', 'Cryo Cannon rebuilt: a beam of ice leaves a frozen trail, the cold spreads and whole groups shatter.'] },
     { n: 102, t: 'New: Reactions', l: ['Two effects on the same enemy now react. Ten to discover, under Quests from level 18.', 'Battles hit harder: enemies break apart by your weapon, bosses arrive and fall in stages, and the field grows with the waves.', 'The Refractor has a sixth crystal: a new place to fill, and a tower that is symmetrical.'] },

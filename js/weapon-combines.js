@@ -3,7 +3,7 @@
    met de tegels (u.D, u.R, u.N, ...) en de skill tree van het tweede wapen. Elke gekochte knoop daarvan maakt die aanval 5% sterker (u.pw).
    Stand van de combine: w.f, verdwijnt met het gevecht. Niets hiervan wordt opgeslagen. */
 (function(){
-const WP=LK.WP,G=LK.G,TAU=Math.PI*2,{fx,hit,best,nearest,area,around,freeze,slow,patch,every,rndE,onLine,open,near,drag}=WP.lib;
+const WP=LK.WP,G=LK.G,TAU=Math.PI*2,{fx,hit,best,nearest,area,around,freeze,slow,patch,every,rndE,onLine,open,near,drag,charge}=WP.lib;
 const F=(base,met,n,col,d,x)=>{const key=WP.fuseKey(base,met);WP.FUSE[key]=Object.assign({key,base,met,n,col,d,m:1},x);};
 /* m = afstelling van de schade van de eigen aanval */
 F('drone','tesla','Storm Swarm','#b79bff','Every drone carries a coil. Their shots jump from enemy to enemy, and the core sends lightning through the whole swarm.');
@@ -16,7 +16,7 @@ F('prism','tesla','Ion Beam','#d58cff','The laser charges its target. Fully char
 F('cryo','tesla','Superconductor','#a9c4ff','Every ice surge leaves a conductor on the ground. Lightning runs through all of them and hits frozen enemies twice as hard.',{m:3});
 F('mortar','tesla','Thunder Battery','#e0c8ff','Lightning strikes where a shell lands and leaves a dome that shocks everything inside.');
 F('inferno','prism','Solar Forge','#ffb86b','A small sun circles the tower. It burns enemies near it and aims its rays at everything that is on fire.');
-F('inferno','cryo','Frostfire','#ffc9a0','A flame and an ice stream turn around the tower. Enemies touched by both explode from thermal shock.',{set:v=>{v.ring=v.ring||1;v.twin=0;}});
+F('inferno','cryo','Frostfire','#ffc9a0','A flame and an ice stream turn around the tower. Enemies touched by both explode from thermal shock.',{set:v=>{v.ring=v.ring||1;v.spin=1;v.twin=0;}});
 F('mortar','inferno','Meteor Battery','#ff9d3c','Burning meteors fall between the shells. Their molten pools flow together and grow.');
 F('cryo','prism','Aurora','#a8ffe6','Frozen enemies turn into prisms. They split the light of the core into rays that hit the enemies around them.',{m:2.4});
 F('mortar','prism','Orbital Strike','#ffb0e0','A laser from orbit comes down and follows the enemies across the field.');
@@ -66,14 +66,14 @@ F('constel','ironwood','World Tree','#b6f0a0','Branches of light shoot out of a 
 
 const S=WP.FS={},H=WP.FH={},E=WP.FE={};
 /* treffer van de combine, met de kritieke kans en kracht van het tweede wapen */
-const Z=(r,e,m)=>{const u=r.s.w2;return hit(r,e,u.D*m*u.pw*r.s.fuse.m*(r.s.fuse.lm||1),u);};WP.lib.Z=Z;
+const Z=(r,e,m)=>{const u=r.s.w2;if(u.id==='tesla')charge(r,e);return hit(r,e,u.D*m*u.pw*r.s.fuse.m*(r.s.fuse.lm||1),u);};WP.lib.Z=Z;
 const live=(r,R)=>r.e.filter(e=>open(e)&&e.d<=(R||r.s.range));
 const dense=(r,R,q)=>best(r,R,e=>{let n=0;for(const o of r.e)if((o.x-e.x)**2+(o.y-e.y)**2<q*q)n++;return n-e.d*.01;});
 const tick=(f,k,s,dt)=>{f[k]=(f[k]||0)-dt;if(f[k]>0)return false;f[k]=Math.max(0,f[k]+s);return true;};
 const seg=(k,p,l,cap)=>fx({k,p,l,cap,s:G.rnd()*99});
 
 /* ---------- DRONE SWARM ---------- */
-H['drone+tesla']=(r,e,d,q)=>{const u=r.s.w2,seen=new Set([e.id]),p=[q.x,q.y,e.x,e.y];let c=e;for(let i=0;i<u.N;i++){const n=around(r,c.x,c.y,u.J*.7,1,o=>seen.has(o.id))[0];if(!n)break;seen.add(n.id);p.push(c.x,c.y,n.x,n.y);if(u.static)slow(r,n,2);hit(r,n,d*.5*u.pw*r.s.fuse.m*(r.s.fuse.lm||1));c=n;}seg('arc',p,.16,14);};
+H['drone+tesla']=(r,e,d,q)=>{const u=r.s.w2,seen=new Set([e.id]),p=[q.x,q.y,e.x,e.y];let c=e;for(let i=0;i<u.N;i++){const n=around(r,c.x,c.y,u.J*.7,1,o=>seen.has(o.id))[0];if(!n)break;seen.add(n.id);p.push(c.x,c.y,n.x,n.y);charge(r,n);if(u.static)slow(r,n,2);hit(r,n,d*.5*u.pw*r.s.fuse.m*(r.s.fuse.lm||1));c=n;}seg('arc',p,.16,14);};
 /* het web: de kern jaagt een bliksem door alle drones; alles wat de draden raken krijgt schade */
 S['drone+tesla']=(r,w,u,dt)=>{w.wb=(w.wb===undefined?1:w.wb)-dt;if(w.web>0){w.web-=dt;const p=w.wp=[0,0];for(const q of w.wq)if(!q.off)p.push(q.x,q.y);if(p.length>2)p.push(p[2],p[3]);}if(w.wb>0)return;const l=w.d.filter(q=>!(q.off>0));if(!l.length||!nearest(r,r.s.range)){w.wb=0;return;}
   w.wb=u.R;w.wn=(w.wn||0)+1;w.web=.45;w.ws=G.rnd()*99;const o=w.wq=l.slice().sort((a,b)=>Math.atan2(a.y,a.x)-Math.atan2(b.y,b.x)),p=w.wp=[0,0];for(const q of o)p.push(q.x,q.y);p.push(o[0].x,o[0].y);

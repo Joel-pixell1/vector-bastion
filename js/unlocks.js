@@ -36,7 +36,7 @@ window.LKUI = window.LKUI || {};
     fieldperks: { name: 'Field Perks', icon: 'uw', what: 'Every perk choice in battle now has one extra option, with a green edge. It changes something on the battlefield.' },
     marks: { name: 'Marks', icon: 'trophy', what: 'Go deep in an area or with a special tower to earn marks. Each one makes your tower permanently stronger.' },
     trial: { name: 'Challenges', icon: 'trial', what: 'Battles with one strict rule. Win one for a permanent bonus.',
-      intro: ['Reach the target wave while the rule is active. Starting one ends your current battle.', 'Each win gives a permanent bonus and makes that challenge harder.'] },
+      intro: ['Reach the target wave while the rule is active. Starting one ends your current battle.', 'Each win gives a permanent bonus and gems. Higher levels add twists and end in a Final Stand.'] },
     // not tied to a level
     perks: { name: 'Perks', icon: 'blessing', what: 'A bonus that you choose during a battle. It lasts until that battle ends.',
       intro: ['Choose one perk. It works until this battle ends, and the battle continues while you decide.', 'Some perks are a trade: a large bonus with a drawback.'] },
