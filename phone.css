@@ -63,3 +63,5 @@ html body:has(#modal:not([hidden])) #toasts { top: 10px; bottom: auto; } html bo
 
 /* negen tabbladen op een smal scherm: Workshop moet helemaal passen */
 @media (max-width: 380px) { html body .bar button, html body .bar button.home { font-size: 10.5px; letter-spacing: -.035em; padding: 0; } }
+/* een nieuwe versie staat klaar (web.js), onderin het titelscherm */
+#vbupd { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 4; min-height: 44px; padding: 0 16px; white-space: nowrap; background: #0a0c14f2; box-shadow: inset 0 0 0 1px var(--line); }
