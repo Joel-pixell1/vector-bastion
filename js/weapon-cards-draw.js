@@ -211,7 +211,10 @@
     venom(g, w, r, t, z, m, W, v) {
       for (const q of w.sh) { const p = Math.max(0, q.t), x = (q.x0 + (q.x - q.x0) * p) * z, y = (q.y0 + (q.y - q.y0) * p) * z - S(p * Math.PI) * 16, k = (4 + 3 * S(p * Math.PI)) * q.s; add(g, () => glow(g, W.col, x, y, k * 3.4, .5)); g.save(); g.translate(x, y); g.rotate(Math.atan2(q.y - q.y0, q.x - q.x0)); drop(g, 0, 0, k, '#1a260a', '#e4ff9c', 1.8); g.restore(); }
       for (const e of w.inf) { if (e.dead || !(e.vt > 0)) continue; const x = e.x * z, y = e.y * z, R = Math.max(9, e.sz * z * 1.35), a = Math.min(1, e.vt); add(g, () => spot(g, W.col, x, y, R * 1.7, .22 * a)); for (let i = 0; i < e.vl; i++) { const q = t * 1.2 + i * TAU / Math.max(1, e.vl); poly(g, 6, 2.6, q, x + C(q) * R * 1.1, y + S(q) * R * 1.1); fill(g, '#dfff8a', a); } const p = (t * 1.3 + e.id * .37) % 1; poly(g, 6, 2.6 * (1 - p) + .6, 0, x + (rnd(e.id, 2) - .5) * R, y + p * R * 1.6); fill(g, W.col, (1 - p) * a); } },
-    mortar(g, w, r, t, z, m, W, v) { for (const b of w.sh) { const x = b.x * z, y = b.y * z, p = Math.max(0, b.t), R = Math.min(34, v.S * b.R) * z; if (b.t < 0) continue; poly(g, 4, R * (1.5 - .5 * p), TAU / 8, x, y); line(g, W.col, 1.2, .25 + .6 * p); g.beginPath(); g.moveTo(x - 5, y); g.lineTo(x + 5, y); g.moveTo(x, y - 5); g.lineTo(x, y + 5); line(g, W.col, 1, .8); const X = m.x + (x - m.x) * p, Y = m.y + (y - m.y) * p, k = (1 + 2.2 * S(p * Math.PI)) * Math.min(2.4, b.R); poly(g, 4, 4.2 * k, t * 5, X, Y); fill(g, '#1a1408'); line(g, '#ffe9b0', 1.8); } },
+    mortar(g, w, r, t, z, m, W, v) { for (const b of w.sh) { if (b.t < 0) continue; const x = b.x * z, y = b.y * z, p = Math.min(1, b.t), R = Math.min(34, v.S * WP.MRT.wide * b.R) * z, X0 = b.x0 === undefined ? m.x : b.x0 * z, Y0 = b.y0 === undefined ? m.y : b.y0 * z, X = X0 + (x - X0) * p, Y = Y0 + (y - Y0) * p, k = (1 + 2.2 * S(p * Math.PI)) * Math.min(2.6, b.R);
+        if (b.big || b.gen === undefined && !b.dud) { poly(g, 4, (b.big ? R * .8 : Math.min(R * .5, 6 * z)) * (1.5 - .6 * p), TAU / 8, x, y); line(g, W.col, b.big ? 2 : 1, .15 + .45 * p); }
+        g.beginPath(); g.moveTo(X, Y); g.lineTo(X - (x - X0) * .07, Y - (y - Y0) * .07); line(g, W.col, 2, .5);
+        poly(g, 4, 4 * k, t * 5, X, Y); fill(g, '#1a1408'); line(g, '#ffe9b0', b.big ? 2.6 : 1.8); } },
     /* drones: elke soort is een eigen, strakke vorm uit dezelfde familie. Met elk Mark komt er een streep bij. */
     drone(g, w, r, t, z, m, W, v) {
       const K = W.col, D = '#08140e', P = '#eafff4', mk = w.mark || 0, gr = 1 + .012 * Math.min(10, mk), shape = p => { g.beginPath(); p.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.closePath(); };
@@ -346,10 +349,12 @@
         const m = Math.min(7, 2 + Math.floor(R / 11)); for (let i = 0; i < m; i++) { const p = (t * .45 + rnd(i, q.id)) % 1, d = R * .68 * Math.sqrt(rnd(i, q.id + 1)), b = rnd(i, q.id + 2) * TAU, k = Math.min(9, 3 + R * .13) * S(p * Math.PI); poly(g, 6, k, b, x + C(b) * d, y + S(b) * d); if (p > .8) line(g, '#eaffb0', 1.2, (1 - p) * 5 * a); else { fill(g, c, .16 * a); line(g, c, 1.1, .7 * a); } }
         if (q.sp > 0) { poly(g, 6, R * (1.3 - q.sp * .6), 0, x, y); line(g, '#eaffb0', 2, q.sp); } } },
     mortar(g, w, r, t, z) {
-      for (const q of w.mn) { const x = q.x * z, y = q.y * z, o = Math.min(1, q.a, q.t); poly(g, 4, 6, 0, x, y); fill(g, '#141008', o); line(g, '#ffd166', 1.4, .8 * o); poly(g, 4, 2, 0, x, y); fill(g, '#ff7a4a', (.35 + .65 * (S(t * 5 + q.x) > .3 ? 1 : 0)) * o); }
-      for (const q of w.sn) { const x = q.x * z, y = q.y * z; for (let i = 0; i < 4; i++) { const p = (q.t + i / 4) % 1; poly(g, 8, q.R * z * p, i + q.t * 3, x, y); line(g, '#ffd166', 1.5, (1 - p) * .7); } poly(g, 8, 7, 0, x, y); fill(g, '#050609'); }
-      if (w.zn) { const q = w.zn, x = q.x * z, y = q.y * z, R = q.R * z, a = Math.min(1, q.t); rough(g, 10, R, x, y, 3.3, .14); fill(g, '#241207', .55 * a); line(g, '#ff9a4a', 1.6, .8 * a); g.beginPath(); for (let i = 0; i < 7; i++) { const b = i * TAU / 7 + .4; g.moveTo(x + C(b) * R * .2, y + S(b) * R * .2); g.lineTo(x + C(b + .18) * R * .55, y + S(b + .18) * R * .55); g.lineTo(x + C(b) * R * .9, y + S(b) * R * .9); } line(g, '#ffb84a', 1.6, (.45 + .3 * S(t * 4)) * a); }
-      if (w.wr > 0) { poly(g, 4, 40 + 5 * S(t * 12), t, 0, 0); line(g, '#ffd166', 1.8, .8); } }, drone(g, w, r, t, z) {
+      /* het patroon: een dunne lijn die laat zien waar het salvo valt */
+      for (const q of w.pt || []) { const a = Math.min(1, q.t * 2, (q.l - q.t) * 5) * .34, P = q.p; if (P.length < 2) continue; g.setLineDash([4, 6]); g.beginPath(); if (q.k === 2) { const [cx, cy] = q.c; for (const [x, y] of P) { g.moveTo(cx * z, cy * z); g.lineTo(x * z, y * z); } } else { P.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x * z, y * z)); if (q.k === 1) g.closePath(); } line(g, '#ffd166', 1.3, a); g.setLineDash([]); }
+      /* de ladingen: een klein ruitje met een stip die rustig klopt; vlak voor het afgaan wordt hij wit */
+      for (const q of w.mn) { const x = q.x * z, y = q.y * z, o = Math.min(1, q.a * 4, q.f > 0 ? 1 : q.t); poly(g, 4, 6.5, 0, x, y); fill(g, '#141008', o); line(g, q.f > 0 ? '#ffffff' : '#ffd166', 1.4, .85 * o); poly(g, 4, 2.2, 0, x, y); fill(g, '#ff9a4a', (.6 + .35 * S(t * 3 + q.x)) * o); }
+      for (const q of w.sn) { const x = q.x * z, y = q.y * z; for (let i = 0; i < 2; i++) { const p = (q.t * 1.4 + i / 2) % 1; poly(g, 4, Math.min(34, q.R * z * .5) * p, 0, x, y); line(g, '#ffd166', 1.4, (1 - p) * .6); } }
+      if (w.wr > 0) { poly(g, 4, 40 + 3 * S(t * 6), t, 0, 0); line(g, '#ffd166', 1.8, .7); } }, drone(g, w, r, t, z) {
       if (w.hw > 1.5 && w.hx) { const p = (2 - w.hw) * 2; for (let i = 0; i < 2; i++) { poly(g, 3, 60 * Math.max(0, p - i * .2), -TAU / 4, w.hx[0] * z, w.hx[1] * z); line(g, '#d6ffe9', 1.6, 1 - p); } }
       if (w.hunt > 0) for (let i = 0; i < 3; i++) { const p = 1 - w.hunt / .8 - i * .14; if (p > 0) { poly(g, 6, r.s.range * z * p, TAU / 12, 0, 0); neon(g, '#6dffb0', 2 - i * .5, (1 - p) * (1 - i * .25)); } } }
   };
@@ -463,7 +468,7 @@ bite(g, f, q, z) { const k = f.s || 1, p = Math.min(1, q * 2.6), o = 15 * (1 - p
     const U = r.s.fuse, W = U ? { ...WP.BY[v.id], col: U.col, hot: U.hot, met: WP.BY[U.met] } : WP.BY[v.id], p = r.wp.w, R = Math.min(w, h) * .43, z = R / r.s.range, T = Math.max(20, R * .125), k = T * .56; p.dt = dt;
     let a = p.a || 0; if (v.id === 'prism' && p.b[0]) a = p.b[0].e.a; else if (v.id === 'cryo' && p.bs[0] && p.bs[0].on > 0) a = Math.atan2(p.bs[0].y, p.bs[0].x); else if (v.id === 'prism' || v.id === 'cryo') a = aim.a || 0; if (v.id === 'prism' && p.sw > 0) a = p.sa;
     { let q = ((a - (aim.a || 0)) % TAU + TAU + Math.PI) % TAU - Math.PI; a = aim.a = v.id === 'inferno' ? (p.pf ? p.pf.a : a) : p.sw > 0 ? a : (aim.a || 0) + q * Math.min(1, dt * 14); }
-    if (v.id === 'mortar') p.sinceT = p.sh.some(b => b.t >= 0 && b.t < .12) ? 0 : (p.sinceT ?? 9) + dt;
+    if (v.id === 'mortar') p.sinceT = p.sh.some(b => b.t >= 0 && b.t < .12 && b.x0 === undefined) ? 0 : (p.sinceT ?? 9) + dt;
     cells.clear(); g.setTransform(d, 0, 0, d, 0, 0); g.save(); g.translate(w / 2, h / 2); g.lineJoin = 'round'; g.lineCap = 'round'; const m = { x: 0, y: 0 };
     quality(view); if (v.id === 'inferno') DRAW.burn(g, r, t, z); for (const i in r.s.tw) TOW[i](g, r, t, z, T, WP.BY[i].col);
     const A = U && p.f && FUSE[U.key], u2 = r.s.w2; if (A && A.u) A.u(g, p.f, r, t, z, W, v, p, u2);

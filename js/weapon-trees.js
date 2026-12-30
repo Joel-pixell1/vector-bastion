@@ -145,31 +145,31 @@ WT.cryo={shape:'cell',edge:'none',size:[390,1290],core:[195,72],n:[
  [195,1224,[22,23],'eternal','Eternal Winter','A blizzard fills your range and slowly freezes the whole field shut.','Field freezes in',L=>s1(1.8/(.2+.12*L))]]};
 
 /* een aanvalsplan: een ruitjesveld met rechte lijnen */
-WT.mortar={shape:'sq',edge:'grid',size:[390,1330],core:[195,40],n:[
- [195,152,[0],'crater','Craters','Every blast leaves a crater that slows enemies.','Craters last',L=>s1(3+.7*L)],
- [65,152,[1],'cluster','Cluster Shells','The shell breaks open on the edge of its crater into 3 smaller blasts.','Small blasts',L=>pc(.1+.05*L)+' damage'],
- [325,152,[1],'napalm','Napalm','The crater fills with fire.','Fire',L=>pc(.08+.04*L)+' damage / s'],
+WT.mortar={shape:'sq',edge:'grid',size:[390,1330],core:[195,40],big:[6,7,9,13,15,20,21,24],n:[
+ [195,152,[0],'crater','Long Fuses','Charges wait longer and sense enemies from farther away.','Charges wait',L=>s1(7+1.5*L)],
+ [65,152,[1],'cluster','Cluster Shells','Salvo shells and charges break into 3 smaller blasts.','Small blasts',L=>pc(.04+.025*L)+' damage'],
+ [325,152,[1],'napalm','Incendiary','Blasts set enemies on fire. Burning enemies can react with other effects.','Fire',L=>pc(.04+.024*L)+' damage / s'],
  [195,266,[1],'a1','Explosive Rounds','The gunners load the small guns with powder too.',['Explosive Rounds','Chance for a normal shot to explode for its full damage.',lin(.02,.004),45,'p','B']],
- [65,266,[2],'stun','Concussion','So many blasts leave enemies stunned. Half as long for bosses.','Stun',L=>(.2+.1*L).toFixed(1)+' s'],
- [65,380,[5],'echo','Aftershock','The broken ground gives way. Every blast repeats after 1 second.','Second blast',L=>pc(.12+.07*L)+' damage'],
- [325,266,[3],'oil','Oil Slick','Some shells carry oil. Napalm turns it into a large blaze.','Blaze lasts',L=>s1(3+.6*L)],
- [325,380,[7],'hell','Hellscape','The blazes no longer go out. Fire lasts longer and spreads.','Fire lasts',L=>'+'+15*L+'%'],
- [195,380,[6,8],'mines','Minefield','Not every shell goes off in this ground. Duds stay behind and wait for someone to step on them.','Mine',L=>x1(.8+.25*L)+' damage'],
- [65,494,[6],'push','Shockwave','Aftershocks run through the ground. Every blast throws enemies back.','Thrown back',L=>m1(.6+.4*L)],
- [195,494,[9],'siege','Siege Shell','An enemy stuck in the minefield is an easy target. The first shell of every salvo is huge.','First shell',L=>x1(1.3+.3*L)+' damage'],
+ [65,266,[2],'stun','Concussion','Salvo blasts stun and leave enemies charged with shock. Half as long for bosses.','Stun',L=>(.2+.1*L).toFixed(1)+' s'],
+ [65,380,[5],'echo','Chain Reaction','Charges set each other off from farther away, and every link hits harder.','Each link',L=>'+'+8*L+'% damage'],
+ [325,266,[3],'oil','Ring Pattern','Every other salvo lands as a ring that closes in on the group.','Ring',()=>'closes in'],
+ [325,380,[7],'hell','Kill Box','When a ring has closed, one heavy shell lands in the middle.','Heavy shell',L=>x1(.6+.3*L)+' damage'],
+ [195,380,[6,8],'mines','Minefield','Some shells do not go off. They fly ahead of the enemies and wait as charges.','Extra charges',L=>Math.ceil(L/2)+' per salvo'],
+ [65,494,[6],'push','Shockwave','Every blast throws enemies toward the middle of the pattern, ready for the next shell.','Thrown',L=>m1(1+.9*L)],
+ [195,494,[9],'siege','Siege Shell','The shell in the middle of a pattern is huge.','Middle shell',L=>x1(1.3+.3*L)+' damage'],
  [325,494,[8],'a2','Long Shot','Fire lights up the far field.',['Damage at Long Range','Normal shots deal more damage to enemies in the outer half of your range.',lin(1.02,.02),60,'x','D']],
- [65,608,[10],'rain','Barrage','Everything fires at once. A rain of shells comes down.','Shells',L=>''+(4+2*L)],
- [195,608,[11],'smart','Fire Control','Someone looks through the scope now. Shells go for the strongest enemies and hurt bosses more.','Boss damage',L=>'+'+16*L+'%'],
- [65,722,[13],'carpet','Carpet Bombing','The barrage gets a direction. A line of blasts rolls over the field.','A line every',L=>s1(20-1.6*L)],
- [195,722,[14],'bore','Bunker Buster','The same spot again. Every shell that hits an enemy makes the next one hit harder, up to 10 times.','Each hit',L=>'+'+3*L+'%'],
+ [65,608,[10],'rain','Cross Pattern','A third pattern: a cross of shells through the group.','Cross',()=>'joins the salvos'],
+ [195,608,[11],'smart','Fire Control','Patterns aim at the strongest enemies and hurt bosses more.','Boss damage',L=>'+'+16*L+'%'],
+ [65,722,[13],'carpet','Rolling Barrage','Rows of shells walk across the field toward the tower.','Barrage every',L=>s1(20-1.6*L)],
+ [195,722,[14],'bore','Bunker Buster','The same spot again. Every salvo shell that hits an enemy makes the next one hit harder, up to 10 times.','Each hit',L=>'+'+3*L+'%'],
  [325,722,[12,14],'a3','Fire Mission','The gunners call in the big gun.',['Fire Mission','Chance for a critical normal shot to call a shell on its target.',lin(.03,.005),40,'p','B']],
- [65,836,[15],'creep','Creeping Barrage','The line comes back, one step farther each time.','Extra lines',L=>(.4*L).toFixed(1)],
+ [65,836,[15],'creep','Creeping Barrage','The barrage grows deeper.','Extra rows',L=>(.4*L).toFixed(1)],
  [195,836,[16],'second','Second Gun','One gun is not enough. A salvo is sometimes followed by another.','Chance',L=>8*L+'%'],
- [325,836,[17],'sink','Sinkhole','The ground has had enough. Craters collapse and drag enemies to their center.','Pull',L=>m1(1+.5*L)],
- [195,950,[18,19,20],'nuke','Doomsday Shell','One shell that takes everything with it.','Doomsday',L=>x1(5+L)+' damage'],
- [65,1064,[21],'zone','Dead Zone','Nothing grows where it fell. The ground burns for 8 seconds.','Dead zone',L=>pc(.3+.1*L)+' damage / s'],
+ [325,836,[17],'sink','Sinkhole','The end of a long chain collapses and drags enemies to its center.','Pull',L=>m1(4+2*L)+' / s'],
+ [195,950,[18,19,20],'nuke','Splitting Shell','A giant shell that breaks into four, and each of those into three.','Every',L=>Math.max(3,9-L)+' salvos, '+x1(2+.5*L)+' damage'],
+ [65,1064,[21],'zone','Aftermath','The giant shell leaves a circle of charges around where it lands.','Charges',L=>x1(.5+.2*L)+' damage'],
  [325,1064,[21],'air','Airburst','Shells now go off above the ground. Every blast is larger.','Blast size',L=>'+'+5*L+'%'],
- [195,1178,[22,23],'war','Total War','All guns, no pause. For 4 seconds a salvo leaves the tower every half second.','Total war every',L=>s1(38-3*L)]]};
+ [195,1178,[22,23],'war','Total War','All guns, no pause. For 4 seconds salvos leave the tower back to back.','Total war every',L=>s1(38-3*L)]]};
 
 /* een boom: begint onderaan bij de stam en groeit omhoog */
 WT.ironwood={shape:'bud',edge:'bough',size:[390,1460],core:[195,1392],n:[
@@ -311,7 +311,7 @@ WT.drone={shape:'arrow',edge:'line',big:[1,7,13,19,24],size:[390,1580],core:[195
    [na knoop (0 = helemaal vooraan), naam, uitleg, wat, waarde]. De knopen krijgen nummer 25 tot 28, zodat gekochte stappen blijven staan. */
 const GR={
  constel:[[1,'More Stars','Another star appears. There are more small figures at once, and every large one gets longer.','Stars',L=>''+(6+L)],[14,'Longer Lines','The lines grow. Small figures close around larger groups.','Small figure',L=>m1(11+.8*L)],[20,'Loose Stars','The sky has too many stars to hold. They fall all over the field.','Stars',L=>(.27*L).toFixed(1)+' / s'],['Endless Night','There is always one more star.']],
- mortar:[[0,'More Barrels','Another barrel on the tower. Every salvo fires more shells.','Shells per salvo',L=>''+(3+L)],[9,'Heavy Shells','The barrels get wider. Every blast and every crater is larger.','Blast size',L=>m1(8+1.2*L)],[21,'Free Fire','The gunners stop waiting for orders. Between salvos single shells fall all over the field.','Shells',L=>(.27*L).toFixed(1)+' / s'],['Endless Barrage','The sky never clears again.']],
+ mortar:[[0,'More Barrels','Another barrel on the tower. Every salvo fires more shells.','Shells per salvo',L=>''+(6+L)],[9,'Heavy Shells','The barrels get wider. Every blast is larger and patterns reach wider.','Blast size',L=>m1(1.35*(8+1.2*L))],[21,'Free Fire','The gunners stop waiting for orders. Between salvos single shells fall all over the field.','Shells',L=>(.27*L).toFixed(1)+' / s'],['Endless Barrage','The sky never clears again.']],
  tesla:[[1,'Longer Chain','The lightning finds more enemies before it dies out.','Jumps',L=>''+(3+L)],[13,'Long Arcs','The air is charged. Lightning and net lines cross wider gaps.','Jump range',L=>m1(32+4*L)],[21,'Loose Current','The coil can no longer hold it all. Small bolts strike all over the field.','Bolts',L=>(.27*L).toFixed(1)+' / s'],['Endless Storm','The storm feeds itself.']],
  inferno:[[1,'Wider Flame','The mouth opens. The cloud of fire gets wider.','Flame width',L=>(50+12*L)+'°'],[12,'Longer Flame','More pressure behind the fire. It reaches farther.','Reach',L=>pc(.8+.08*L)+' of your range'],[20,'Fireballs','The core boils over. Fireballs burst from the ground.','Fireballs',L=>(.27*L).toFixed(1)+' / s'],['Endless Fire','There is nothing left that does not burn.']],
  prism:[[1,'More Beams','The crystal gets another face. The laser holds more targets at once.','Beams',L=>(1+(L>=1)+(L>=3)+(L>=5))+', +'+4*L+'% damage'],[12,'Clear Crystal','Nothing is lost in the glass. Beams reach full heat sooner.','Full heat after',L=>s1(4-.5*L)],[17,'Light Show','Too much light for one crystal. Loose beams flash through the field.','Beams',L=>(.27*L).toFixed(1)+' / s'],['Endless Light','No shadow is left on the field.']],
