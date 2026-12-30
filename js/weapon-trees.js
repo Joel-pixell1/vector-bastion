@@ -66,29 +66,29 @@ WT.tesla={shape:'dia',edge:'bolt',size:[390,1500],core:[195,40],n:[
 /* een vlam: begint onderaan bij de kern, wordt breed en loopt boven in een punt uit */
 WT.inferno={shape:'pent',edge:'flame',size:[390,1450],core:[195,1392],n:[
  [195,1276,[0],'scorch','Burning Ground','The flame sets the ground on fire.','Fire',L=>pc(.1+.05*L)+' damage / s'],
- [104,1172,[1],'blue','Banked Coals','Glowing coals in the core. The flame burns hotter and the furnace cools more slowly.','Burn damage',L=>'+'+8*L+'%'],
+ [104,1172,[1],'blue','Blue Core','The flame burns hotter, and a blue-white core shoots through it and far past it.','Burn damage',L=>'+'+8*L+'%'],
  [286,1172,[1],'wild','Wildfire','A burning enemy that dies sets everything around it on fire.','Reach',L=>m1(7+1.4*L)],
  [195,1120,[1],'a1','Incendiary Rounds','The guns fire through the flame.',['Incendiary Rounds','Chance for a normal shot to set its target on fire.',lin(.02,.004),45,'p','B']],
- [56,1052,[2],'heat','White Heat','The longer an enemy burns, the hotter it gets.','At most',L=>(1.3+.2*L).toFixed(1)+'x damage'],
- [195,1000,[2,3],'hell','Spreading Fire','Fires on the ground keep growing for as long as they burn.','Burns for',L=>s1(4+.5*L)],
- [334,1052,[3],'back','Backdraft','The fire inside enemies builds up until all of them explode.','Explosions every',L=>s1(11-.8*L)],
+ [56,1052,[2],'heat','White Heat','Enemies that keep burning turn white-hot and burn harder.','At most',L=>(1.3+.2*L).toFixed(1)+'x damage'],
+ [195,1000,[2,3],'hell','Fire Leap','Fire leaps from burning enemies to those beside them.','Leaps at once',L=>''+(2+L)],
+ [334,1052,[3],'back','Backdraft','The fire inside enemies draws together, then all of them explode.','Explosions every',L=>s1(11-.8*L)],
  [48,930,[5],'twin','Second Burner','With one bar of heat in the furnace, another flame opens on the other side.','Second flame',L=>pc(.35+.12*L)+' damage'],
- [195,884,[6],'smoke','Smoke Screen','Fires that go out leave smoke. Enemies inside lose their way and slow down.','Smoke lasts',L=>s1(2+.6*L)],
+ [195,884,[6],'smoke','Fire Trails','Burning enemies leave a trail of fire where they walk.','Trail lasts',L=>s1(1.2+.3*L)],
  [342,930,[6,7],'whirl','Fire Whirl','The explosions pull the fire up into a whirl that walks from enemy to enemy.','A whirl every',L=>s1(12-L)],
  [48,808,[8],'a2','Heat Rush','The hotter the barrels, the faster they turn.',['Heat Rush','Attack speed for every burning enemy, up to 20.',lin(.005,.0008),40,'p2','B']],
  [276,808,[9,10],'erupt','Eruption','The ground gives way. Pillars of fire burst out under your enemies.','Pillars',L=>''+(2+L)],
  [136,742,[8,12],'ring','Firestorm','At three bars of heat the flames never stop. They turn around the tower and reach farther.','Reach',L=>'+'+3*L+'%'],
- [342,696,[12],'ember','Ash Armor','Ash of burned enemies settles on the tower and catches damage.','For each enemy',L=>(.15*L).toFixed(2)+'% of health'],
- [56,640,[13],'vein','Magma Veins','Every eruption tears the ground open, from the tower to the enemy. The crack keeps burning.','Crack',L=>pc(.25+.1*L)+' damage / s'],
+ [342,696,[12],'ember','Ember Shield','Ash of burned enemies glows around the tower and catches damage.','For each enemy',L=>(.15*L).toFixed(2)+'% of health'],
+ [56,640,[13],'vein','Lava Rivers','Every eruption leaves a river of lava from the core to the enemy.','River',L=>pc(.25+.1*L)+' damage / s'],
  [300,580,[14],'soft','Molten Armor','White-hot armor runs off. Enemies that burn for 3 seconds take more damage from tower and weapon.','Extra damage',L=>'+'+5*L+'%'],
  [334,464,[16],'a3','Slag Rounds','Shots that hit molten armor make it splash.',['Slag Rounds','Normal shots on enemies that burn for 3 seconds splash for part of their damage.',lin(.1,.015),40,'p','D']],
  [70,518,[15],'fwall','Wall of Fire','The cracks close into a circle. A wall of fire burns everything that walks through it.','A wall every',L=>s1(20-1.6*L)],
- [190,512,[15,16],'oxy','Oxygen','Fire that breathes grows. Every burning enemy makes the flame wider, up to 20.','For each enemy',L=>'+'+(.4*L).toFixed(1)+'°'],
+ [190,512,[15,16],'oxy','Roaring Breath','Now and then the core roars. For a moment the flame is far longer and wider.','A roar every',L=>s1(9-.8*L)],
  [130,404,[18,19],'flare','Living Fire','All fire becomes one. All burning ground bursts at once, more often the hotter the furnace.','A breath every',L=>s1(14-L)],
- [266,376,[20],'temp','Core Temperature','The guns share the heat of the furnace. The hotter it is, the harder they hit.','At full heat',L=>'+'+7*L+'% damage'],
+ [266,376,[20],'temp','Heat Wave','From two bars of heat, waves of fire roll over the field. The guns share the heat.','At full heat',L=>'+'+7*L+'% damage'],
  [106,290,[20],'gust','Feeding Whirl','A whirl grows with every enemy that dies near it and lives longer.','For each enemy',L=>'+'+(3+L)+'% size'],
  [250,260,[21],'volcano','Volcano','The pressure finds a way out. The core throws molten rock over the field, more of it the hotter it is.','Rocks',L=>''+(4+2*L)],
- [180,140,[22,23],'sunfire','Sunfire','The next breath reaches everything. It sets every enemy in range on fire.','Blast',L=>x1(1.5+.5*L)+' damage']]};
+ [180,140,[22,23],'sunfire','Sunfire','With the furnace nearly full a sun rises, sails into the thickest group and bursts over everything.','Blast',L=>x1(1.5+.5*L)+' damage']]};
 
 /* een prisma: licht valt binnen, breekt in drie stralen die recht naar beneden lopen en komt weer samen in de lens */
 WT.prism={shape:'tri',edge:'beam',size:[390,1430],core:[195,40],n:[
