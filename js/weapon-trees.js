@@ -252,32 +252,32 @@ WT.hydra={shape:'fang',edge:'snake',size:[390,1460],core:[195,40],n:[
  [195,1242,[20],'molt','Rebirth','After 40 meals at nearly full length all links shoot loose like blades. Then the snake grows back.','Each link',L=>x1(.5+.2*L)+' damage'],
  [195,1362,[21,22,23],'many','Many Heads','For every enemy it eats, a new head can grow. It hunts along for 7 seconds, up to 4.','Chance',L=>4*L+'%']]};
 
-/* een magneet: links wat trekt en blijft liggen, rechts wat vasthoudt en afstoot; in het midden komt alles samen */
+/* een magneet: links de draden en vaste polen, rechts wat afstoot en de baas; in het midden komt alles samen */
 WT.magnet={shape:'oct',edge:'pole',size:[390,1460],core:[195,40],n:[
- [195,152,[0],'scrap','Scrap Metal','Every collision leaves pieces of iron on the ground.','Second piece',L=>20*L+'% chance'],
- [66,240,[1],'shrap','Shrapnel','The iron does not just fall. Pieces of it hit the enemies around the collision.','Each piece',L=>pc(.14+.05*L)+' damage'],
- [324,240,[1],'lines','Field Lines','A field runs between the two poles. Whoever stands on the line is hit and dragged along.','On the line',L=>pc(.15+.07*L)+' damage'],
+ [195,152,[0],'scrap','Shock Wave','Every collision throws out a ring. It hits what stands around and gives some of them a pole.','Ring',L=>pc(.14+.05*L)+' damage, charges '+Math.ceil(L/2)],
+ [66,240,[1],'shrap','Jumping Threads','Threads jump on to more enemies, until a whole group hangs together.','Threads per enemy',L=>(1+Math.ceil(L/2))+', +'+m1(2*L)],
+ [324,240,[1],'lines','Cutting Threads','The threads are sharp. Whatever walks through one is cut.','Each cut',L=>pc(.09+.05*L)+' damage'],
  [195,266,[1],'a1','Charged Rounds','The coils charge the shots of the tower too.',['Charged Rounds','Chance for a normal shot to give its target a pole.',lin(.02,.004),45,'p','B']],
- [58,362,[2],'recall','Recall','Iron remembers the field. With every pulse the scrap races to the next collision, through everything in between.','Each piece',L=>pc(.08+.04*L)+' damage'],
- [332,362,[3],'lock','Polarity Lock','The field does not let go. Enemies that survive a collision stay magnetic for 3 seconds: slower and weaker.','Extra damage',L=>'+'+5*L+'%'],
- [195,388,[2,3],'triple','Third Pole','More enemies are pulled into the same collision.','Extra enemies',L=>'up to '+L],
- [58,484,[5],'post','Iron Posts','Scrap piles up into magnetic posts. They pull enemies in and hold them there.','Posts',L=>''+(1+(L>=3)+(L>=5))],
+ [58,362,[2],'recall','Heavy Threads','The threads drag at everything that crosses them.','Slowed for',L=>s1(.3+.12*L)],
+ [332,362,[3],'lock','Polarity Lock','Enemies that survive a collision keep their pole for 3 seconds: slower and weaker.','Extra damage',L=>'+'+5*L+'%'],
+ [195,388,[2,3],'triple','Like Repels','Equal poles push each other away, into the others and back from the tower.','Push',L=>m1(2+.8*L)+', '+pc(.1+.05*L)+' damage'],
+ [58,484,[5],'post','Anchor Poles','Large fixed poles stand on the field. They tie every enemy nearby to them with a thread.','Poles',L=>''+(1+(L>=3)+(L>=5))],
  [332,484,[6],'a2','Magnetic Aim','A magnetic target pulls the shots in.',['Damage to Magnetic','Normal shots deal more damage to magnetic enemies.',lin(1.02,.02),60,'x','D']],
- [195,510,[7],'mass','Dead Weight','A boss does not move, so everything else is thrown at it.','Damage to bosses',L=>x1(1.4+.3*L)],
- [58,606,[8],'orbit','Iron Orbit','Loose scrap starts to circle the posts and cuts whoever is held there.','Scrap',L=>pc(.12+.08*L)+' damage / s'],
+ [195,510,[7],'mass','Boss Pole','A boss gets a pole of its own and pulls the small ones into itself.','Damage to bosses',L=>x1(1.4+.3*L)],
+ [58,606,[8],'orbit','Spinning Poles','Enemies on a fixed pole are swung around it and cut whoever they touch.','Contact',L=>pc(.12+.08*L)+' damage'],
  [332,606,[9],'repel','Repulsion','The core turns its pole around. Enemies that come close are thrown back.','Thrown back',L=>m1(4+1.6*L)+' every '+s1(10-.9*L)],
- [195,632,[10],'domino','Domino','An enemy that dies in a collision flies on, into the next one.','Next hit',L=>pc(.4+.1*L)+' damage'],
- [195,752,[11,12,13],'crunch','Big Crunch','One pulse for the whole field. Every enemy gets a pole and they all collide at once.','Big Crunch every',L=>s1(19-1.6*L)],
- [58,850,[14],'wreck','Wrecking Ball','The scrap melts into one heavy ball. It shoots around the tower from pole to pole.','Ball',L=>x1(1+.3*L)+' damage'],
- [332,850,[14],'skin','Iron Skin','Iron sticks to the tower as well. After a number of collisions it blocks one hit, up to 3.','One block every',L=>(32-3*L)+' collisions, tower health +'+6*L+'%'],
- [58,972,[15],'a3','Nail Gun','The guns pick up what is lying around.',['Nail Gun','Chance for a normal shot to fire a piece of scrap at its target too.',lin(.04,.006),45,'p','B']],
- [332,972,[16],'flip','Pole Flip','After the collision the poles flip. The enemies fly apart and hit each other again.','Second hit',L=>pc(.25+.1*L)+' damage'],
- [195,998,[15,16],'belt','Iron Belt','A ring of scrap settles around the tower and grinds whatever crosses it.','Belt',L=>pc(.16+.08*L)+' damage / s'],
- [195,1118,[19,17,18],'star','Collapse','A second star opens on the field. Everything near it falls in, and then it bursts.','Collapse',L=>x1(3+1.2*L)+' damage, every '+s1(30-2.4*L)],
- [58,1216,[20],'debris','Debris Field','The burst covers the field with iron. All scrap hits harder and stays longer.','Scrap damage',L=>'+'+12*L+'%'],
+ [195,632,[10],'domino','Domino','An enemy that dies in a collision passes its pole on to the next one.','Next hit',L=>pc(.4+.1*L)+' damage'],
+ [195,752,[11,12,13],'crunch','Big Crunch','The whole field gets a pole at once. Threads everywhere, and it all collides.','Big Crunch every',L=>s1(19-1.6*L)],
+ [58,850,[14],'wreck','Bolas','A collision can throw off a spinning pair that rolls around the tower through everything.','Bolas',L=>x1(.7+.25*L)+' damage, every '+s1(11-L)],
+ [332,850,[14],'skin','Field Shield','The field gathers around the tower. After a number of collisions it blocks one hit, up to 3.','One block every',L=>(32-3*L)+' collisions, tower health +'+6*L+'%'],
+ [58,972,[15],'a3','Snap Shot','The guns can snap a thread tight.',['Snap Shot','Chance for a normal shot on a magnetic enemy to make it collide at once.',lin(.04,.006),45,'p','B']],
+ [332,972,[16],'flip','Pole Flip','After the collision the poles flip. The pair flies apart and slams together again.','Second hit',L=>pc(.25+.1*L)+' damage'],
+ [195,998,[15,16],'belt','Polar Ring','A ring of poles turns around the tower. Whoever crosses it is slowed and gets a pole.','Ring',L=>pc(.06+.03*L)+' damage'],
+ [195,1118,[19,17,18],'star','Collapse','A whole group is pulled into one ball, and then it bursts. The more enemies, the harder.','Collapse',L=>x1(3+1.2*L)+' damage, every '+s1(30-2.4*L)],
+ [58,1216,[20],'debris','Supernova','The burst is far larger and leaves every survivor with a pole.','Collapse',L=>'+'+6*L+'% damage, +'+(25+5*L)+'% size'],
  [332,1216,[20],'stick','Compression','Enemies are pressed together so hard that they stay stuck.','Stuck for',L=>(.2+.14*L).toFixed(1)+' s'],
- [195,1242,[20],'twins','Twin Stars','Every star has an opposite pole. A second one opens on the other side of the tower.','Second star',L=>pc(.4+.12*L)+' damage'],
- [195,1362,[21,22,23],'omni','Magnetic Field','The whole field is one magnet. New enemies arrive magnetic, and each one makes collisions harder, up to 25.','For each enemy',L=>'+'+(1.2*L).toFixed(1)+'% damage']]};
+ [195,1242,[20],'twins','Twin Collapse','Every collapse has an opposite one on the other side of the tower.','Second ball',L=>pc(.4+.12*L)+' damage'],
+ [195,1362,[21,22,23],'omni','Magnetic Field','The whole field is one magnet. New enemies arrive with a pole, and each one makes collisions harder, up to 25.','For each enemy',L=>'+'+(1.2*L).toFixed(1)+'% damage']]};
 
 /* een roedel: één soort drone, een driehoek met een kanon en een plasmaschild, die in squads jaagt. De fabriek bouwt de roedel en maakt hem beter.
    big = de vijf grote momenten, die krijgen een eigen, grotere knoop */
@@ -318,7 +318,7 @@ const GR={
  cryo:[[1,'Wider Beam','More cold in the beam. The beam, the trail and the surge cover more ground.','Surge size',L=>m1(12+2*L)],[13,'Deep Freeze','The ice gets thicker. Enemies stay frozen for longer.','Frozen for',L=>s1(1.8+.3*L)],[16,'Ice Rain','The Ice Age leaves its mark. Chunks of ice keep falling.','Ice',L=>(.27*L).toFixed(1)+' / s'],['Endless Frost','The cold has no bottom.']],
  venom:[[1,'Heavy Drops','Thicker venom. Every splash and every puddle is larger.','Splash size',L=>m1(6+.8*L)],[13,'More Drops','The core throws more than one drop at a time.','Extra drops',L=>'+'+(.5*L)],[18,'Spitter','The swamp has pressure left. Drops fly in every direction.','Drops',L=>(.27*L).toFixed(1)+' / s'],['Endless Plague','Every drop finds another host.']],
  drone:[[1,'Larger Hangars','More room in the factory. It keeps more drones in the air.','Drones',L=>'+'+L],[7,'Turbines','The line builds better engines. Drones reach their target sooner.','Speed',L=>(70+14*L)+' m/s'],[19,'Overproduction','The factory no longer stops. Pups keep leaving the line.','Pups',L=>(.27*L).toFixed(1)+' / s'],['Endless Swarm','The factory builds until the sky is full.']],
- magnet:[[1,'Stronger Pulse','More current through the core. Every pulse makes more pairs.','Pairs',L=>''+(2+L)],[14,'Wider Field','The field grows. Poles find each other from farther away and hit a larger area.','Collision size',L=>m1(8+L)],[20,'Loose Poles','The field no longer needs a pulse. Enemies crash into each other all over the place.','Collisions',L=>(.27*L).toFixed(1)+' / s'],['Endless Attraction','Nothing stays apart anymore.']],
+ magnet:[[1,'Stronger Pulse','More current through the core. Every pulse charges more pairs.','Pairs',L=>''+(2+L)],[14,'Wider Field','The field grows. Threads reach farther and collisions hit a larger area.','Collision size',L=>m1(8+L)],[20,'Loose Poles','The field no longer needs a pulse. Poles appear all over the place.','Pairs',L=>(.27*L).toFixed(1)+' / s'],['Endless Attraction','Threads and collapses keep growing.']],
  hydra:[[1,'Longer Body','There is room for more. The snake can grow longer during a battle.','Links',L=>'up to '+(8+3*L)],[14,'Fast Links','The links run smoother. The snake crawls faster and reaches farther.','Speed',L=>(36+4*L)+' m/s'],[20,'Snake Pit','The ground is full of them. Jaws snap shut all over the field.','Bites',L=>(.27*L).toFixed(1)+' / s'],['Endless Hunger','It has never been full.']],
  ironwood:[[1,'More Roots','Another root breaks through the ground.','Roots',L=>''+(4+L)],[14,'Full Crown','The crown gets denser. Every volley has more splinters, and they hit harder.','Splinters',L=>(6+L)+', +'+20*L+'% damage'],[20,'Undergrowth','Roots are everywhere under the field. They break through on their own.','Roots',L=>(.27*L).toFixed(1)+' / s'],['Endless Growth','It has not reached the sky yet.']]};
 for(const id in GR){const T=WT[id],N=T.n,up=T.core[1]>700,cell=T.shape==='cell',G1=GR[id],H=cell?128:122,gp=cell?128:114,d=[0];

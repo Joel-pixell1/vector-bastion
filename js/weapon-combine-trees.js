@@ -312,12 +312,12 @@ if(typeof module!=='undefined'&&module.exports)module.exports=WP;
 const {loop,chain,shell,round}=WP.lib;
 T('magnet','tesla',[
  ['Tighter Winding','The coil needs fewer collisions to fill up.','Collisions',L=>''+Math.round(8-.8*L)],
- ['Eddy Currents','Loose scrap sparks when the ring rolls over it.','Each piece',dm(.15,.07)],
+ ['Eddy Currents','Magnetic enemies spark when the ring rolls over them.','Each spark',dm(.15,.07)],
  ['Induction','The ring slows every enemy that it passes.','Slowed for',L=>s1(.6+.4*L)],
  ['Return Current','At the edge the ring turns around and rolls back.','On the way back',L=>pc(.2+.1*L)+' damage'],
  ['Spark Gap','Every collision throws off a spark to three enemies nearby.','Spark',dm(.2,.09)],
  ['Perpetual Motion','The coil never stops. Two arms of lightning keep turning around the tower.','Arm',L=>x1(.12+.06*L)+' damage / 0.3 s']],
-(r,w,u,dt,f,c)=>{f.on=c[3]?e=>slow(r,e,.6+.4*c[3]):null;if(c[2])for(const q of f.rg)for(const o of w.sc)if(q.sk!==o&&Math.abs(Math.hypot(o.x,o.y)-q.d)<2&&!(o.sp>r.t)){o.sp=r.t+1;const e=around(r,o.x,o.y,20,1,()=>false)[0];if(e){arc([o.x,o.y,e.x,e.y],'arc',12);Z(r,e,.15+.07*c[2]);}}
+(r,w,u,dt,f,c)=>{f.on=c[3]?e=>slow(r,e,.6+.4*c[3]):null;if(c[2])for(const q of f.rg)for(const o of r.e)if(o.mag>0&&open(o)&&q.sk!==o&&Math.abs(Math.hypot(o.x,o.y)-q.d)<2&&!(o.esk>r.t)){o.esk=r.t+1;const e=around(r,o.x,o.y,20,1,p=>p===o)[0];if(e){arc([o.x,o.y,e.x,e.y],'arc',12);Z(r,e,.15+.07*c[2]);}}
   if(c[4]&&f.dn)for(const q of f.dn)f.rg.push({d:q.d-2,b:1,h:new Set(),m:.2+.1*c[4],s:q.s});
   if(c[5]&&f.hit){const p=[];for(const e of around(r,f.cx,f.cy,26,3,()=>false)){p.push(f.cx,f.cy,e.x,e.y);Z(r,e,.2+.09*c[5]);}arc(p,'arc',10);}f.hit=0;
   if(c[6]){f.ar=(f.ar||0)+1.1*dt;if(tk(f,'ak',.3,dt)){const L=r.s.range*.7,p=[];for(const o of [0,Math.PI]){const x=Math.cos(f.ar+o)*L,y=Math.sin(f.ar+o)*L;p.push(0,0,x,y);onLine(r,0,0,x,y,3.5,e=>Z(r,e,.12+.06*c[6]));}arc(p,'arc',10);}}});
@@ -326,12 +326,12 @@ T('magnet','inferno',[
  ['Brighter Loops','The loops burn hotter.','Extra damage',L=>x1(.05+.04*L)+' / 0.25 s'],
  ['Taller Loops','The field stretches. The loops reach farther out.','Reach',L=>pc(.8+.05*L)+' of your range'],
  ['Falling Fire','Drops of fire fall from the top of every loop and keep burning.','Fire',L=>x1(.15+.06*L)+' damage / s'],
- ['Hot Iron','Scrap inside a loop starts to glow and burns whoever is near it.','Each piece',dm(.08,.05)],
+ ['Hot Poles','Magnetic enemies inside a loop start to glow and burn whoever is near them.','Each pole',dm(.08,.05)],
  ['Eruption','Now and then a loop tears loose and bursts at its highest point.','Burst',dm(1.2,.5)],
  ['Corona','The tower wears a crown of fire. Enemies that come close burn in it.','Corona',L=>x1(.1+.06*L)+' damage / 0.25 s']],
 (r,w,u,dt,f,c)=>{const top=i=>loop(f.a+i*TAU/3,f.H,.5);if(c[1]&&f.on&&f.on!==f.lo){f.lo=f.on;for(const e of f.on)Z(r,e,.05+.04*c[1]);}
   if(c[3]&&tk(f,'fk',1.1,dt)){f.fi=((f.fi||0)+1)%3;const [x,y]=top(f.fi);patch(r,'fire',x,y,8,4,.15+.06*c[3]);}
-  if(c[4]&&tk(f,'hk',.5,dt)){let n=0;for(const q of w.sc){if(n>=12)break;const a=Math.abs(near(Math.atan2(q.y,q.x),f.a)%(TAU/3));if(a>.7&&a<TAU/3-.7||Math.hypot(q.x,q.y)>f.H)continue;n++;fx({k:'burn',x:q.x,y:q.y,l:.4,cap:12});area(r,q.x,q.y,5,e=>Z(r,e,.08+.05*c[4]));}}
+  if(c[4]&&tk(f,'hk',.5,dt)){let n=0;for(const q of r.e){if(n>=12)break;if(!(q.mag>0)||!open(q))continue;const a=Math.abs(near(Math.atan2(q.y,q.x),f.a)%(TAU/3));if(a>.7&&a<TAU/3-.7||Math.hypot(q.x,q.y)>f.H)continue;n++;fx({k:'burn',x:q.x,y:q.y,l:.4,cap:12});area(r,q.x,q.y,5,e=>Z(r,e,.08+.05*c[4]));}}
   if(c[5])every(r,f,'ek',11,dt,()=>{const i=Math.floor(G.rnd()*3),[x,y]=top(i);boom(r,x,y,14,1.2+.5*c[5],'#ff9270',e=>{e.brn=Math.max(e.brn||0,2);});patch(r,'fire',x,y,11,3,.2);});
   if(c[6]&&tk(f,'ck',.25,dt)){const R=f.cr=r.s.range*.36;for(const e of r.e.slice())if(open(e)&&e.d<R+2){e.brn=Math.max(e.brn||0,1);Z(r,e,.1+.06*c[6]);}}});
 
