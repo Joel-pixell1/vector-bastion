@@ -119,18 +119,18 @@ WT.prism={shape:'tri',edge:'beam',size:[390,1430],core:[195,40],n:[
 
 /* een ijskristal: cellen die aan elkaar vastgroeien, zonder lijnen */
 WT.cryo={shape:'cell',edge:'none',size:[390,1290],core:[195,72],n:[
- [195,200,[0],'icy','Ice Patches','The blast leaves ice on the ground. Enemies on it slow down.','Ice lasts',L=>s1(3.5+.7*L)],
- [84,264,[1],'deep','Brittle','The cold goes deeper. Frozen enemies take more damage from this weapon.','Extra damage',L=>'+'+14*L+'%'],
- [306,264,[1],'snap','Cold Snap','Enemies that stay on the ice freeze solid.','Freezes after',L=>s1(3-.25*L)],
+ [195,200,[0],'icy','Long Trail','The frozen trail gets wider and stays much longer.','Trail lasts',L=>s1(2.5+.6*L)],
+ [84,264,[1],'deep','Brittle','The cold goes deeper. Frozen enemies take more damage, and Reactions with cold hit harder.','Extra damage',L=>'+'+14*L+'%'],
+ [306,264,[1],'snap','Cold Snap','Enemies on the trail freeze solid sooner.','Freezes after',L=>s1(1.8-.2*L)],
  [195,328,[1],'a1','Frost Rounds','The barrels ice over.',['Frost Rounds','Chance for a normal shot to freeze its target for 0.8 seconds.',lin(.015,.003),45,'p','B']],
  [84,392,[2],'chain','Shatter Chain','Brittle enemies break apart. The splinters freeze the next ones.','Splinters',L=>pc(.5+.1*L)+' damage'],
- [195,456,[2,3],'spikes','Ice Spikes','The ice under a blast pushes up spikes that hit once more.','Spikes',L=>pc(.3+.12*L)+' damage'],
- [306,392,[3],'glacier','Glacier','The ice no longer melts away. It grows.','Growth',L=>'+'+(1.2*L).toFixed(1)+'% / s'],
+ [195,456,[2,3],'spikes','Ice Spikes','Every ice surge pushes up spikes that hit once more.','Spikes',L=>pc(.3+.12*L)+' damage'],
+ [306,392,[3],'glacier','Glacier','The trail no longer just melts. It spreads out like a glacier.','Trail growth',L=>'+'+4*L+'% / s'],
  [84,520,[5],'ice','Icicle Volley','Splinters gather around the core and shoot at frozen enemies.','An icicle every',L=>(1.9-.2*L).toFixed(1)+' s'],
- [306,520,[7],'slide','Black Ice','The glacier is smooth as glass. Enemies that step on it slide back.','Slide',L=>m1(1.5+.7*L)],
+ [306,520,[7],'slide','Black Ice','The trail is smooth as glass. Enemies that step on it slide back.','Slide',L=>m1(1.5+.7*L)],
  [195,584,[6],'armor','Cold Armor','Spikes freeze around the tower. Each frozen enemy makes the ice thicker, up to 10.','For each enemy',L=>'-'+(.6*L).toFixed(1)+'% damage taken'],
  [84,648,[8],'a2','Shatter Rounds','Frozen enemies crack under fire.',['Critical Hits on Frozen','Extra critical chance of normal shots on frozen enemies.',lin(.02,.006),40,'p','B']],
- [306,648,[9],'field','Blizzard','Cold air rises from the glacier. A storm rages above every blast.','Storm',L=>pc(.08+.05*L)+' damage / s'],
+ [306,648,[9],'field','Blizzard','Cold air rises from the glacier. A storm rages above every ice surge.','Storm',L=>pc(.08+.05*L)+' damage / s'],
  [195,712,[10,12],'hail','Hail','The storm drops its ice. Icicles rain down on your enemies.','Icicles',L=>''+(3+2*L)],
  [84,776,[11,13],'numb','Frostbite','The cold stays in the bones. Every time an enemy freezes, it gets slower for good, down to half.','Each time',L=>'-'+(2+2*L)+'% speed'],
  [306,776,[12],'aval','Avalanche','Too much snow. A front of ice rolls away from the tower and takes enemies along.','A front every',L=>s1(19-1.4*L)],
@@ -138,11 +138,11 @@ WT.cryo={shape:'cell',edge:'none',size:[390,1290],core:[195,72],n:[
  [84,904,[16],'statue','Ice Statues','Enemies that die frozen stay standing. They block the others and then burst.','Statue lasts',L=>s1(1.5+.5*L)],
  [306,904,[16],'ball','Snowball','A ball of ice rolls off the front and grows with every enemy it hits.','Snowball',L=>x1(1+.4*L)+' damage'],
  [195,968,[16],'a3','Frozen Barrage','When everything stands still, the guns open up.',['Frozen Barrage','Normal shots fired at once when the comet lands.',lin(3,.3),40,'i','B']],
- [84,1032,[17],'zero','Absolute Zero','Cold without a limit. Bosses freeze as long as others and break just as easily.','Boss damage',L=>'+'+12*L+'% while frozen'],
- [306,1032,[18],'hop','Cold Front','The front keeps moving. A shell bounces on to another group.','Second blast',L=>pc(.25+.1*L)+' damage'],
+ [84,1032,[17],'zero','Absolute Zero','Cold without a limit. Bosses stay frozen longer and break more easily.','Boss damage',L=>'+'+12*L+'% while frozen'],
+ [306,1032,[18],'hop','Twin Beam','The cannon splits. A second beam hunts another group and leaves its own trail.','Second beam',L=>pc(.25+.1*L)+' damage'],
  [195,1096,[19,20,21],'melt2','Meltwater','Enemies that shatter leave water. It freezes in the cracks of the tower and repairs it.','For each enemy',L=>(.08*L).toFixed(2)+'% of health'],
  [306,1160,[21,22],'heart','Winter Heart','Every frozen enemy cools the cannon, up to 12. It reloads faster.','For each enemy',L=>'+'+(1.2*L).toFixed(1)+'% speed'],
- [195,1224,[22,23],'eternal','Eternal Winter','The whole field freezes over. Enemies that enter your range freeze at once.','Freeze',L=>s1(.5+.3*L)]]};
+ [195,1224,[22,23],'eternal','Eternal Winter','A blizzard fills your range and slowly freezes the whole field shut.','Field freezes in',L=>s1(1.8/(.2+.12*L))]]};
 
 /* een aanvalsplan: een ruitjesveld met rechte lijnen */
 WT.mortar={shape:'sq',edge:'grid',size:[390,1330],core:[195,40],n:[
@@ -315,7 +315,7 @@ const GR={
  tesla:[[1,'Longer Chain','The lightning finds more enemies before it dies out.','Jumps',L=>''+(3+L)],[13,'Long Arcs','The air is charged. Lightning crosses wider gaps.','Jump range',L=>m1(32+4*L)],[21,'Loose Current','The coil can no longer hold it all. Small bolts strike all over the field.','Bolts',L=>(.27*L).toFixed(1)+' / s'],['Endless Storm','The storm feeds itself.']],
  inferno:[[1,'Wider Flame','The mouth opens. The cloud of fire gets wider.','Flame width',L=>(50+12*L)+'°'],[12,'Longer Flame','More pressure behind the fire. It reaches farther.','Reach',L=>pc(.8+.08*L)+' of your range'],[20,'Fireballs','The core boils over. Fireballs burst from the ground.','Fireballs',L=>(.27*L).toFixed(1)+' / s'],['Endless Fire','There is nothing left that does not burn.']],
  prism:[[1,'More Beams','The crystal gets another face. The laser holds more targets at once.','Beams',L=>(1+(L>=1)+(L>=3)+(L>=5))+', +'+4*L+'% damage'],[12,'Clear Crystal','Nothing is lost in the glass. Beams reach full heat sooner.','Full heat after',L=>s1(4-.5*L)],[17,'Light Show','Too much light for one crystal. Loose beams flash through the field.','Beams',L=>(.27*L).toFixed(1)+' / s'],['Endless Light','No shadow is left on the field.']],
- cryo:[[1,'Larger Shells','More ice in every shell. The blast covers more ground.','Blast size',L=>m1(12+2*L)],[13,'Deep Freeze','The ice gets thicker. Enemies stay frozen for longer.','Frozen for',L=>s1(1.8+.3*L)],[16,'Ice Rain','The Ice Age leaves its mark. Chunks of ice keep falling.','Ice',L=>(.27*L).toFixed(1)+' / s'],['Endless Frost','The cold has no bottom.']],
+ cryo:[[1,'Wider Beam','More cold in the beam. The beam, the trail and the surge cover more ground.','Surge size',L=>m1(12+2*L)],[13,'Deep Freeze','The ice gets thicker. Enemies stay frozen for longer.','Frozen for',L=>s1(1.8+.3*L)],[16,'Ice Rain','The Ice Age leaves its mark. Chunks of ice keep falling.','Ice',L=>(.27*L).toFixed(1)+' / s'],['Endless Frost','The cold has no bottom.']],
  venom:[[1,'Heavy Drops','Thicker venom. Every splash and every puddle is larger.','Splash size',L=>m1(6+.8*L)],[13,'More Drops','The core throws more than one drop at a time.','Extra drops',L=>'+'+(.5*L)],[18,'Spitter','The swamp has pressure left. Drops fly in every direction.','Drops',L=>(.27*L).toFixed(1)+' / s'],['Endless Plague','Every drop finds another host.']],
  drone:[[1,'Larger Hangars','More room in the factory. It keeps more drones in the air.','Drones',L=>'+'+L],[7,'Turbines','The line builds better engines. Drones reach their target sooner.','Speed',L=>(70+14*L)+' m/s'],[19,'Overproduction','The factory no longer stops. Pups keep leaving the line.','Pups',L=>(.27*L).toFixed(1)+' / s'],['Endless Swarm','The factory builds until the sky is full.']],
  magnet:[[1,'Stronger Pulse','More current through the core. Every pulse makes more pairs.','Pairs',L=>''+(2+L)],[14,'Wider Field','The field grows. Poles find each other from farther away and hit a larger area.','Collision size',L=>m1(8+L)],[20,'Loose Poles','The field no longer needs a pulse. Enemies crash into each other all over the place.','Collisions',L=>(.27*L).toFixed(1)+' / s'],['Endless Attraction','Nothing stays apart anymore.']],

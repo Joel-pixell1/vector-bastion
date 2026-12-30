@@ -13,7 +13,7 @@ F('drone','cryo','Frost Wing','#a4f0ff','Every drone shot adds frost to an enemy
 F('drone','mortar','Air Strike','#e6e07a','Drones mark their targets from above. A shell lands on every mark one second later.',{m:1.2});
 F('inferno','tesla','Plasma Storm','#c07bff','The flame turns to plasma. Lightning keeps jumping between all burning enemies.',{hot:['#f6eaff','#b06bff','#5a3cff']});
 F('prism','tesla','Ion Beam','#d58cff','The laser charges its target. Fully charged, it discharges as lightning into the enemies around it.',{m:1.5});
-F('cryo','tesla','Superconductor','#a9c4ff','Every blast leaves a conductor on the ground. Lightning runs through all of them and hits frozen enemies twice as hard.',{m:3});
+F('cryo','tesla','Superconductor','#a9c4ff','Every ice surge leaves a conductor on the ground. Lightning runs through all of them and hits frozen enemies twice as hard.',{m:3});
 F('mortar','tesla','Thunder Battery','#e0c8ff','Lightning strikes where a shell lands and leaves a dome that shocks everything inside.');
 F('inferno','prism','Solar Forge','#ffb86b','A small sun circles the tower. It burns enemies near it and aims its rays at everything that is on fire.');
 F('inferno','cryo','Frostfire','#ffc9a0','A flame and an ice stream turn around the tower. Enemies touched by both explode from thermal shock.',{set:v=>{v.ring=v.ring||1;v.twin=0;}});

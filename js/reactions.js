@@ -75,7 +75,7 @@ RX.level=id=>{const n=RX.uses(id);let l=0;while(l<K.lv.length&&n>=K.lv[l])l++;re
 function trigger(r,e,q){
   const S=G.S,n=RX.uses(q.id),was=RX.level(q.id);S.rx[q.id]=n+1;const lv=RX.level(q.id);
   e.rxT=r.t+K.wait;(r.rxg=r.rxg||{})[q.id]=r.t+K.gap;
-  q.run(r,e,1+K.grow*(lv-1),lv);
+  q.run(r,e,(1+K.grow*(lv-1))*((q.a==='cold'||q.b==='cold')&&r.s.w&&r.s.w.id==='cryo'&&r.s.w.deep?1+.06*r.s.w.deep:1),lv);
   if(!n)G.emit('reaction',{q,lv,first:true});else if(lv>was)G.emit('reaction',{q,lv});
 }
 /* what Reactions left behind: zones and delayed hits, brittle enemies and stumbling ones */
