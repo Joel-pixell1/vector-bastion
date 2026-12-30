@@ -81,7 +81,7 @@ window.LKUI = window.LKUI || {};
       if (!this.w) this.resize(); if (!this.w) return;
       const { g, w, h, d } = this, cx = w / 2, cy = h / 2, R = Math.min(w, h) * .43, z = R / S.range, t = S.time, K = R | 0;
       if (this.key !== K) { this.key = K; this.bg = floor(w, h, d, cx, cy, R, [.33, .66]); }
-      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.bg, 0, 0); g.setTransform(d, 0, 0, d, 0, 0); g.save(); g.translate(cx, cy); if (LKUI.ground) LKUI.ground(this, g, z, R, t, dt);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(LKUI.backdrop ? LKUI.backdrop(this, R, t) : this.bg, 0, 0); g.setTransform(d, 0, 0, d, 0, 0); g.save(); g.translate(cx, cy); if (LKUI.ground) LKUI.ground(this, g, z, R, t, dt);
       for (const e of S.enemies) {
         const x = e.x * z, y = e.y * z, r = Math.max(7, e.r * z); if (Math.abs(x) > cx + r * 2 || Math.abs(y) > cy + r * 2) continue;
         const s = this.sprite(e.type, r, ((t * .8 + e.id * .37) % 1 * FR) | 0), k = s.sz * (1 + (e.hit > 0 ? e.hit * .16 : 0)); g.globalAlpha = (e.ghost ? .25 : 1) * (e.boss || !this.calm ? 1 : LKUI.calm.foe());
