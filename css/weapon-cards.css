@@ -42,4 +42,4 @@
 
 .wgrow .lv8 { font-size: 12.5px; fill: var(--c); }
 .wcard .in > p em { display: block; margin-top: .15em; font-size: .92em; font-style: normal; font-weight: 600; color: var(--w, #fff); }
-.w-tesla { --w: #c79bff; }.w-inferno { --w: #ff7a3c; }.w-prism { --w: #ff6be0; }.w-cryo { --w: #9fe8ff; }.w-venom { --w: #b4f03c; }.w-mortar { --w: #ffd166; }.w-drone { --w: #6dffb0; }.w-magnet { --w: #7d95ff; }
+.w-tesla { --w: #c79bff; }.w-inferno { --w: #ff7a3c; }.w-prism { --w: #ff6be0; }.w-cryo { --w: #9fe8ff; }.w-venom { --w: #b4f03c; }.w-mortar { --w: #ffd166; }.w-drone { --w: #6dffb0; }.w-magnet { --w: #7d95ff; }.w-hydra { --w: #2fe0cf; }

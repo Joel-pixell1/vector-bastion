@@ -13,7 +13,7 @@ const MAPS=[
  {n:[[195,0,[]],[70,110,[1]],[320,110,[1]],[120,235,[2]],[270,235,[3]],[195,360,[4,5]]],h:592},
  {n:[[195,0,[]],[90,105,[1]],[300,165,[2]],[90,235,[3]],[300,300,[4]],[195,400,[5]]],h:632},
  {n:[[195,0,[]],[62,130,[1]],[328,130,[1]],[195,185,[2,3]],[195,300,[4]],[195,415,[5]]],h:647}];
-const X=WP.FT={},ids=['drone','tesla','inferno','prism','cryo','venom','mortar','magnet'];
+const X=WP.FT={},ids=['drone','tesla','inferno','prism','cryo','venom','mortar','magnet','hydra'];
 const T=(base,met,l,step)=>{const key=WP.fuseKey(base,met),F=WP.FUSE[key],M=MAPS[(ids.indexOf(base)*2+ids.indexOf(met))%3],w=WP.BY[key]={id:key,fuse:F,name:F.n,col:F.col,c:[F.n,0,'',0,0,F.d],node:{},at:[],t:[],card:null,map:M};
     l.forEach(([n,d,wh,val],i)=>{w.node['c'+(i+1)]={id:'c'+(i+1),flag:'c'+(i+1),n,d,wh,val,max:5,c:[2,3,3,4,5,5][i],from:M.n[i][2].map(q=>'c'+q)};});
   w.node.end={id:'end',n:'Endless '+F.n,d:'Two weapons, one storm. The whole combine speeds up, up to twice as fast. No maximum.',wh:'Damage',val:L=>'+'+3*L+'%, speed +'+Math.min(100,3*L)+'%',max:1e9,c:5,from:['c6']};X[key]=step;};
@@ -393,4 +393,102 @@ T('drone','magnet',[
 (r,w,u,dt,f,c)=>{for(const q of f.cl||[]){const l=q.l.filter(e=>open(e));if(c[3])for(const e of l)slow(r,e,.5+.4*c[3]);if(c[5]&&!q.g&&l.length>1&&G.rnd()<.1*c[5]){round(r,f,l,q.x,q.y,.8);f.ru[f.ru.length-1].g=1;for(const e of l)push(e,5);}
     if(c[4]){let n=0;for(const d of w.d)if(!(d.off>0)&&d.e&&open(d.e)&&n++<14){fx({k:'nail',x:d.x,y:d.y,x2:d.e.x,y2:d.e.y,l:.22,cap:16});Z(r,d.e,.12+.07*c[4]);}}}f.cl=[];
   if(c[6])every(r,f,'gk',20,dt,()=>{const e=thick(r,20);round(r,f,inR(r,1.05).slice(0,40),e.x,e.y,(1+.4*c[6])/1.5);f.ru[f.ru.length-1].g=1;});});
+
+/* ---------- HYDRA ---------- */
+const {heads}=WP.lib;
+T('hydra','tesla',[
+ ['Long Sparks','The current jumps farther from the links.','Reach',L=>'+'+8*L+'%'],
+ ['Shocking Bite','A bite passes current on to two enemies nearby.','Shock',dm(.12,.06)],
+ ['Return Stroke','At the tail the current turns around and jumps to three enemies.','Each jump',dm(.4,.18)],
+ ['Charged Coil','The body stays charged. It shocks enemies that are close to it.','Shock',L=>x1(.08+.04*L)+' damage / 0.4 s'],
+ ['Discharge','After 25 meals the whole body discharges into every enemy in range.','Discharge',dm(1,.4)],
+ ['Living Lightning','After each pulse a bolt keeps flashing between all heads and the tower.','Bolt',L=>x1(.12+.06*L)+' damage / 0.3 s']],
+(r,w,u,dt,f,c)=>{const B=w.B,H=heads(w);if(c[2])for(const q of H)if(q.bt>.2&&q.e2!==q.e){q.e2=q.e;const p=[];for(const e of around(r,q.x,q.y,24,2,o=>o===q.e)){p.push(q.x,q.y,e.x,e.y);Z(r,e,.12+.06*c[2]);}arc(p,'arc',10);}else if(!(q.bt>0))q.e2=null;
+  if(f.end){f.end=0;f.lv=1.5;if(c[3]&&B.length){const x=B[B.length-2],y=B[B.length-1],p=[];for(const e of around(r,x,y,40,3,()=>false)){p.push(x,y,e.x,e.y);Z(r,e,.4+.18*c[3]);}arc(p,'tesla',4);}}
+  if(c[4]&&tk(f,'ck',.4,dt)){const s=new Set();for(let i=0;i<B.length;i+=4)area(r,B[i],B[i+1],6,e=>s.add(e));const p=[];for(const e of s){if(p.length<24){const i=Math.floor(G.rnd()*B.length/2)*2;p.push(B[i],B[i+1],e.x,e.y);}Z(r,e,.08+.04*c[4]);}}
+  if(c[5]){const k=w.kl+(f.kb||0);if(f.lk!==undefined&&w.k!==f.lk)f.m=(f.m||0)+1;f.lk=w.k;if(f.m>=25){f.m=0;const p=[];for(const e of inR(r)){if(p.length<100&&B.length){const i=Math.floor(G.rnd()*B.length/2)*2;p.push(B[i],B[i+1],e.x,e.y);}Z(r,e,1+.4*c[5]);}arc(p,'tesla',4);}}
+  if(c[6]&&f.lv>0){f.lv-=dt;if(tk(f,'vk',.3,dt)){const p=[];let x=0,y=0;for(const q of H){p.push(x,y,q.x,q.y);onLine(r,x,y,q.x,q.y,3.5,e=>Z(r,e,.12+.06*c[6]));x=q.x;y=q.y;}arc(p,'arc',10);}}});
+
+T('hydra','inferno',[
+ ['Deep Breath','The flames reach farther.','Reach',L=>(19+1.6*L).toFixed(1)+' m'],
+ ['Embers','The breath sets the ground on fire.','Fire',L=>x1(.1+.05*L)+' damage / s'],
+ ['Warm Meal','A burning enemy that is eaten bursts into flames.','Burst',dm(.3,.12)],
+ ['Every Mouth','The other heads learn to breathe fire too.','Their breath',L=>pc(.2+.1*L)+' damage'],
+ ['Fireball','Now and then the snake spits a ball of fire at the largest group.','Fireball',dm(1.2,.5)],
+ ['Burning Skin','The body glows. Everything it touches catches fire.','Body',L=>x1(.1+.05*L)+' damage / 0.3 s']],
+(r,w,u,dt,f,c)=>{const H=heads(w),q=H[0];if(c[2]&&q&&f.bn&&f.bn.length&&tk(f,'gk',.7,dt)){const e=f.bn[Math.floor(G.rnd()*f.bn.length)];patch(r,'fire',e.x,e.y,6,3,.1+.05*c[2]);}
+  if(c[3]){for(const e of f.bn||[])watch(f,e);died(f,e=>{if(f.bs>4)return;f.bs=(f.bs||0)+1;boom(r,e.x,e.y,8,.3+.12*c[3],'#ff9468');});f.bs=Math.max(0,(f.bs||0)-dt*8);}
+  f.fb=f.fb||[];if(c[5]&&q)every(r,f,'bk',5,dt,()=>{const e=thick(r,14);if(e)f.fb.push({x:q.x,y:q.y,X:e.x,Y:e.y,t:0});});for(const b of f.fb){b.t+=dt/.55;if(b.t>=1){boom(r,b.X,b.Y,12,1.2+.5*c[5],'#ff9468',e=>{e.brn=Math.max(e.brn||0,3);});patch(r,'fire',b.X,b.Y,9,4,.2);}}f.fb=f.fb.filter(b=>b.t<1);
+  if(c[6]&&tk(f,'sk',.3,dt)){const s=new Set(),B=w.B;for(let i=0;i<B.length;i+=2)area(r,B[i],B[i+1],3.4,e=>s.add(e));for(const e of s){e.brn=Math.max(e.brn||0,2);e.brk=Math.max(1,e.brk||0);Z(r,e,.1+.05*c[6]);}}});
+
+T('hydra','prism',[
+ ['Hard Stare','Enemies turn to glass sooner.','Glass after',L=>s1(2.4-.2*L)],
+ ['Splinters','Shattering glass flies into the enemies around it.','Splinters',dm(.4,.18)],
+ ['Reflection','The beam bounces off its target to one more enemy.','Second enemy',dm(.06,.04)],
+ ['Many Eyes','The other heads open their eyes too.','Their beam',L=>pc(.2+.1*L)+' damage'],
+ ['Glass Scales','Light leaks out of the body and burns whoever is beside it.','Light',L=>x1(.06+.03*L)+' damage / 0.25 s'],
+ ['Evil Eye','Every 16 seconds an eye opens above the tower. Everything it sees stands still.','Eye',dm(.8,.35)]],
+(r,w,u,dt,f,c)=>{if(c[2])for(const e of f.sh||[])for(const o of around(r,e.x,e.y,16,5,o=>o===e)){fx({k:'zap',x:e.x,y:e.y,x2:o.x,y2:o.y,l:.25,cap:20,c:'#ead2ff',w:1.4});Z(r,o,.4+.18*c[2]);}f.sh=[];
+  if(tk(f,'rk',.25,dt)){f.rf=[];if(c[3])for(const [,e] of f.l||[]){const o=around(r,e.x,e.y,36,1,o=>o===e)[0];if(o){f.rf.push([e,o]);Z(r,o,.06+.04*c[3]);}}if(c[5]){const s=new Set(),B=w.B;for(let i=0;i<B.length;i+=4)area(r,B[i],B[i+1],7,e=>s.add(e));for(const e of s)Z(r,e,.06+.03*c[5]);}}
+  if(f.ey>0)f.ey-=dt;if(c[6])every(r,f,'ek',16,dt,()=>{f.ey=1.4;for(const e of inR(r)){freeze(r,e,1.2);Z(r,e,.8+.35*c[6]);}});});
+
+T('hydra','cryo',[
+ ['Thick Ice','The ridge stands longer.','Ridge lasts',L=>s1(4+.5*L)],
+ ['Icicles','The ridge grows spikes that shoot out now and then.','Each spike',dm(.15,.08)],
+ ['Cold Blood','A bite in a frozen enemy goes deeper.','Extra damage',dm(.25,.12)],
+ ['Break Up','Where the ridge melts, it breaks and hits everything around it.','Break',dm(.12,.06)],
+ ['Ice Fangs','Every bite can freeze its prey.','Chance',L=>10*L+'%'],
+ ['Glacier','Every 18 seconds the whole ridge bursts at once.','Burst',dm(1,.4)]],
+(r,w,u,dt,f,c)=>{const l=f.ic||[];if(c[2]&&l.length&&tk(f,'sk',.35,dt)){const q=l[Math.floor(G.rnd()*l.length)],e=around(r,q.x,q.y,18,1,()=>false)[0];if(e){fx({k:'zap',x:q.x,y:q.y,x2:e.x,y2:e.y,l:.22,cap:16,c:'#cfefff',w:2});Z(r,e,.15+.08*c[2]);}}
+  for(const q of heads(w)){if(q.bt>.2&&!q.fd){q.fd=1;const e=q.e;if(e&&open(e)){if(c[3]&&e.fz>0)Z(r,e,.25+.12*c[3]);if(c[5]&&G.rnd()<.1*c[5])freeze(r,e,1,1);}}else if(!(q.bt>0))q.fd=0;}
+  if(c[4]&&f.li)for(const q of f.li)if(q.t<=0&&!q.x2){q.x2=1;if(G.rnd()<.5){fx({k:'shatter',x:q.x,y:q.y,l:.4,cap:10,s:q.s});area(r,q.x,q.y,7,e=>Z(r,e,2*(.12+.06*c[4])));}}f.li=l.slice(0,8);
+  if(c[6])every(r,f,'gk',18,dt,()=>{const s=new Set();l.forEach((q,i)=>{if(i%3===0)fx({k:'ice',x:q.x,y:q.y,r:8,l:.6,cap:20});area(r,q.x,q.y,9,e=>s.add(e));});for(const e of s){freeze(r,e,1,1);Z(r,e,1+.4*c[6]);}});});
+
+T('hydra','venom',[
+ ['Wide Hood','The fan gets wider.','Drops',L=>''+(5+L)],
+ ['Sticky Venom','The pools stay longer.','Pools last',L=>s1(3.5+.5*L)],
+ ['Paralysis','Whoever stands in a pool for too long can no longer move.','After',L=>s1(3.5-.3*L)],
+ ['Feeding Grounds','The snake bites harder in its own venom.','Extra damage',dm(.2,.1)],
+ ['Spitting Tail','The tail spits along, the other way.','Each drop',dm(.3,.12)],
+ ['Dead Water','Every 18 seconds all pools boil over at once.','Boil',dm(.9,.4)]],
+(r,w,u,dt,f,c)=>{if(c[3]&&f.on&&f.on!==f.lo){f.lo=f.on;for(const e of f.on){e.pz=(e.pz||0)+.5;if(e.pz>=3.5-.3*c[3]){e.pz=0;freeze(r,e,1.2);}}}
+  const wet=e=>(f.po||[]).some(p=>(p.x-e.x)**2+(p.y-e.y)**2<(p.r+2)**2);if(c[4])for(const q of heads(w)){if(q.bt>.2&&!q.fd){q.fd=1;if(q.e&&open(q.e)&&wet(q.e))Z(r,q.e,.2+.1*c[4]);}else if(!(q.bt>0))q.fd=0;}
+  if(c[5]&&w.B.length>6&&tk(f,'tk',2.4,dt)){const B=w.B,x=B[B.length-2],y=B[B.length-1],l=around(r,x,y,34,3,()=>false);for(const e of l){fx({k:'spore',x,y,x2:e.x,y2:e.y,l:.35,cap:16});Z(r,e,.3+.12*c[5]);}}
+  if(c[6])every(r,f,'bk',18,dt,()=>{const s=new Set();for(const p of f.po||[]){fx({k:'venom',x:p.x,y:p.y,r:p.r*1.3,l:.6,cap:20});area(r,p.x,p.y,p.r*1.4,e=>s.add(e));}for(const e of s)Z(r,e,.9+.4*c[6]);});});
+
+T('hydra','mortar',[
+ ['Larger Shells','Every blast from the body covers more ground.','Blast size',L=>'+'+6*L+'%'],
+ ['Scorched Belly','The guns run hot. Shells leave fire behind.','Fire',L=>x1(.08+.04*L)+' damage / s'],
+ ['Shake','Blasts throw enemies back.','Thrown back',L=>(.8+.6*L).toFixed(1)+' m'],
+ ['Tail Gun','The tail carries a gun of its own, twice as heavy.','Tail gun',dm(.6,.25)],
+ ['Bait','Shells follow the bite. Where the snake bites, one falls after it.','Shell',dm(.25,.1)],
+ ['Rolling Thunder','Every 5th volley repeats itself twice.','Repeats',dm(.3,.12)]],
+(r,w,u,dt,f,c)=>{for(const q of f.bl||[]){if(c[2]&&G.rnd()<.4)patch(r,'fire',q.X,q.Y,6,2.5,.08+.04*c[2]);if(c[3])for(const e of around(r,q.X,q.Y,u.S,6,()=>false))push(e,.8+.6*c[3]);}f.bl=[];const B=w.B;
+  if(c[4]&&B.length>6&&tk(f,'tk',3,dt)){const x=B[B.length-2],y=B[B.length-1],e=around(r,x,y,60,30,()=>false).sort((a,b)=>b.hp-a.hp)[0];if(e)f.sh.push({e,x,y,X:e.x,Y:e.y,t:0,m:(.6+.25*c[4])/.85,big:1});}
+  if(c[5])for(const q of heads(w)){if(q.bt>.2&&!q.fd){q.fd=1;if(q.e&&f.sh.length<30)f.sh.push({e:q.e,x:0,y:0,X:q.x,Y:q.y,t:0,m:(.25+.1*c[5])/.85});}else if(!(q.bt>0))q.fd=0;}
+  if(c[6]&&f.vn!==f.lv){f.lv=f.vn;if(f.vn%5===0)f.rp=[.35,.7];}if(f.rp){for(let i=0;i<f.rp.length;i++)f.rp[i]-=dt;if(f.rp[0]<=0){f.rp.shift();f.fl=.25;for(let i=2;i<B.length&&f.sh.length<30;i+=6){const e=around(r,B[i],B[i+1],34,3,()=>false).pop();if(e)f.sh.push({e,x:B[i],y:B[i+1],X:e.x,Y:e.y,t:0,m:(.3+.12*c[6])/.85});}}if(!f.rp.length)f.rp=null;}});
+
+T('hydra','magnet',[
+ ['Stronger Pull','The jaws pull harder and from farther away.','Reach',L=>(17+1.5*L).toFixed(1)+' m'],
+ ['Full Mouth','The more prey, the harder the collision, up to 10.','For each enemy',L=>'+'+(5+2*L)+'% damage'],
+ ['Iron Links','Every collision throws iron off the body.','Each piece',dm(.12,.06)],
+ ['Held Tight','Whoever survives sticks to the jaws for a moment.','Stuck for',L=>s1(.2+.12*L)],
+ ['Opposite Pole','The tail pulls as well and has a collision of its own.','Tail',dm(.3,.14)],
+ ['Feeding Time','Every 18 seconds the whole field is dragged to the head.','Collision',dm(1,.4)]],
+(r,w,u,dt,f,c)=>{const B=w.B,q=heads(w)[0];if(f.cl){if(c[3])for(let i=0;i<6&&B.length;i++){const j=Math.floor(G.rnd()*B.length/2)*2,e=around(r,B[j],B[j+1],24,1,()=>false)[0];if(e){fx({k:'nail',x:B[j],y:B[j+1],x2:e.x,y2:e.y,l:.24,cap:16});Z(r,e,.12+.06*c[3]);}}if(c[4])for(const e of f.cl.l)if(open(e))freeze(r,e,.2+.12*c[4]);
+    if(c[5]&&B.length>6){const x=B[B.length-2],y=B[B.length-1],l=around(r,x,y,14,10,()=>false);if(l.length){fx({k:'clash',x,y,r:7,a:0,l:.45,cap:14});for(const e of l){drag(e,x,y,.7);Z(r,e,.3+.14*c[5]);}}}}
+  if(f.ft>0&&q){f.ft-=dt;for(const e of inR(r,1.05)){const d=Math.hypot(e.x-q.x,e.y-q.y);if(d>5)drag(e,q.x,q.y,Math.min(1,42*dt/d));}if(f.ft<=0){fx({k:'burst',x:q.x,y:q.y,r:15,l:.7,cap:3});area(r,q.x,q.y,15,e=>Z(r,e,1+.4*c[6]));}}if(c[6])every(r,f,'fk',18,dt,()=>{f.ft=.8;});});
+
+T('drone','hydra',[
+ ['More Links','The serpent grows longer.','Extra links',L=>'+'+L],
+ ['Slipstream','Drones fly along behind it and strike everything that it hits.','Strike',dm(.15,.08)],
+ ['Shed Light','It drops links along the way. They burst after a second.','Each link',dm(.2,.1)],
+ ['Loop','At the edge the serpent can turn around and come back.','Chance',L=>12*L+'%'],
+ ['Fresh Prey','Every 20 enemies the serpent hits call a small one along.','Small serpent',dm(.7,.3)],
+ ['Two Serpents','Every 20 seconds two serpents cross the field at the same time.','Each serpent',dm(1.2,.4)]],
+(r,w,u,dt,f,c)=>{const fly=WP.lib.swoop;f.ds=f.ds||[];for(const e of f.hit){f.n=(f.n||0)+1;if(c[2]&&open(e)){const d=w.d[Math.floor(G.rnd()*w.d.length)];if(d&&!(d.off>0)){fx({k:'zap',x:d.x,y:d.y,x2:e.x,y2:e.y,l:.18,cap:16,c:'#5ff0c0',w:1.3});Z(r,e,.15+.08*c[2]);}}}
+  for(const q of f.sv.slice()){if(c[3]&&q.p<q.L&&q.p-(q.lp||0)>13){q.lp=q.p;f.ds.push({x:q.x,y:q.y,t:1});}if(c[4]&&!q.bk&&q.p>=q.L){q.bk=1;if(q.m>=1&&!q.r2&&G.rnd()<.12*c[4]){const e=thick(r,14);if(e){fly(1,e);f.sv[f.sv.length-1].r2=1;}}}}
+  for(const q of f.ds){q.t-=dt;if(q.t<=0)boom(r,q.x,q.y,8,.2+.1*c[3],'#5ff0c0');}f.ds=f.ds.filter(q=>q.t>0);
+  if(c[5]&&f.n>=20){f.n=0;const e=thick(r,12);if(e&&f.sv.length<4)fly((.7+.3*c[5])/2.3,e);}
+  if(c[6])every(r,f,'tk',20,dt,()=>{const e=thick(r,16);if(e){fly((1.2+.4*c[6])/2.3,e);fly((1.2+.4*c[6])/2.3,e);const q=f.sv[f.sv.length-1],D=r.s.range*1.35;q.a+=Math.PI/2;q.x0=e.x-Math.cos(q.a)*D;q.y0=e.y-Math.sin(q.a)*D;}});});
 })();

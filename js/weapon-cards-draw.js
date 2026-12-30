@@ -22,12 +22,18 @@
 
   /* ---------- de kern: het wapen midden in de toren ---------- (g staat op het midden, k = maat, a = kijkrichting) */
   const drop = (g, x, y, k, f, c, w = 1.6, a = 1) => { g.beginPath(); g.moveTo(x - 1.6 * k, y); g.lineTo(x - .1 * k, y - .8 * k); g.lineTo(x + .7 * k, y - .6 * k); g.lineTo(x + k, y); g.lineTo(x + .7 * k, y + .6 * k); g.lineTo(x - .1 * k, y + .8 * k); g.closePath(); fill(g, f, a); line(g, c, w, a); };
+  /* HYDRA: een schakel is een ruit met een ruggengraat; de kop is een wig met twee kaken die opengaan bij een beet */
+  let HC = '#2fe0cf'; const HD = '#06201f', HL = '#d8fff9';   /* HC volgt de kleur van de combine */
+  const hlink = (g, x, y, a, k, al = 1, c = HC) => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(k * 1.15, 0); g.lineTo(0, k * .9); g.lineTo(-k * .75, k * .35); g.lineTo(-k * .75, -k * .35); g.lineTo(0, -k * .9); g.closePath(); fill(g, HD, al); fill(g, c, .16 * al); line(g, c, 2, al); g.beginPath(); g.moveTo(k * .5, 0); g.lineTo(-k * .4, 0); line(g, HL, 1.3, .8 * al); g.restore(); };
+  const hhead = (g, x, y, a, k, o, al = 1, c = HC) => { g.save(); g.translate(x, y); g.rotate(a); for (const e of [-1, 1]) { g.save(); g.rotate(e * (.08 + .5 * o)); g.beginPath(); g.moveTo(k * 2, e * k * .12); g.lineTo(k * .9, e * k * .95); g.lineTo(-k * .5, e * k * 1.15); g.lineTo(-k * 1.1, e * k * .5); g.lineTo(-k * .5, 0); g.lineTo(k * .8, e * k * .1); g.closePath(); fill(g, HD, al); fill(g, c, .2 * al); line(g, c, 2.3, al); g.beginPath(); for (const d of [1.55, 1.05]) { g.moveTo(k * d, e * k * .22); g.lineTo(k * (d - .12), -e * k * .22 * (.4 + o)); } line(g, HL, 1.4, al * (.4 + .6 * o)); g.beginPath(); g.moveTo(k * .45, e * k * .62); g.lineTo(-k * .05, e * k * .55); line(g, HL, 2.2, al); g.beginPath(); g.moveTo(-k * .6, e * k * 1.05); g.lineTo(-k * 1.9, e * k * 1.5); g.lineTo(-k * 1, e * k * .55); fill(g, HD, al); line(g, c, 1.4, al); g.restore(); } g.restore(); };
+  const hbody = (g, B, z, k, al, x, y) => { const n = B.length / 2; for (let i = n - 1; i >= 0; i--) { const X = B[i * 2] * z, Y = B[i * 2 + 1] * z, a = Math.atan2((i ? B[i * 2 - 1] * z : y) - Y, (i ? B[i * 2 - 2] * z : x) - X); hlink(g, X, Y, a, k * (1 - .5 * i / Math.max(8, n)), al); } };
   /* MAGNETAR: twee polen, rood en blauw. Een bol met veldlijnen die uit de polen komen en weer terugkeren */
   const PR = '#ff4a62', PB = '#6f9bff';
   const loops = (g, x, y, k, a, n, al, w = 1.2) => { g.save(); g.translate(x, y); g.rotate(a); for (const e of [-1, 1]) for (let i = 0; i < n; i++) { const h = k * (1 + i * .62), l = k * (.55 + i * .3); g.beginPath(); g.moveTo(0, -k * .3); g.bezierCurveTo(e * h, -k * .3 - l, e * h * 1.15, -l * .3, e * h, 0); line(g, PR, w, al * (1 - i * .26)); g.beginPath(); g.moveTo(e * h, 0); g.bezierCurveTo(e * h * 1.15, l * .3, e * h, k * .3 + l, 0, k * .3); line(g, PB, w, al * (1 - i * .26)); } g.restore(); };
   /* een stuk schroot: hoekig, donker, met een lichte rand */
   const iron = (g, x, y, k, a, i, al = 1) => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); if (i % 3 === 0) { g.moveTo(-k, -k * .5); g.lineTo(k * .8, -k * .7); g.lineTo(k, k * .4); g.lineTo(-k * .6, k * .7); } else if (i % 3 === 1) { g.moveTo(-k * 1.2, 0); g.lineTo(k * .2, -k * .7); g.lineTo(k, k * .5); } else { g.moveTo(-k, -k * .3); g.lineTo(0, -k * .8); g.lineTo(k, 0); g.lineTo(k * .2, k * .8); g.lineTo(-k * .8, k * .5); } g.closePath(); fill(g, '#141824', al); line(g, '#aeb9d6', 1.2, .85 * al); g.restore(); };
   const CORE = {
+    hydra(g, k, a, t, c, w) { for (let i = 0; i < 3; i++) { const q = t * .5 + i * TAU / 3, n = 5; for (let j = n; j > 0; j--) { const b = q - j * .3; hlink(g, C(b) * k * .82, S(b) * k * .82, b + TAU / 4, k * .2 * (1.1 - j * .1)); } hhead(g, C(q) * k * .82, S(q) * k * .82, q + TAU / 4, k * .24, .5 + .5 * S(t * 3 + i * 2)); } poly(g, 4, k * .3, t, 0, 0); fill(g, HL, .9); },
     magnet(g, k, a, t, c, w) { const p = w.pu > 0 ? w.pu / .4 : 0; g.save(); g.rotate(a + TAU / 4); loops(g, 0, 0, k * .92, 0, 1, .55 + .4 * p, 1.4); for (const e of [-1, 1]) { g.beginPath(); g.moveTo(-k * .4, 0); g.lineTo(-k * .4, e * k * .62); g.lineTo(0, e * k * (1 + .12 * p)); g.lineTo(k * .4, e * k * .62); g.lineTo(k * .4, 0); g.closePath(); const q = e < 0 ? PR : PB; fill(g, e < 0 ? '#260d13' : '#0c1430'); if (p) fill(g, q, .55 * p); line(g, q, 2); g.beginPath(); g.moveTo(-k * .4, e * k * .34); g.lineTo(k * .4, e * k * .34); line(g, q, 1.2, .7); } g.restore(); poly(g, 6, k * .2, t * .6, 0, 0); fill(g, '#f2f5ff'); },
     tesla(g, k, a, t, c, w) { for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(0, 0, k * (1.02 - i * .17), 0, TAU); line(g, c, 1.5, .95 - i * .25); } g.beginPath(); for (let i = 0; i < 6; i++) { const q = i * TAU / 6 + t * .5; g.moveTo(C(q) * k * .62, S(q) * k * .62); g.lineTo(C(q) * k * 1.02, S(q) * k * 1.02); } line(g, c, 2.2, .8); poly(g, 6, k * .48, -t * .8, 0, 0); fill(g, '#191026'); line(g, '#e6d5ff', 1.7); poly(g, 6, k * .24, 0, 0, 0); fill(g, '#fbf6ff'); g.beginPath(); for (let i = 0; i < 3; i++) { const q = Math.floor(t * 11) + i * 7, b = rnd(q, 3) * TAU; zig(g, C(b) * k * .3, S(b) * k * .3, C(b + .3) * k * 1.35, S(b + .3) * k * 1.35, q, 4); } line(g, c, 3, .3); line(g, '#f1e6ff', 1, .95); },
     inferno(g, k, a, t, c, w, v) { g.rotate(a); for (const e of v && v.twin ? [1, -1] : [1]) { g.beginPath(); g.moveTo(e * k * 1.45, -k * .62); g.lineTo(e * k * 1.45, k * .62); g.lineTo(e * k * .4, k * .36); g.lineTo(e * k * .4, -k * .36); g.closePath(); fill(g, '#160d08'); line(g, c, 1.9); g.beginPath(); g.moveTo(e * k, -k * .5); g.lineTo(e * k, k * .5); line(g, c, 1.2, .7); } for (const e of [-1, 1]) { poly(g, 4, k * .36, 0, -k * .2, e * k * .72); fill(g, '#160d08'); line(g, c, 1.4); } poly(g, 6, k * .74, 0, 0, 0); fill(g, '#160d08'); line(g, c, 2); g.globalCompositeOperation = 'lighter'; glow(g, '#ff9a3c', 0, 0, k * (.8 + .08 * S(t * 9)), .9); g.globalCompositeOperation = 'source-over'; poly(g, 6, k * .28, t, 0, 0); fill(g, '#fff0c8'); },
@@ -44,6 +50,7 @@
      seam = lichtnaden, eng = motoren [x, y, maat]. Platen worden één keer getekend en daarna als plaatje hergebruikt. Fenrir is dezelfde vorm, groot, met kaken. */
   const SHIP = {
     wolf: { s: 18, hull: [[[15, 0], [-7, 9.5], [-3.5, 0]]], wing: { p: [-5, 7], a: .35, l: [[[-2.5, 8.8], [-15, 12.5], [-8, 5]]], t: [[[5, 6], [-1, 12.5], [-3, 9.2]]] }, seam: [[[7, 1.8], [1.5, 4.6]]], eng: [[-4, 0, 1]] },
+    bomb: { s: 20, hull: [[[11, 0], [8, 6], [-8, 8.5], [-11, 0]]], wing: { p: [-2, 8], a: .25, l: [[[5, 7.5], [1, 15], [-12, 17], [-9, 8.5]]], t: [[[9, 8], [6, 14], [3, 13.5]]] }, seam: [[[5, 3.4], [-5, 4.6]]], eng: [[-10, 4.5, .9]] },
     fenrir: { s: 60, hull: [[[24, 0], [10, 11], [-20, 17], [-10, 0]], [[-6, 16], [-46, 32], [-22, 9]]], wing: { p: [-8, 8], a: .7, l: [[[52, 1], [32, 14], [2, 24], [-12, 19], [12, 11]], [[42, 5], [37, -2.5], [33, 7.5]], [[29, 8], [24, -.5], [20, 10]]], t: [] }, seam: [[[13, 3.6], [1, 9.5]], [[40, 8.5], [8, 20]]], eng: [[-16, 6, 2.2]] }
   };
   const plates = {}, Q = 3;
@@ -78,11 +85,20 @@
     const f = q._r || 0, w = v.heavy ? 1.5 : 1.05, L = v.heavy ? 12 : 10; g.save(); g.rotate((q.ca ?? q.a) - q._a); g.translate(-3.2 * f, 0);
     for (const e of v.duo ? [-1.9, 1.9] : [0]) { g.beginPath(); g.rect(0, e - w, L, w * 2); fill(g, '#050d09'); line(g, '#eafff4', 1); if (f > 0) { g.globalCompositeOperation = 'lighter'; glow(g, c, L, e, 15 * f, f); g.beginPath(); g.moveTo(L, e - 3.4 * f); g.lineTo(L + 12 * f, e); g.lineTo(L, e + 3.4 * f); g.closePath(); fill(g, '#ffffff', f); g.globalCompositeOperation = 'source-over'; } }
     poly(g, 6, 3.4, 0, 0, 0); fill(g, '#050d09'); line(g, c, 1.2); poly(g, 6, 1.5, 0, 0, 0); fill(g, '#ffffff'); g.restore(); };
-  /* het plasmaschild: een kleine boog voor de neus, dunner als de lading opraakt en weg als hij leeg is */
-  const plasma = (g, q, t, v) => {
-    if (q.br > 0) { poly(g, 3, 2 + 3 * q.ch, t * 4, 19, 0); line(g, '#8fe0ff', .9, .4); return; }
-    const h = q.hits && q.hits.length ? q.hits[q.hits.length - 1].t / .35 : 0, H = .78 + .05 * v.guard, R = 20 + 3 * h, en = q.ch; g.save(); g.rotate((q.ca ?? q.a) - q._a); g.beginPath(); g.arc(-1, 0, R, -H, H);
-    g.globalCompositeOperation = 'lighter'; line(g, '#3a8cff', 7 + 6 * h, .14 + .2 * en + .3 * h); line(g, '#6dffe0', 3.6, .2 + .25 * en); g.globalCompositeOperation = 'source-over'; line(g, '#f2fdff', .8 + 1.1 * en, .5 + .45 * en); g.restore(); };
+  /* een verdediger: een zeshoekige plaat. Vastgeklikt vormen ze samen één muur met een plasmarand aan de voorkant */
+  const HX = i => TAU / 12 + i * TAU / 6;
+  const plate = (g, q, z, t, c, R) => { const x = q.x * z, y = q.y * z, k = R * (q.on ? 1 : .82) * (q.br ? .8 : 1), a = q.br ? .45 : 1, a0 = q.a, h = Math.max(0, q.fl) / .35, ck = Math.max(0, q.ck) / .35;
+    if (!q.on) { g.beginPath(); g.moveTo(x - C(q.a) * k * .8, y - S(q.a) * k * .8); g.lineTo(x - C(q.a) * k * 1.7, y - S(q.a) * k * 1.7); line(g, c, 3, .5 * a); }
+    g.save(); g.translate(x, y); g.rotate(a0); g.globalAlpha = a; const p = (s, o = 0) => { g.beginPath(); for (let i = 0; i < 6; i++) { const b = o + i * TAU / 6 + TAU / 12 * 0; g[i ? 'lineTo' : 'moveTo'](C(b) * s, S(b) * s); } g.closePath(); };
+    p(k); fill(g, '#07130f'); fill(g, '#3a8cff', (.08 + .14 * q.ch + .4 * h + .4 * ck) * a); line(g, c, 1.8, a); p(k * .62); line(g, '#8fe0ff', 1.1, (.25 + .6 * q.ch) * a);
+    g.beginPath(); for (const e of [-1, 1]) { g.moveTo(-k * .16, e * k * .3); g.lineTo(k * .2, 0); } line(g, '#f2fdff', 1.7, a); if (ck > 0) { p(k * (1 + .25 * (1 - ck))); line(g, '#f2fdff', 2, ck); } g.restore(); };
+  const wall = (g, w, z, t, c, r) => { const l = w.df; if (!l) return; const R = 5.2 * z / Math.sqrt(3), on = l.filter(q => q.on);
+    for (const q of l) plate(g, q, z, t, c, R);
+    if (w.wl.ring) { if (on.length > 2) { const h = Math.max(...on.map(q => q.fl), 0) / .35; g.beginPath(); on.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](q.x * z * 1.22, q.y * z * 1.22)); g.closePath(); line(g, '#3a8cff', 7, .14 + .2 * h); line(g, '#8fe0ff', 1.6, .75); } return; }
+    /* de voorrand loopt langs de buitenste platen */
+    const f = on.filter(q => q.c && !on.some(o => o !== q && o.c && o.c[0] < q.c[0] && Math.abs(o.c[1] - q.c[1]) < .6)).sort((a, b) => a.c[1] - b.c[1]); if (!f.length) return; const a = w.wl.a, h = Math.max(...f.map(q => q.fl), 0) / .35, G2 = R * .28, ram = w.wl.ram > 0 ? 1 : 0;
+    g.beginPath(); let m = 0; for (const q of f) for (const b of [-TAU / 6, 0, TAU / 6]) { const X = q.x * z + C(a) * G2 + C(a + b) * R, Y = q.y * z + S(a) * G2 + S(a + b) * R; g[m++ ? 'lineTo' : 'moveTo'](X, Y); }
+    g.globalCompositeOperation = 'lighter'; line(g, '#3a8cff', 8 + 5 * h + 5 * ram, .2 + .25 * h + .2 * ram); g.globalCompositeOperation = 'source-over'; line(g, '#8fe0ff', 2.2 + ram, .9); };
   /* Fenrir: de roedel als één dier; de kaken zijn twee platen die dichtklappen */
   const fenrir = (g, F, z, t, c, sh, w) => {
     const x = F.x * z, y = F.y * z, run = F.run > 0; if (F.o === undefined) F.o = { cd: 0, i: 0, a: F.a };
@@ -108,6 +124,13 @@
   const soft = view => { if (view.soft) return; view.soft = 1; const f = view.resize; view.resize = function () { f.call(this); if (this.d <= 1.3 || !this.w) return; this.d = 1.3; this.c.width = this.w * 1.3; this.c.height = this.h * 1.3; this.sprites.clear(); this.key = ''; }; setTimeout(() => view.resize(), 0); };
   const quality = view => { if (view.home) return; const n = performance.now(), d = n - qLast; qLast = n; if (d > 250) return; qAvg += (d - qAvg) * .05; if (qAvg > 27) { QL = Math.max(.35, QL - .012); if (QL <= .35) soft(view); } else if (qAvg < 19) QL = Math.min(1, QL + .003); };
   const DRAW = {
+    hydra(g, w, r, t, z, m, W, v) { const M = w.hd[0]; if (!M) return; HC = W.col; const k = 11 * (1 + .012 * Math.min(25, w.n)) * (1 + .03 * (v.gorge || 0)), x = M.x * z, y = M.y * z;
+      for (const q of w.yg) if (q.B) { const o = Math.min(1, q.t); hbody(g, q.B, z, 5, o, q.x * z, q.y * z); hhead(g, q.x * z, q.y * z, q.a, 5, q.bt > 0 ? 1 : .15, o); }
+      if (w.dg > 0) { const e = 1 - w.dg / .7; g.beginPath(); g.arc(x, y, 30 * (1 - e), 0, TAU); line(g, HC, 1.5, 1 - e); return; }
+      add(g, () => glow(g, HC, x, y, k * 4, .3)); hbody(g, w.B, z, k, 1, x, y);
+      for (const q of [...w.hd.slice(1), ...w.xh]) { if (q.X === undefined) continue; const X = q.X * z, Y = q.Y * z, hx = q.x * z, hy = q.y * z, dx = hx - X, dy = hy - Y, L = Math.hypot(dx, dy), n = Math.max(2, Math.min(9, Math.round(L / (k * 1.35)))), b = S(t * 3 + q.at) * .22, o = q.t === undefined ? 1 : Math.min(1, q.t); let px = X, py = Y; for (let i = 1; i <= n; i++) { const p = i / (n + .6), s = S(p * Math.PI) * b, qx = X + dx * p - dy * s, qy = Y + dy * p + dx * s; hlink(g, qx, qy, Math.atan2(qy - py, qx - px), k * (.62 + .1 * p), o); px = qx; py = qy; } hhead(g, hx, hy, q.a, k * (q.t === undefined ? .92 : .7), q.bt > 0 ? 1 : .12, o); }
+      hhead(g, x, y, M.a, k * 1.12, M.bt > 0 ? 1 : w.lu > 0 ? .7 : .12);
+      if (w.br) { const o = w.br.t / .5; for (const [a, b, c, d] of w.br.l) { g.beginPath(); g.moveTo(a * z, b * z); g.lineTo(c * z, d * z); line(g, HC, 9 * o, .22 * o); neon(g, HC, 2 * o + .3, o); } } },
     magnet(g, w, r, t, z, m, W, v) {
       for (const e of r.e) if (e.mag > 0 && !e.dead && e.d < 112) { const x = e.x * z, y = e.y * z, R = e.sz * z * .75 + 5, a = t * 1.5 + e.id, al = Math.min(1, e.mag) * .7; g.beginPath(); g.arc(x, y, R, a, a + 1.1); line(g, PR, 1.4, al); g.beginPath(); g.arc(x, y, R, a + Math.PI, a + Math.PI + 1.1); line(g, PB, 1.4, al); }
       for (const p of w.pr) { if (p.t < 0) continue; const X = p.x * z, Y = p.y * z, u = Math.min(1, p.t / .24), k = Math.max(0, (p.t - .24) / .28), al = p.lo || w.pr.indexOf(p) > 2 ? .5 : 1; let i = -1;
@@ -153,11 +176,12 @@
       const trail = (x, y, a, k, n, s) => { for (let j = 1; j <= n; j++) on(x - C(a) * j * s, y - S(a) * j * s, a, k, () => { g.beginPath(); g.moveTo(-6, 6); g.lineTo(1, 0); g.lineTo(-6, -6); line(g, K, 1.6, .65 - j * .17); }); };
       const fast = w.fast > 0;
       if (v.factory) factory(g, w, r, t, z, W, v);
+      wall(g, w, z, t, K, r);
       if (v.pack) { const sq = {}; for (const q of w.d) if (q.e && q.s >= 0) (sq[q.s] = sq[q.s] || []).push(q); const seen = new Set();
         for (const k in sq) { const l = sq[k], e = l[0].e; if (e.dead) continue; if (l.length > 1 && l.every(q => Math.hypot(q.x - e.x, q.y - e.y) < 20)) { g.beginPath(); l.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](q.x * z, q.y * z)); g.closePath(); line(g, K, 1.1, .4); } if (seen.has(e)) continue; seen.add(e); const q = Math.max(12, e.sz * z * 1.6) * 1.25; poly(g, 3, q, t * 1.5 + +k, e.x * z, e.y * z); line(g, K, 1.4, .8); } }
       const many = w.d.length > 14, dt = w.dt || .016, sh = (G, k, q, x, y, a, sc, c, o) => ship(G, k, q, x, y, a, sc, c, { t, dt, fast, tier: mk >= 3, lite: 0, ...o });
       if (w.fen) fenrir(g, w.fen, z, t, K, sh, w);
-      w.d.forEach(q => { if (w.fen && q.in) return; const k = (many ? .7 : .95) * (w.fen ? .7 : 1) * (q.L === 2 ? 1.45 : q.L ? 1.2 : q.E ? 1.12 : 1) * gr; sh(g, 'wolf', q, q.x * z, q.y * z, q.a, k, K, { el: q.E, open: q.on, tier: mk >= 4 || q.L, lite: many ? 2 : 0, top: w.fen ? null : () => { if (v.guard) plasma(g, q, t, v); cannon(g, q, K, v); } }); });
+      w.d.forEach(q => { if (w.fen && q.in) return; const k = (many ? .7 : .95) * (w.fen ? .7 : 1) * (q.L === 2 ? 1.45 : q.L ? 1.2 : q.E ? 1.12 : 1) * gr; sh(g, q.B ? 'bomb' : 'wolf', q, q.x * z, q.y * z, q.a, k, K, { el: q.E, open: q.on, tier: mk >= 4 || q.L, lite: many ? 2 : 0, top: w.fen ? null : () => { cannon(g, q, K, q.B ? { heavy: 1 } : { duo: v.duo }); } }); });
       for (const q of w.fg) sh(g, 'wolf', q, q.x * z, q.y * z, q.a, .46 * gr, K, { a: Math.min(1, q.t * 2), lite: 2, open: 0 });
       for (const k of w.rk) { if (k.w > 0) continue; const x = k.x * z, y = k.y * z; halo(x, y, 10, .5); for (let i = 1; i < 4; i++) { poly(g, 4, 2.6 - i * .5, k.a, x - C(k.a) * i * 7, y - S(k.a) * i * 7); fill(g, K, .8 - i * .2); } poly(g, 3, 5, k.a, x, y); fill(g, P); } }
   };
@@ -197,6 +221,7 @@
   /* ---------- dingen die uit de skill trees op het veld komen ---------- onder = onder de vijanden getekend waar dat kan */
   const W0 = '#7d95ff';
   const EXTRA = {
+    hydra(g, w, r, t, z) { for (const q of w.sk) { const o = Math.min(1, q.t * 1.5, (q.l - q.t) * 4) * .55; for (let i = 0; i < q.B.length; i += 2) { const x = q.B[i] * z, y = q.B[i + 1] * z, a = i ? Math.atan2(q.B[i - 1] - q.B[i + 1], q.B[i - 2] - q.B[i]) : 0; g.beginPath(); for (const e of [-1, 1]) { g.moveTo(x - S(a) * e * 3, y + C(a) * e * 3); g.lineTo(x - S(a) * e * 9 + C(a) * 3, y + C(a) * e * 9 + S(a) * 3); } line(g, HC, 1.5, o); poly(g, 4, 3.4, a, x, y); line(g, HC, 1.2, o); } } if (w.ou > 0) { const R = r.s.range * .46 * z; g.beginPath(); g.arc(0, 0, R, 0, TAU); line(g, HC, 10, .1); } },
     magnet(g, w, r, t, z, v) {
       if (v.belt) { const R = r.s.range * .4 * z; g.beginPath(); g.arc(0, 0, R, 0, TAU); line(g, '#7d95ff', 7, .12); for (let i = 0; i < 22; i++) { const a = i * TAU / 22 + t * .35 + rnd(i, 3) * .12; iron(g, C(a) * (R + (rnd(i, 4) - .5) * 12), S(a) * (R + (rnd(i, 4) - .5) * 12), 3.6 + 2.4 * rnd(i, 6), t * (rnd(i, 7) - .5) * 4 + i, i); } }
       for (const q of w.sc) { const x = q.x * z, y = q.y * z, o = Math.min(1, q.t); if (q.X !== undefined) { const a = Math.atan2(q.Y - q.y, q.X - q.x); g.beginPath(); g.moveTo(x, y); g.lineTo(x - C(a) * 20, y - S(a) * 20); line(g, '#7d95ff', 2, .5); } iron(g, x, y, 4.6, q.i + (q.X !== undefined ? t * 9 : 0), Math.floor(q.i * 3), .8 * o); }
@@ -256,6 +281,13 @@
       if (w.hunt > 0) for (let i = 0; i < 3; i++) { const p = 1 - w.hunt / .8 - i * .14; if (p > 0) { poly(g, 6, r.s.range * z * p, TAU / 12, 0, 0); neon(g, '#6dffb0', 2 - i * .5, (1 - p) * (1 - i * .25)); } } }
   };
   const FX = {
+    click(g, f, q, z) { poly(g, 6, f.r * z * (1 + .7 * q), f.a, f.x * z, f.y * z); line(g, '#8fe0ff', 1.6, .8 * (1 - q)); },
+    /* een beet: twee kaken die van twee kanten dichtklappen */
+    snap(g, f, q, z) { const R = f.r * z, p = Math.min(1, q * 3), o = 1 - Math.max(0, q - .35) / .65; g.save(); g.translate(f.x * z, f.y * z); g.rotate(f.a); for (const e of [-1, 1]) { const y = e * R * (1 - .85 * p); g.beginPath(); g.moveTo(-R * .8, y); for (let i = 0; i < 4; i++) { g.lineTo(-R * .6 + i * R * .4, y - e * R * .42); g.lineTo(-R * .4 + i * R * .4, y); } neon(g, HC, 1.3, o); } g.restore(); },
+    jaws(g, f, q, z) { const x = f.x * z, y = f.y * z, R = f.r * z, p = Math.min(1, q * 2.4), o = 1 - Math.max(0, q - .45) / .55; for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + f.x, d = R * (1.25 - .85 * p); g.save(); g.translate(x + C(a) * d, y + S(a) * d); g.rotate(a + Math.PI); g.beginPath(); g.moveTo(R * .4, 0); g.lineTo(-R * .2, R * .17); g.lineTo(-R * .2, -R * .17); g.closePath(); fill(g, HD, o); line(g, HC, 1.5, o); g.restore(); } },
+    burst2(g, f, q, z) { const x = f.x * z, y = f.y * z, R = f.r * z, k = Math.sqrt(q), o = 1 - q; poly(g, 8, R * k, f.x, x, y); neon(g, HC, 1.8, o); for (let i = 0; i < 9; i++) { const a = i * TAU / 9 + f.y, d = R * 1.1 * k; poly(g, 4, 6 * o + 1, a + q * 4, x + C(a) * d, y + S(a) * d); fill(g, HD, o); line(g, HC, 1.3, o); } },
+    whip(g, f, q, z) { const R = f.r * z, a = f.a - 1.4 + 2.8 * Math.sqrt(q), o = 1 - q; g.beginPath(); g.arc(f.x * z, f.y * z, R * .9, f.a - 1.4, a); neon(g, HC, 3 * o + .4, o); },
+    link(g, f, q, z) { const p = Math.min(1, q * 1.3), x = (f.x + (f.x2 - f.x) * p) * z, y = (f.y + (f.y2 - f.y) * p) * z, a = Math.atan2(f.y2 - f.y, f.x2 - f.x); g.beginPath(); g.moveTo(x, y); g.lineTo(x - C(a) * 22, y - S(a) * 22); line(g, HC, 2.4, .5 * (1 - q)); hlink(g, x, y, a, 6, 1 - q * .7); },
     /* een botsing: twee halve bollen, rood en blauw, die op elkaar klappen en vonken naar opzij persen */
     clash(g, f, q, z) { const x = f.x * z, y = f.y * z, R = f.r * z, k = Math.sqrt(q), o = 1 - q; g.save(); g.translate(x, y); g.rotate(f.a); g.globalCompositeOperation = 'lighter'; spot(g, '#93a6ff', 0, 0, R * 1.1, .55 * o); g.globalCompositeOperation = 'source-over'; for (const e of [0, 1]) { g.beginPath(); g.arc(0, 0, R * (.35 + .65 * k), e * Math.PI - 1.15, e * Math.PI + 1.15); neon(g, e ? PB : PR, 2.2, o); } g.beginPath(); for (const e of [-1, 1]) for (let i = -2; i <= 2; i++) { const a = e * TAU / 4 + i * .17, l = R * (.5 + 1.1 * k) * (1 - Math.abs(i) * .16); g.moveTo(C(a) * l * (.35 + .5 * q), S(a) * l * (.35 + .5 * q)); g.lineTo(C(a) * l, S(a) * l); } line(g, '#eef2ff', 1.6, o); if (q < .3) { g.beginPath(); g.moveTo(0, -R * .7); g.lineTo(0, R * .7); line(g, '#ffffff', 3, 1 - q / .3); } g.restore(); },
     nail(g, f, q, z) { const x = f.x * z, y = f.y * z, X = f.x2 * z, Y = f.y2 * z, p = Math.min(1, q * 1.4), a = Math.atan2(Y - y, X - x), bx = x + (X - x) * p, by = y + (Y - y) * p; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx - C(a) * 16, by - S(a) * 16); line(g, W0, 2, .6 * (1 - q)); iron(g, bx, by, 4, a, 1, 1 - q * .6); },
@@ -302,10 +334,11 @@ bite(g, f, q, z) { const k = f.s || 1, p = Math.min(1, q * 2.6), o = 15 * (1 - p
   }
   /* combines: tekeningen in weapon-combines-draw.js. u = onder het wapen, o = erbovenop, m = teken van het tweede wapen op de kern */
   const FUSE = LKUI.fuseArt = {}, MET = LKUI.fuseMet = {};
-  LKUI.wlib = { C, S, TAU, rnd, glow, spot, poly, line, fill, neon, zig, add, drop, rough, FX, ship, loops, iron, PR, PB };
+  LKUI.wlib = { C, S, TAU, rnd, glow, spot, poly, line, fill, neon, zig, add, drop, rough, FX, ship, loops, iron, PR, PB, hlink, hhead };
   /* ---------- wat het wapen de gewone toren geeft ---------- cirkels op het veld en onderdelen aan de toren (WP.TOWER) */
   const ring = (g, R, c, t, w = 1.5, a = .75) => { g.beginPath(); g.arc(0, 0, R, 0, TAU); line(g, c, w * 5, .1); line(g, c, w, a); };
   const TOW = {
+    hydra(g, r, t, z, T, c) { for (let j = 0; j < 2; j++) for (let i = 0; i < 12; i++) { const a = (i + j * .5) * TAU / 12, R = T * (1.24 + j * .2); g.save(); g.rotate(a); g.beginPath(); g.moveTo(R + T * .2, 0); g.lineTo(R, T * .16); g.lineTo(R - T * .08, 0); g.lineTo(R, -T * .16); g.closePath(); fill(g, HD); line(g, c, 1.3, .6 + .3 * S(t * 1.5 + i)); g.restore(); } },
     magnet(g, r, t, z, T) { for (let i = 0; i < 2; i++) { g.save(); g.rotate(t * .25 + i * Math.PI); const c = i ? PB : PR; g.beginPath(); g.arc(0, 0, T * 1.38, -1.2, 1.2); line(g, c, 7, .12); line(g, c, 2, .9); for (const e of [-1, 0, 1]) { g.save(); g.rotate(e * .8); g.beginPath(); g.rect(T * 1.26, -T * .11, T * .24, T * .22); fill(g, i ? '#0c1430' : '#260d13'); line(g, c, 1.6); g.restore(); } g.restore(); } },
     /* geel: het nieuwe bereik, met de oude rand als dunne stippellijn erbinnen */
     mortar(g, r, t, z, T, c) { const R = r.s.range * z, q = (r.s.range0 || r.s.range) * z; ring(g, R, c, t, 2, .95); g.beginPath(); for (let i = 0; i < 36; i++) { const a = i * TAU / 36, l = i % 9 ? 5 : 13; g.moveTo(C(a) * R, S(a) * R); g.lineTo(C(a) * (R - l), S(a) * (R - l)); } line(g, c, 1.4, .8); g.setLineDash([3, 8]); g.beginPath(); g.arc(0, 0, q, 0, TAU); line(g, c, 1, .4); g.setLineDash([]); for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + TAU / 8; g.beginPath(); g.moveTo(C(a) * T * .9, S(a) * T * .9); g.lineTo(C(a) * T * 1.5, S(a) * T * 1.5); line(g, '#141008', 6); line(g, c, 2.6); } },
@@ -340,6 +373,7 @@ bite(g, f, q, z) { const k = f.s || 1, p = Math.min(1, q * 2.6), o = 15 * (1 - p
 
   /* ---------- pictogrammen, 24x24 ---------- */
   Object.assign(LKUI.icons, {
+    c_whydra: { f: 'M12 2l5 5-2 5h-6l-2-5zM3 8l3 3-1 4H2zM21 8l-3 3 1 4h3z', s: 'M12 2l5 5-2 5h-6l-2-5zM10 7h.5M13.500 7h.5M12 12v10M3 8l3 3-1 4H2zM21 8l-3 3 1 4h3zM4 15q1 5 8 5M20 15q-1 5-8 5' },
     c_wmagnet: { f: 'M4 3h6v9a2 2 0 0 0 4 0V3h6v9a8 8 0 0 1-16 0z', s: 'M4 3h6v9a2 2 0 0 0 4 0V3h6v9a8 8 0 0 1-16 0zM4 7.500h6M14 7.500h6M12 1v3M10.500 5.500l1.500 1 1.500-1' },
     c_wtesla: { f: 'M8 4h8l3 3-3 3H8L5 7z', s: 'M8 4h8l3 3-3 3H8L5 7zM9 10v9M15 10v9M6 19h12M12 11l-1.500 3.500h3L12 18M2 3l2 2M22 3l-2 2' },
     c_winferno: { f: 'M12 2l4 6 1-2 3 7-3 7-5 2-5-2-3-7 4-5z', s: 'M12 2l4 6 1-2 3 7-3 7-5 2-5-2-3-7 4-5 1 2zM12 11l3 4-1 4h-4l-1-4z' },

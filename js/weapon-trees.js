@@ -1,4 +1,4 @@
-/* VECTOR BASTION - de skill trees van de acht wapens: alleen gegevens en vorm. Laden na combat.js, vóór weapon-cards.js.
+/* VECTOR BASTION - de skill trees van de negen wapens: alleen gegevens en vorm. Laden na combat.js, vóór weapon-cards.js.
    Elke tree is één verhaal: een knoop bouwt voort op de knopen waar hij aan vastzit (die moeten allemaal minstens niveau 1 zijn).
    Elke tree heeft een eigen vorm. shape = vorm van de knoop, edge = vorm van de lijn, size = [breedte, hoogte], core = plek van de kern.
    knoop = [x, y, volgt uit (nummers, 0 = de kern), sleutel, naam, uitleg, wat het getal is, getal op niveau L]
@@ -171,6 +171,33 @@ WT.mortar={shape:'sq',edge:'grid',size:[390,1330],core:[195,40],n:[
  [325,1064,[21],'air','Airburst','Shells now go off above the ground. Every blast is larger.','Blast size',L=>'+'+5*L+'%'],
  [195,1178,[22,23],'war','Total War','All guns, no pause. For 4 seconds a salvo leaves the tower every half second.','Total war every',L=>s1(38-3*L)]]};
 
+/* een slang: één lijf dat door de hele tree kronkelt, met onderaan drie koppen */
+WT.hydra={shape:'fang',edge:'snake',size:[390,1460],core:[195,40],n:[
+ [195,152,[0],'fang','Wide Jaws','The jaws open wider. A bite hits the enemies beside its prey too.','Beside the prey',L=>pc(.2+.08*L)+' damage'],
+ [66,240,[1],'coil','Coils','The body has sharp edges. Enemies that touch it are cut and slowed.','Body',L=>x1(2*(.08+.035*L))+' damage / s'],
+ [324,240,[1],'hunger','Hunger','Every meal makes it hungrier. It moves and bites faster for 3 seconds, up to 10 meals.','For each meal',L=>'+'+(1.2*L).toFixed(1)+'% speed'],
+ [195,266,[1],'a1','Scent','The tower marks the prey, the snake smells it.',['Scent Rounds','Chance for a normal shot to mark its target. The snake goes there first and bites 1.6x as hard.',lin(.03,.005),45,'p','B']],
+ [58,362,[2],'shed','Shed Skin','The snake grows out of its skin. The old skin stays on the ground as a barbed wall.','A skin every',L=>s1(11-L)],
+ [332,362,[3],'lunge','Lunge','When prey is far away, the snake shoots forward, straight through everything in between.','Lunge',L=>x1(.6+.2*L)+' damage'],
+ [195,388,[2,3],'scale','Stronger Links','Every link adds weight to the bite.','For each link',L=>'+'+(2.4+.6*L).toFixed(1)+'% damage'],
+ [58,484,[5],'tail','Tail Whip','The tail strikes out and throws enemies back.','Whip',L=>x1(.5+.2*L)+' damage'],
+ [332,484,[6],'a2','Open Wounds','A bitten enemy is an easy target.',['Damage to Bitten','Normal shots deal more damage to enemies that were bitten in the last 3 seconds.',lin(1.02,.02),60,'x','D']],
+ [195,510,[7],'head2','Second Head','A second head grows from the body. It picks its own prey.','Second head',L=>pc(.3+.1*L)+' damage'],
+ [58,606,[8],'wrap','Stranglehold','The snake wraps itself around the largest prey and does not let go.','Damage to bosses',L=>'+'+20*L+'%'],
+ [332,606,[9],'swal','Swallow Whole','Weakened enemies are swallowed in one bite. Not bosses or heavy enemies.','Below',L=>(8+4*L)+'% health'],
+ [195,632,[10],'brood','Hatchlings','Well fed, it lays an egg. Young snakes hatch and hunt along for 9 seconds.','Young snakes',L=>'up to '+(2+L)],
+ [195,752,[11,12,13],'dig','Burrow','The snake dives into the ground and breaks out under the largest group.','Breakout',L=>x1(1.2+.45*L)+' damage, every '+s1(14-L)],
+ [58,850,[14],'breath','Breath','Every head breathes a beam of light through the row.','Every beam',L=>x1(.5+.2*L)+' damage'],
+ [332,850,[14],'hide','Thick Hide','The tower wears the old skin. After a number of meals it blocks one hit, up to 3.','One block every',L=>(30-3*L)+' meals, tower health +'+6*L+'%'],
+ [58,972,[15],'a3','Snapping Shots','The heads learn from the guns.',['Snapping Shots','Chance for jaws to snap shut where a normal shot lands.',lin(.03,.005),45,'p','B']],
+ [332,972,[16],'digest','Digestion','What the snake eats feeds the tower.','Repair for each link',L=>(.004*L).toFixed(3)+'% / s'],
+ [195,998,[15,16],'ouro','Ouroboros','The snake bites its own tail. For 4 seconds it circles the tower like a grinding wall.','Circle every',L=>s1(20-1.4*L)],
+ [195,1118,[19,17,18],'head3','Third Head','One more. Now it never has to choose.','Third head',L=>pc(.3+.1*L)+' damage'],
+ [58,1216,[20],'frenzy','Frenzy','Heads that bite the same prey drive each other on.','For each other head',L=>'+'+8*L+'% damage'],
+ [332,1216,[20],'gorge','Gorge','The jaws keep growing. Every head reaches farther and bites harder.','Size and damage',L=>'+'+5*L+'%'],
+ [195,1242,[20],'molt','Rebirth','After 40 meals at nearly full length all links shoot loose like blades. Then the snake grows back.','Each link',L=>x1(.5+.2*L)+' damage'],
+ [195,1362,[21,22,23],'many','Many Heads','For every enemy it eats, a new head can grow. It hunts along for 7 seconds, up to 4.','Chance',L=>4*L+'%']]};
+
 /* een magneet: links wat trekt en blijft liggen, rechts wat vasthoudt en afstoot; in het midden komt alles samen */
 WT.magnet={shape:'oct',edge:'pole',size:[390,1460],core:[195,40],n:[
  [195,152,[0],'scrap','Scrap Metal','Every collision leaves pieces of iron on the ground.','Second piece',L=>20*L+'% chance'],
@@ -205,24 +232,24 @@ WT.drone={shape:'arrow',edge:'line',big:[1,7,13,19,24],size:[390,1580],core:[195
  [90,256,[1],'pack','Wolf Pack','The drones fly in squads behind a leader. Each squad gets its own target.','For each drone on a target',L=>'+'+(2+1.5*L)+'% damage'],
  [300,256,[1],'pounce','Pounce','A drone leaps at every new target. The first hit bites the hardest.','First hit',L=>x1(1.5+.3*L)+' damage'],
  [66,366,[2],'alpha','Alpha','The leader grows. Against a boss it calls half of the squads to its side.','Alpha',L=>x1(1.3+.3*L)+' damage'],
- [324,366,[3],'guard','Plasma Shields','Every drone carries a plasma shield. Enemy shots near it burn out, and its prey is held back.','Shield reach',L=>m1(14+1.2*L)+', back in '+s1(6-.6*L)],
+ [324,366,[3],'guard','Defenders','The factory builds more defenders. They click together into one wall that stops shots and holds enemies back. An empty one flies home for repairs.','Defenders',L=>(2+L)+', repaired in '+s1(6-.6*L)],
  [195,372,[2,3],'a1','Marked Prey','The tower points, the drones follow.',['Marked Prey','Drones deal more damage to enemies that a normal shot hit in the last 2 seconds.',lin(1.02,.02),50,'x','D']],
  [195,502,[4,5],'line','Assembly Line','Kills deliver parts. With enough parts the factory upgrades every drone to the next Mark, up to Mark 10 in each battle.','Each Mark',L=>'+'+(1.5+.5*L).toFixed(1)+'% damage'],
- [78,592,[7],'heavy','Heavy Cannons','The cannons get a larger caliber. Every fourth shot of a drone explodes.','Explosion',L=>x1(.8+.2*L)+' damage'],
- [312,592,[7],'duo','Twin Cannons','A second barrel. Every shot also hits an enemy next to the target.','Second barrel',L=>pc(.3+.1*L)+' damage'],
+ [78,592,[7],'heavy','Bombers','A new kind of drone. One in four attackers is a bomber, and every shot it fires explodes.','Explosion',L=>x1(.8+.2*L)+' damage'],
+ [312,592,[7],'duo','Twin Cannons','Fighters get a second barrel. Every shot also hits an enemy next to the target.','Second barrel',L=>pc(.3+.1*L)+' damage'],
  [66,702,[8],'frag','Cluster Shells','Shells break open. Each explosion throws 3 smaller ones around it.','Small explosions',L=>pc(.1+.06*L)+' damage'],
  [324,702,[9],'over','Overcharge','The cannons heat up. Every shot at the same target hits harder than the last, up to 6 shots.','Each shot',L=>'+'+3*L+'% damage'],
  [195,706,[8,9],'a2','Covering Fire','Drones listen to the guns.',['Covering Fire','Chance for the nearest drone to fire along with a normal shot.',lin(.02,.005),45,'p','B']],
- [195,836,[10,11],'swarm','Second Line','A second line starts to run. The factory builds faster and keeps more drones in the air.','Drones',L=>'+'+8*L+'%'],
+ [195,836,[10,11],'swarm','Second Line','A second line starts to run. The factory builds faster and keeps more drones in the air.','Attackers',L=>'+'+8*L+'%, defenders +'+Math.ceil(L/2)],
  [78,926,[13],'howl','Howl','A squad that brings down its target howls. The whole pack speeds up for 2 seconds.','Fire rate',L=>'+'+6*L+'%'],
  [312,926,[13],'litter','Pups','The pack grows while it hunts. A kill can release a pup, a small drone that hunts along.','Chance',L=>5+5*L+'%, '+x1(.25)+' damage'],
- [66,1036,[14],'pups','Squad Leaders','Every squad gets a leader of its own.','Squad leaders',L=>x1(1.1+.12*L)+' damage'],
+ [66,1036,[14],'pups','Shield Bash','The wall strikes back. Three or more linked defenders ram forward and throw enemies away. More defenders hit harder.','Bash',L=>x1(1+.35*L)+' damage'],
  [324,1036,[15],'ace','Last Bite','Pups stay out longer and end their hunt with a blast.','Pups',L=>s1(5+.6*L)+', blast '+x1(.3+.12*L)],
  [195,1040,[14,15],'a3','Production Rhythm','The faster the line runs, the faster the guns fire.',['Production Rhythm','Attack speed for every drone in the air.',lin(.004,.0006),40,'p2','B']],
  [195,1170,[16,17],'battery','Rocket Battery','The roof of the factory opens. It fires a rocket at the target of every squad.','Rockets every',L=>s1(9-.8*L)],
  [78,1260,[19],'fort','The Hunt','The factory sounds the alarm. The whole pack works twice as fast for 3 seconds.','Hunt every',L=>s1(18-1.4*L)],
  [312,1260,[19],'elite','White Wolves','The best drones leave the line in white. They hit twice as hard.','White drones',L=>''+L],
- [66,1370,[20],'pincer','Pincer','During the alarm squads close in from two sides. Their target can hardly move.','Slowed for',L=>s1(.4+.3*L)],
+ [66,1370,[20],'pincer','Closed Ring','During the alarm the wall opens into a ring around the whole tower, and targets of the pack are held in place.','Held for',L=>s1(.4+.3*L)],
  [324,1370,[21],'master','Master Builder','The line never stops improving. There are more Marks to reach.','Highest Mark',L=>''+(10+2*L)],
  [195,1450,[22,23],'fenrir','Fenrir','The pack locks together into one giant wolf. It charges through the crowd and its jaws snap shut on everything in the way.','Bite',L=>x1(3+L)+' damage per bite']]};
 /* ---------- GROEI ---------- wat eerst tegels waren (aantal, grootte, bereik) zijn stappen in de tree, en elke tree eindigt in oneindig.
@@ -236,7 +263,8 @@ const GR={
  cryo:[[1,'Larger Shells','More ice in every shell. The blast covers more ground.','Blast size',L=>m1(12+2*L)],[13,'Deep Freeze','The ice gets thicker. Enemies stay frozen for longer.','Frozen for',L=>s1(1.8+.3*L)],[16,'Ice Rain','The Ice Age leaves its mark. Chunks of ice keep falling.','Ice',L=>(.27*L).toFixed(1)+' / s'],['Endless Frost','The cold has no bottom.']],
  venom:[[1,'Heavy Drops','Thicker venom. Every splash and every puddle is larger.','Splash size',L=>m1(6+.8*L)],[13,'More Drops','The core throws more than one drop at a time.','Extra drops',L=>'+'+(.5*L)],[18,'Spitter','The swamp has pressure left. Drops fly in every direction.','Drops',L=>(.27*L).toFixed(1)+' / s'],['Endless Plague','Every drop finds another host.']],
  drone:[[1,'Larger Hangars','More room in the factory. It keeps more drones in the air.','Drones',L=>'+'+L],[7,'Turbines','The line builds better engines. Drones reach their target sooner.','Speed',L=>(70+14*L)+' m/s'],[19,'Overproduction','The factory no longer stops. Pups keep leaving the line.','Pups',L=>(.27*L).toFixed(1)+' / s'],['Endless Swarm','The factory builds until the sky is full.']],
- magnet:[[1,'Stronger Pulse','More current through the core. Every pulse makes more pairs.','Pairs',L=>''+(2+L)],[14,'Wider Field','The field grows. Poles find each other from farther away and hit a larger area.','Collision size',L=>m1(8+L)],[20,'Loose Poles','The field no longer needs a pulse. Enemies crash into each other all over the place.','Collisions',L=>(.27*L).toFixed(1)+' / s'],['Endless Attraction','Nothing stays apart anymore.']]};
+ magnet:[[1,'Stronger Pulse','More current through the core. Every pulse makes more pairs.','Pairs',L=>''+(2+L)],[14,'Wider Field','The field grows. Poles find each other from farther away and hit a larger area.','Collision size',L=>m1(8+L)],[20,'Loose Poles','The field no longer needs a pulse. Enemies crash into each other all over the place.','Collisions',L=>(.27*L).toFixed(1)+' / s'],['Endless Attraction','Nothing stays apart anymore.']],
+ hydra:[[1,'Longer Body','There is room for more. The snake can grow longer during a battle.','Links',L=>'up to '+(8+3*L)],[14,'Fast Links','The links run smoother. The snake crawls faster and reaches farther.','Speed',L=>(36+4*L)+' m/s'],[20,'Snake Pit','The ground is full of them. Jaws snap shut all over the field.','Bites',L=>(.27*L).toFixed(1)+' / s'],['Endless Hunger','It has never been full.']]};
 for(const id in GR){const T=WT[id],N=T.n,up=T.core[1]>700,cell=T.shape==='cell',G1=GR[id],H=cell?128:122,gp=cell?128:114,d=[0];
   T.dep=N.map((q,i)=>d[i+1]=1+Math.max(...q[2].map(f=>d[f]||0)));
   const put=(m,a,k)=>{const M=m?N[m-1]:[T.core[0],T.core[1]],y0=M[1],x=M[0],no=25+k;

@@ -14,6 +14,13 @@
 
   /* fr = binnenrand in de kleur van de zeldzaamheid, elke kaart een eigen vorm */
   const ART = {
+    hydra: { fr: 'M8 24L30 8H70L84 20H116L130 8H170L192 24V272H8Z', a: u => {
+      const c = '#2fe0cf', at = `fill="#06201f" stroke="${c}" stroke-width="1.8"`; let s = `<defs>${grad(u, c, .4, 0)}</defs><circle cx="100" cy="104" r="100" fill="url(#${u})"/>`;
+      const ln = (x, y, a, k) => `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(a * 57.3)})"><path d="M${k * 1.15} 0L0 ${k * .9}L${-k * .75} ${k * .35}V${-k * .35}L0 ${-k * .9}Z" ${at}/><path d="M${k * .5} 0H${-k * .4}" stroke="#d8fff9" stroke-width="1.2"/></g>`;
+      const hd = (x, y, a, k) => `<g transform="translate(${x} ${y}) rotate(${a})">` + [-1, 1].map(e => `<g transform="rotate(${e * 20})"><path d="M${k * 2} ${e * k * .12}L${k * .9} ${e * k * .95}L${-k * .5} ${e * k * 1.15}L${-k * 1.1} ${e * k * .5}L${-k * .5} 0L${k * .8} ${e * k * .1}Z" ${at}/><path d="M${k * .45} ${e * k * .62}L${-k * .05} ${e * k * .55}" stroke="#d8fff9" stroke-width="2.4"/><path d="M${k * 1.5} ${e * k * .22}L${k * 1.38} ${-e * k * .18}M${k * 1.05} ${e * k * .2}L${k * .93} ${-e * k * .15}" stroke="#d8fff9" stroke-width="1.4"/></g>`).join('') + '</g>';
+      const neck = (X, Y, cx, cy, x, y, k) => { let o = '', px = X, py = Y; for (let i = 0; i <= 9; i++) { const p = i / 9.6, qx = (1 - p) ** 2 * X + 2 * p * (1 - p) * cx + p * p * x, qy = (1 - p) ** 2 * Y + 2 * p * (1 - p) * cy + p * p * y; o += ln(qx, qy, Math.atan2(qy - py, qx - px), k * (1.15 - .35 * p)); px = qx; py = qy; } return o; };
+      s += neck(100, 176, 20, 140, 48, 72, 8) + neck(100, 176, 180, 140, 152, 72, 8) + neck(100, 176, 72, 110, 100, 56, 9.500);
+      return s + foe(30, 30, 8, .4) + foe(168, 28, 8, .9) + hd(48, 66, -112, 13) + hd(152, 66, -68, 13) + hd(100, 50, -90, 16); } },
     magnet: { fr: 'M8 8H92L100 18L108 8H192V130L184 140L192 150V272H108L100 262L92 272H8V150L16 140L8 130Z', a: u => {
       const R = '#ff5f73', B = '#6f9bff'; let s = `<defs>${grad(u, '#7d95ff', .5, 0)}</defs><circle cx="100" cy="98" r="92" fill="url(#${u})"/>`;
       for (let i = 0; i < 3; i++) { const h = 26 + i * 20, y = 98; for (const e of [-1, 1]) s += P(`M${40 + i * 3} ${y}Q100 ${y + e * h * 1.5} 100 ${f(y + e * h * .75)}`, L(R, 1.3, .8 - i * .2)) + P(`M100 ${f(y + e * h * .75)}Q100 ${y + e * h * 1.5} ${160 - i * 3} ${y}`, L(B, 1.3, .8 - i * .2)); }

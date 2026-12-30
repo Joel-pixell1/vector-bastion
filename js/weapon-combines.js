@@ -1,5 +1,5 @@
 /* Vector Bastion — combines: twee wapens smelten samen tot één nieuw wapen. Laden na weapon-cards.js.
-   Alle 28 paren. Het basiswapen vecht door zoals altijd; de combine voegt daar een eigen aanval aan toe
+   Alle 36 paren. Het basiswapen vecht door zoals altijd; de combine voegt daar een eigen aanval aan toe
    met de tegels (u.D, u.R, u.N, ...) en de skill tree van het tweede wapen. Elke gekochte knoop daarvan maakt die aanval 5% sterker (u.pw).
    Stand van de combine: w.f, verdwijnt met het gevecht. Niets hiervan wordt opgeslagen. */
 (function(){
@@ -35,6 +35,14 @@ F('magnet','cryo','Ice Breaker','#8fc4ff','Every collision freezes into a block 
 F('magnet','venom','Ferrofluid','#a4d86a','Collisions spill a black, magnetic venom. The pools crawl together and stab at everything above them.',{m:1.7});
 F('magnet','mortar','Coil Battery','#ffc27d','Shells hang in a magnetic ring around the tower. When the ring is full, they all fire straight through the field.',{m:1.2});
 F('drone','magnet','Round-Up','#7fe0d8','The pack drives its prey together. Every enemy that a drone hunts gets a pole, and they all collide.',{m:1.2});
+F('hydra','tesla','Electric Eel','#8fb8ff','Current runs through the body from head to tail. Every link it passes strikes the nearest enemy.',{m:1.8});
+F('hydra','inferno','Fire Drake','#ff9468','The snake breathes fire. A cone of flames sweeps along with its head.',{m:1.8});
+F('hydra','prism','Basilisk','#c98cff','Its gaze is a beam of light. An enemy that is looked at for too long turns to glass and shatters.',{m:2.3});
+F('hydra','cryo','Frost Wyrm','#8fe4f4','Wherever it crawls, a ridge of ice rises behind it. Enemies that cross the ridge freeze.',{m:1.5});
+F('hydra','venom','Cobra','#9be85c','The hood opens and a fan of venom flies out. It leaves pools across the whole row.',{m:2.6});
+F('hydra','mortar','Siege Serpent','#f0cf6a','Every third link carries a mortar. The whole body fires at once.',{m:2});
+F('hydra','magnet','Iron Maw','#6fb4ff','The jaws are a magnet. Prey is dragged toward the head, and when the poles close it all collides.',{m:2.3});
+F('drone','hydra','Sky Serpent','#5ff0c0','A serpent of light flies with the pack. It is one link longer for every drone and swoops straight through the field.');
 
 const S=WP.FS={},H=WP.FH={},E=WP.FE={};
 /* treffer van de combine, met de kritieke kans en kracht van het tweede wapen */
@@ -136,4 +144,24 @@ S['magnet+mortar']=(r,w,u,dt,f)=>{f.sl=f.sl||[];const c=r.s.fuse.c,mx=f.mx=6+c[1
 WP.lib.round=(r,f,l,x,y,m)=>{f.ru=f.ru||[];f.ru.push({l,x,y,t:0,m});};
 S['drone+magnet']=(r,w,u,dt,f)=>{f.ru=f.ru||[];f.cl=[];const c=r.s.fuse.c;if(tick(f,'k',u.R*.85,dt)){const s=new Set();for(const q of w.d)if(!(q.off>0)&&q.e&&open(q.e)&&q.e.d<=r.s.range*1.1)s.add(q.e);if(c[2])for(const e of [...s])for(const o of around(r,e.x,e.y,4+1.2*c[2],3,()=>false))s.add(o);const l=[...s].slice(0,16);if(!l.length)f.k=.2;else{const h=l.reduce((a,b)=>b.hp>a.hp?b:a);WP.lib.round(r,f,l,h.x,h.y,1);}}
   for(const q of f.ru){q.t+=dt;if(q.t<.6)for(const e of q.l){if(!open(e))continue;const d=Math.hypot(e.x-q.x,e.y-q.y);if(d>2)drag(e,q.x,q.y,Math.min(1,(d*3+22)*dt/d));}else{fx({k:'clash',x:q.x,y:q.y,r:u.S+3,a:q.x,l:.5,cap:14});area(r,q.x,q.y,u.S+4,e=>Z(r,e,(1.5+(c[1]?.1+.1*c[1]:0))*q.m));f.cl.push(q);}}f.ru=f.ru.filter(q=>q.t<.6);};
+
+/* ---------- HYDRA ---------- w.hd = koppen, w.B = schakels van het lijf */
+const heads=w=>w.dg>0?[]:w.hd.filter(q=>q.x!==undefined);WP.lib.heads=heads;
+/* stroom door het lijf: f.p = bij welke schakel hij is */
+S['hydra+tesla']=(r,w,u,dt,f)=>{const B=w.B,n=B.length/2,c=r.s.fuse.c;if(f.p===undefined){if(!n||!nearest(r,r.s.range)||!tick(f,'k',u.R*.8,dt))return;f.p=0;f.q=0;f.go=1;}
+  f.q+=dt*34;while(f.p!==undefined&&f.q>=1){f.q--;const i=f.p++;if(i>=n){f.p=undefined;f.end=1;break;}const x=B[i*2],y=B[i*2+1],p=[];for(const e of around(r,x,y,u.J*(.5+.04*c[1]),1,()=>false)){p.push(x,y,e.x,e.y);if(u.static)slow(r,e,2);Z(r,e,.62);}if(p.length)seg('arc',p,.18,16);}};
+S['hydra+inferno']=(r,w,u,dt,f)=>{const c=r.s.fuse.c,L=f.L=19+1.6*c[1],h=f.h=.42;f.l=[];for(const [i,q] of heads(w).entries())if(!i||c[4])f.l.push([q,i?.2+.1*c[4]:1]);if(!tick(f,'k',.25,dt))return;f.bn=[];for(const [q,m] of f.l)area(r,q.x,q.y,L,e=>{const d=Math.hypot(e.x-q.x,e.y-q.y);if(d>5&&Math.abs(near(Math.atan2(e.y-q.y,e.x-q.x),q.a))>h+.25)return;e.brn=Math.max(e.brn||0,u.B);e.brk=Math.max(1,e.brk||0);Z(r,e,.5*m);f.bn.push(e);});};
+S['hydra+prism']=(r,w,u,dt,f)=>{const c=r.s.fuse.c,go=tick(f,'k',.25,dt),need=f.nd=2.4-.2*c[1];f.l=[];f.sh=[];for(const [i,q] of heads(w).entries()){if(i&&!c[4])break;let e=q.ge;if(!e||!open(e)||Math.hypot(e.x-q.x,e.y-q.y)>48)e=q.ge=best(r,r.s.range*1.1,o=>Math.hypot(o.x-q.x,o.y-q.y)>44||f.l.some(p=>p[1]===o)?-1e300:o.hp);if(!e||Math.hypot(e.x-q.x,e.y-q.y)>48){q.ge=null;continue;}f.l.push([q,e]);e.gz=(e.gz||0)+dt*(i?.5:1);if(go)Z(r,e,.25*(1.1+.5*(u.F-1)*Math.min(1,e.gz/need))*(i?.2+.1*c[4]:1));if(e.gz>=need&&!e.dead){e.gz=0;f.sh.push(e);fx({k:'shatter',x:e.x,y:e.y,l:.5,cap:10,s:e.id});freeze(r,e,.8);Z(r,e,2.2);}}};
+S['cryo+hydra']=(r,w,u,dt,f)=>{const c=r.s.fuse.c,B=w.B,l=f.ic=f.ic||[],T=4+.5*c[1];for(const q of l)q.t-=dt;f.ic=l.filter(q=>q.t>0);if(B.length>5){const x=B[B.length-2],y=B[B.length-1],o=f.ic[f.ic.length-1];if(!o||(o.x-x)**2+(o.y-y)**2>16){if(f.ic.length>=60)f.ic.shift();f.ic.push({x,y,t:T,l:T,s:G.rnd()*TAU});}}
+  if(tick(f,'k',.3,dt)){const s=f.on=new Set();for(const q of f.ic)area(r,q.x,q.y,3.2,e=>s.add(e));for(const e of s){slow(r,e,.8);if(!(e.rdg>r.t)){e.rdg=r.t+3;freeze(r,e,u.F*.6,1);Z(r,e,1.1);}else Z(r,e,.16);}}};
+S['hydra+venom']=(r,w,u,dt,f)=>{const c=r.s.fuse.c;f.dr=f.dr||[];f.po=f.po||[];const q=heads(w)[0];if(q&&tick(f,'k',u.R*.9,dt)){const e=q.e&&open(q.e)?q.e:nearest(r,r.s.range);if(e){const a=Math.atan2(e.y-q.y,e.x-q.x),n=5+c[1];f.hd=.6;for(let i=0;i<n;i++){const b=a+(i/(n-1)-.5)*1.5,d=20+6*G.rnd();f.dr.push({x:q.x,y:q.y,X:q.x+Math.cos(b)*d,Y:q.y+Math.sin(b)*d,t:0});}}else f.k=.2;}if(f.hd>0)f.hd-=dt;f.sp=[];
+  for(const d of f.dr){d.t+=dt/.4;if(d.t<1)continue;const R=u.S*.75;f.sp.push([d.X,d.Y]);area(r,d.X,d.Y,R,e=>Z(r,e,1.5));const o=f.po.find(p=>(p.x-d.X)**2+(p.y-d.Y)**2<20);if(o)o.t=o.l;else{if(f.po.length>=24)f.po.shift();const l=3.5+.5*c[2];f.po.push({x:d.X,y:d.Y,r:R,t:l,l,i:G.rnd()*9});}}f.dr=f.dr.filter(d=>d.t<1);for(const p of f.po)p.t-=dt;f.po=f.po.filter(p=>p.t>0);
+  if(tick(f,'pk',.5,dt)){const s=f.on=new Set();for(const p of f.po)area(r,p.x,p.y,p.r,e=>s.add(e));for(const e of s){slow(r,e,.7);Z(r,e,.55);}}};
+S['hydra+mortar']=(r,w,u,dt,f)=>{const c=r.s.fuse.c;f.sh=f.sh||[];f.bl=[];const B=w.B;if(B.length&&tick(f,'k',u.R*.55,dt)){let n=0;f.fl=.25;for(let i=2;i<B.length;i+=6){const e=around(r,B[i],B[i+1],34,1,e=>f.sh.some(q=>q.e===e))[0]||around(r,B[i],B[i+1],34,1,()=>false)[0];if(!e||f.sh.length>30)continue;n++;f.sh.push({e,x:B[i],y:B[i+1],X:e.x,Y:e.y,t:-.04*n,m:1});}if(!n)f.k=.3;else f.vn=(f.vn||0)+1;}if(f.fl>0)f.fl-=dt;
+  for(const q of f.sh){q.t+=dt/.6;if(q.t<.7&&open(q.e)){q.X=q.e.x;q.Y=q.e.y;}if(q.t<1)continue;const R=u.S*.8*(1+.06*c[1]);fx({k:'blast',x:q.X,y:q.Y,r:R,l:.45,cap:14,c:'#f0cf6a'});area(r,q.X,q.Y,R,e=>Z(r,e,.85*q.m));f.bl.push(q);}f.sh=f.sh.filter(q=>q.t<1);};
+S['hydra+magnet']=(r,w,u,dt,f)=>{const c=r.s.fuse.c,q=heads(w)[0];f.cl=null;if(!q){f.l=[];return;}const R=f.R=17+1.5*c[1];f.l=around(r,q.x,q.y,R,14,far=>false);for(const e of f.l){const d=Math.hypot(e.x-q.x,e.y-q.y);if(d>4)drag(e,q.x,q.y,Math.min(1,(17+2*c[1])*dt/d));}if(!tick(f,'k',u.R*.55,dt))return;if(!f.l.length){f.k=.15;return;}const s=f.l.slice(),n=Math.min(10,s.length);fx({k:'clash',x:q.x,y:q.y,r:9,a:q.a,l:.5,cap:14});for(const e of s)if(Math.hypot(e.x-q.x,e.y-q.y)<11+e.sz*.5)Z(r,e,1.1*(1+(.05+.02*c[2])*n));f.cl={x:q.x,y:q.y,l:s};};
+/* de slang van licht: een baan dwars over het veld, langs de grootste groep */
+S['drone+hydra']=(r,w,u,dt,f)=>{const c=r.s.fuse.c;f.hit=[];f.sv=f.sv||[];const fly=WP.lib.swoop=(m,e)=>{const a=e.a+Math.PI/2+(G.rnd()-.5)*.8,D=r.s.range*1.35;f.sv.push({x0:e.x-Math.cos(a)*D,y0:e.y-Math.sin(a)*D,a,L:D*2,p:0,m,h:new Set(),n:6+w.d.length+c[1],s:G.rnd()*6});};
+  every(r,f,'k',u.R*4.6,dt,()=>{const e=dense(r,r.s.range,14);if(e)fly(1,e);});for(const q of f.sv){q.p+=62*dt;const at=WP.lib.sky(q,q.p);q.x=at[0];q.y=at[1];for(let i=0;i<q.n;i+=2){const d=q.p-i*3.4;if(d<0)break;const [x,y]=WP.lib.sky(q,d);area(r,x,y,4.5,e=>{if(q.h.has(e.id))return;q.h.add(e.id);f.hit.push(e);Z(r,e,2.3*q.m);});}}f.sv=f.sv.filter(q=>q.p<q.L+q.n*3.4);};
+WP.lib.sky=(q,d)=>{const o=Math.sin(d*.11+q.s)*6;return [q.x0+Math.cos(q.a)*d-Math.sin(q.a)*o,q.y0+Math.sin(q.a)*d+Math.cos(q.a)*o];};
 })();

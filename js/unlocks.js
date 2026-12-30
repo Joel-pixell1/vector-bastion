@@ -8,7 +8,7 @@ window.LKUI = window.LKUI || {};
     cards: { name: 'Cards', icon: 'cards', what: 'Each card you equip makes the tower stronger. Your Level Up Packs are filled with them.',
       intro: ['Only cards in your active slots work. Click a card to see what it does and to equip it.', 'Copies of the same card raise its level. Packs come from levels, quests and gems.'] },
     quests: { name: 'Quests', icon: 'quests', what: 'Goals that you complete while you play. They pay gems, XP and card packs.',
-      intro: ['Two quests count while you play. The others have a rule, such as not buying Defense upgrades, and only count in battles where you follow it.', 'The hard quest pays two card packs. Swap a quest if it does not suit you.', 'A speed quest is short and easy. There is always one active.'] },
+      intro: ['Every quest counts while you play.', 'One quest always pays a card pack. Swap a quest if it does not suit you.', 'A speed quest is short and easy. There is always one active.'] },
     speed15: { name: 'Game speed x1.5', icon: 'speed', what: 'Battles can run one and a half times as fast. Change the speed at the bottom right of the battlefield.' },
     lab: { name: 'Lab', icon: 'lab', what: 'Permanent upgrades that take time instead of attention. Research continues while the game is closed.',
       intro: ['Pay coins to start a research. It finishes by itself, also while the game is closed.', 'Every slot runs one research, so try to keep them all filled.'] },

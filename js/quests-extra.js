@@ -63,18 +63,25 @@ if(WP){const top=id=>{const S=G.S,m=S.wpq=S.wpq||{};return m[id]=Math.max(m[id]|
 /* ---------- KIEZEN ---------- */
 {const f=G.qRate;G.qRate=function(id){const k=Q[id],b=k.of||id;if(!Q[b].nw)return f(id);const S=G.S,q=S.q,x=q.x&&q.x[b];if(x===undefined)return 0;const T=(S.play-Math.max(x,q.t))/3600;return T<.5?0:Math.max(0,(q.c[b]||0)-1)/T;};}
 const pickOf=l=>l[Math.floor(G.rnd()*l.length)];
-/* eerst een familie die nog niet in de lijst staat, dan een soort daarbinnen; de laatste zes soorten komen niet meteen terug */
+
+D.QH=[[1.25,1.75,2.5],[1.25,1.75,2.5],[1,1.25,1.5],[2]];
+const PLAIN=['kills','coins','runUps','wsUps','runs','perksGot','comets','labs'],plain=id=>PLAIN.includes(id)||id.startsWith('k_')||id.startsWith('up_');
+/* zo lang mogelijk niet geweest: laat pas de oudste namen los als er anders niets over is */
+const rest=(l,past)=>{for(let i=0;i<past.length;i++){const p=past.slice(i),m=l.filter(x=>!p.includes(x.id));if(m.length)return m;}return l;};
 G.newQuest=function(i){
-  const S=G.S,q=S.q,used=q.l.filter(Boolean).map(x=>x.id),h=pickOf(D.QH[i]),per=i===2?D.QX:D.QG;
-  const past=q.last||(q.last=[]),c=[];
-  for(const id in Q){const k=Q[id];if((i<2?k.no:!k.no||!!k.h!==(i===3))||used.includes(id)||k.on&&!k.on(S,G))continue;
+  const S=G.S,q=S.q,pk=i===3,used=q.l.filter(Boolean).map(x=>x.id),h=pickOf(D.QH[i]);
+  const past=pk?q.lastP||(q.lastP=[]):q.last||(q.last=[]),c=[];
+  for(const id in Q){const k=Q[id];if(k.no||used.includes(id)||k.on&&!k.on(S,G))continue;
     const v=G.qRate(id),raw=v*h;if(!k.nw){if(raw>=3)c.push({id,k,goal:D.nice(raw),u:h});continue;}
     if(raw<.8)continue;const goal=D.nice(raw),u=goal/v;if(u<h*.8||u>h*1.35)continue;c.push({id,k,goal,u});}
-  let l=c.filter(x=>!past.includes(x.id));if(!l.length)l=c;
-  if(i<2){const F=used.map(id=>Q[id]&&Q[id].f),m=l.filter(x=>!F.includes(x.k.f));if(m.length)l=m;const fam=pickOf([...new Set(l.map(x=>x.k.f))]);l=l.filter(x=>x.k.f===fam);}
-  const o=pickOf(l);past.push(o.id);if(past.length>6)past.shift();
-  q.l[i]={id:o.id,goal:o.goal,n:0,g:i===3?0:Math.max(1,Math.round(per*o.u)),p:i===3?2:0};
+  let l=c;if(pk){const m=l.filter(x=>!plain(x.id));if(m.length)l=m;}
+  l=rest(l,past);
+  const F=used.map(id=>Q[id]&&Q[id].f).concat(pk?past.slice(-2).map(id=>Q[id]&&Q[id].f):[]),m=l.filter(x=>!F.includes(x.k.f));if(m.length)l=m;
+  const fam=pickOf([...new Set(l.map(x=>x.k.f))]),o=pickOf(l.filter(x=>x.k.f===fam));past.push(o.id);if(past.length>(pk?12:6))past.shift();
+  q.l[i]={id:o.id,goal:o.goal,n:0,g:pk?0:Math.max(1,Math.round(D.QG*o.u)),p:pk?1:0};
 };
+/* een lopende quest met een voorwaarde waar nog niets voor gedaan is, wordt meteen vervangen */
+{const f=G.checkDay;G.checkDay=function(){f();const q=G.S.q;if(q&&G.has('quests'))q.l.forEach((m,i)=>{if(m&&Q[m.id]&&Q[m.id].no&&!m.n)G.newQuest(i);});};}
 /* Speed quest: dezelfde regels, altijd één actief; er komen soorten bij zodra je tempo ervan bekend is */
 D.SPQ.more=['n_swarm','wpKills','uwKills','up_a','up_d','up_u','up_x'].filter(k=>Q[k]);
 const spMin=Math.min(...D.SPQ.min);
