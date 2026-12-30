@@ -100,7 +100,8 @@ WP.xpNeed=l=>l<WP.xpBend?20+4*l:20+4*WP.xpBend+.5*(l-WP.xpBend);   /* ervaring v
 WP.xpAt=l=>{const b=WP.xpBend,q=l=>18*l+2*l*l;if(l<=b)return q(l);const k=l-b;return q(b)+(20+4*b)*k+.25*k*(k-1);};   /* alles bij elkaar tot niveau l */
 WP.xpWave=tier=>1.2*(1+.5*(tier-1));
 /* extra ervaring in het begin en het trage midden, van niveau 160 af weer gewoon. Op de winst en niet op de prijs: zo houdt iedereen zijn niveau, ook in een oudere versie */
-WP.BOOST=[[0,2.5],[20,2.5],[60,2],[160,1]];
+WP.BOOST=[[0,1.7],[20,1.7],[60,1.5],[160,1]];
+WP.pacePow=.25;                                /* boven je eigen snelheid (10x) telt een wave minder, zoals bij XP en coins maar zachter: anders was 10x trager dan voor de versnelling */
 WP.xpBoost=l=>{const B=WP.BOOST;for(let i=1;i<B.length;i++)if(l<B[i][0]){const [a,x]=B[i-1],[b,y]=B[i];return x+(y-x)*(l-a)/(b-a);}return B[B.length-1][1];};
 /* tot en met 1.16.0 waren de eerste levels goedkoper. Zelfde level en zelfde deel van het volgende level, op de nieuwe schaal */
 WP.xpOld=x=>{const b=WP.xpBend,B=6*b+2*b*b,y=x-B,m=8+4*b-.25,l=Math.max(0,y<0?Math.floor((-6+Math.sqrt(36+8*x))/4+1e-9):b+Math.floor((-m+Math.sqrt(m*m+y))/.5+1e-9)),k=l-b,at=l<=b?6*l+2*l*l:B+(8+4*b)*k+.25*k*(k-1),n=l<b?8+4*l:8+4*b+.5*k;return WP.xpAt(l)+Math.min(.99,Math.max(0,x-at)/n)*WP.xpNeed(l);};
@@ -155,7 +156,7 @@ function calc(s,w,run){const v={id:w.id,K:1,W:.12,G:2,tH:1,C:0,...WP.BASE[w.id]}
   for(const t of w.t)s['w_'+w.id+t[0]]=v[t[0]];
   return v;}
 {const f=G.step;G.step=function(r,dt){f(r,dt);if(!r.over&&G.run===r)WP.step(r,dt);};}
-{const f=G.onWave;G.onWave=function(r,w){const o=f(r,w),l=WP.active(),F=WP.fusion();if(F&&l.length)l.push({id:F.key});if(w>1)for(const c of l)G.S.wpx[c.id]=(G.S.wpx[c.id]||0)+WP.xpWave(r.tier,c.id)*WP.xpBoost(WP.level(c.id).l)*(w<(G.S.best[r.tier]||0)*.5?.5:1);   /* de makkelijke eerste waves tellen half */
+{const f=G.onWave;G.onWave=function(r,w){const o=f(r,w),l=WP.active(),F=WP.fusion();if(F&&l.length)l.push({id:F.key});if(w>1)for(const c of l)G.S.wpx[c.id]=(G.S.wpx[c.id]||0)+WP.xpWave(r.tier,c.id)*WP.xpBoost(WP.level(c.id).l)*(LK.IN?LK.IN.pace(WP.pacePow):1)*(w<(G.S.best[r.tier]||0)*.5?.5:1);   /* de makkelijke eerste waves tellen half */
   if(l.length)r.dirty=true;return o;};}
 
 /* ---------- HET GEVECHT ---------- */
