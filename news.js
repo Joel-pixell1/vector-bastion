@@ -1,8 +1,9 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 96, t: 'New special weapon: Ironwood', l: ['Its roots grab, its splinters burst. Find it in card packs; it combines with every other special weapon.', 'Special weapons gain levels much faster, up to 2.5 times as fast in the early levels.', 'Special weapon cards need the same number of copies as before. Levels you already reached stay.'] },
     { n: 95, t: 'Pick your tier', l: ['Choose any unlocked tier with one tap on the start screen.', 'x10 speed: coins now grow more evenly. It is still the fastest way to earn.', 'Game modes, Stakes and most battlefields are gone. Glacier and Volcano stay.', 'Special towers now unlock by level. Everything you earned stays.'] },
-    { n: 94, t: 'New special weapon: Hydra', l: ['A snake that bites, eats and grows. Find it in card packs; it combines with every other special weapon.', 'Drone Swarm: fighters, bombers and defenders that click together into a wall.', 'Special weapon cards need fewer copies, and weapons gain experience 20% faster.', 'Quests no longer tell you what not to buy. The card pack quest now keeps changing.'] },
+    { n: 94, t: 'New special weapon: Hydra', l: ['A snake that bites, eats and grows. Find it in card packs; it combines with every other special weapon.', 'Drone Swarm: fighters, bombers and defenders that click together into a wall.', 'Special weapons gain experience 20% faster.', 'Quests no longer tell you what not to buy. The card pack quest now keeps changing.'] },
     { n: 93, t: 'Stronger bosses', l: ['Bosses and Titans now stand their ground against strong weapons.'] },
     { n: 92, t: 'New enemy: Surveyor', l: ['From wave 125. It marks three spots, then calls a swarm to each one.', 'Your tower goes after it by itself. Destroyed before the third mark, it pays well.'] },
     { n: 91, t: 'New enemy: Porter', l: ['From wave 46. It brings armor to the next boss.', 'Your tower goes after it by itself. Destroyed in time, it pays well.'] },

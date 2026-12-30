@@ -32,7 +32,9 @@ WP.LIST=[
 {id:'magnet',col:'#7d95ff',c:['Magnetar',3,'Slams enemies into each other for {v}x damage',1.1,1,'Gives two enemies opposite poles. They fly at each other and collide. An enemy on its own is hit by a block of iron.'],
  t:[['D','Magnetar Damage','Multiplies the damage of every collision.',lin(1,.08),200,'x','D'],['R','Magnetar Recharge','Seconds between two pulses.',L=>3.2-.045*L,40,'s','B']]},
 {id:'hydra',col:'#2fe0cf',c:['Hydra',2,'Bites enemies for {v}x damage and grows',1,.9,'A snake of loose links hunts across the field. It grows one link for every third enemy it eats, and it hits harder with every link.'],
- t:[['D','Hydra Damage','Multiplies the damage of every bite.',lin(1,.08),200,'x','D'],['R','Bite Speed','Seconds between two bites.',L=>.9-.013*L,40,'s2','B']]}];
+ t:[['D','Hydra Damage','Multiplies the damage of every bite.',lin(1,.08),200,'x','D'],['R','Bite Speed','Seconds between two bites.',L=>.9-.013*L,40,'s2','B']]},
+{id:'ironwood',col:'#46d95f',c:['Ironwood',3,'Splinters hit for {v}x damage, roots grab',.3,.36,'The tower grows into a tree. Splinters stay stuck in enemies. Roots reach out, grab an enemy and squeeze until the splinters burst.'],
+ t:[['D','Ironwood Damage','Multiplies the damage of splinters and roots.',lin(1,.08),200,'x','D'],['R','Splinter Speed','Seconds between two volleys.',L=>1.5-.021*L,40,'s2','B']]}];
 
 /* ---------- KAARTEN, TEGELS EN SKILL TREES OPBOUWEN ---------- */
 WP.BY={};
@@ -45,8 +47,8 @@ G.pick=pool=>{let t=0;for(const c of pool)t+=wt(c);let x=G.rnd()*t;for(const c o
 G.cardOdds=id=>{const c=D.CARD[id];let t=0;for(const o of D.CARDS)if(c.weapon?o.weapon:!o.weapon&&o.r===c.r)t+=wt(o);return (c.weapon?D.WPN_W:D.CARD_W[c.r]*(1-D.WPN_W/100))*wt(c)/t;};
 
 /* waar een wapen mee begint; de skill tree maakt het groter */
-WP.BASE={tesla:{N:3,J:32},inferno:{A:50,L:.8},prism:{N:1,H:4},cryo:{F:1.8,S:12},venom:{B:5.5,S:6},mortar:{N:3,S:8},drone:{N:3,V:70},magnet:{N:2,J:36,S:8},hydra:{N:8,V:36,S:5}};
-WP.GROW={tesla:(v,a,b)=>{v.N+=a;v.J+=4*b;},inferno:(v,a,b)=>{v.A+=12*a;v.L+=.08*b;},prism:(v,a,b)=>{v.N+=(a>=1)+(a>=3)+(a>=5);v.D*=1+.04*a;v.H-=.5*b;},cryo:(v,a,b)=>{v.S+=2*a;v.F+=.3*b;},venom:(v,a,b)=>{v.S+=.8*a;v.more=.5*b;},mortar:(v,a,b)=>{v.N+=a;v.S+=1.2*b;},drone:(v,a,b)=>{v.N+=a;v.V+=14*b;},magnet:(v,a,b)=>{v.N+=a;v.S+=b;v.J+=4*b;},hydra:(v,a,b)=>{v.N+=3*a;v.V+=4*b;v.S+=.4*b;}};
+WP.BASE={tesla:{N:3,J:32},inferno:{A:50,L:.8},prism:{N:1,H:4},cryo:{F:1.8,S:12},venom:{B:5.5,S:6},mortar:{N:3,S:8},drone:{N:3,V:70},magnet:{N:2,J:36,S:8},hydra:{N:8,V:36,S:5},ironwood:{N:4,V:52,S:6}};
+WP.GROW={tesla:(v,a,b)=>{v.N+=a;v.J+=4*b;},inferno:(v,a,b)=>{v.A+=12*a;v.L+=.08*b;},prism:(v,a,b)=>{v.N+=(a>=1)+(a>=3)+(a>=5);v.D*=1+.04*a;v.H-=.5*b;},cryo:(v,a,b)=>{v.S+=2*a;v.F+=.3*b;},venom:(v,a,b)=>{v.S+=.8*a;v.more=.5*b;},mortar:(v,a,b)=>{v.N+=a;v.S+=1.2*b;},drone:(v,a,b)=>{v.N+=a;v.V+=14*b;},magnet:(v,a,b)=>{v.N+=a;v.S+=b;v.J+=4*b;},hydra:(v,a,b)=>{v.N+=3*a;v.V+=4*b;v.S+=.4*b;},ironwood:(v,a,b)=>{v.N+=a;v.S+=b;v.D*=1+.2*b;}};
 const PR={D:['critD',1.5],B:['aspd',2.5],N:['multiN',1.5]};
 WP.CAT='x';D.CATS[WP.CAT]='Weapon';
 /* prijs per niveau loopt op met hoe diep een knoop in het verhaal zit */
@@ -70,7 +72,7 @@ for(const w of WP.LIST){
 {const f=G.fval;G.fval=(v,k)=>k==='s2'?v.toFixed(2)+'s':k==='ms'?Math.round(v)+'m/s':f(v,k);}
 
 /* ---------- STAND: S.wpn = gekozen wapen, S.wpt = skill trees, S.wpx = ervaring per wapen ---------- */
-{const f=G.fresh;G.fresh=()=>{const S=f();S.wpn=null;S.wpn2=null;S.wpt={};S.wpx={};S.auto.cat[WP.CAT]=1;return S;};}
+{const f=G.fresh;G.fresh=()=>{const S=f();S.wpn=null;S.wpn2=null;S.wpt={};S.wpx={};S.auto.cat[WP.CAT]=1;S.fix={...S.fix,wcop:1};return S;};}
 WP.cur=()=>{const w=WP.BY[G.S.wpn];return w&&G.cardLv(w.card)>0?w:null;};
 WP.live=()=>{const t=G.run&&!G.run.over&&G.run.trial&&D.TRIAL[G.run.trial.id];return t&&t.rule==='nocard'?null:WP.cur();};
 /* ---------- COMBINES: twee wapens smelten samen tot één nieuw wapen ----------
@@ -97,6 +99,9 @@ WP.xpBend=60;                                 /* tot hier loopt de prijs flink o
 WP.xpNeed=l=>l<WP.xpBend?20+4*l:20+4*WP.xpBend+.5*(l-WP.xpBend);   /* ervaring van niveau l naar l+1 */
 WP.xpAt=l=>{const b=WP.xpBend,q=l=>18*l+2*l*l;if(l<=b)return q(l);const k=l-b;return q(b)+(20+4*b)*k+.25*k*(k-1);};   /* alles bij elkaar tot niveau l */
 WP.xpWave=tier=>1.2*(1+.5*(tier-1));
+/* extra ervaring in het begin en het trage midden, van niveau 160 af weer gewoon. Op de winst en niet op de prijs: zo houdt iedereen zijn niveau, ook in een oudere versie */
+WP.BOOST=[[0,2.5],[20,2.5],[60,2],[160,1]];
+WP.xpBoost=l=>{const B=WP.BOOST;for(let i=1;i<B.length;i++)if(l<B[i][0]){const [a,x]=B[i-1],[b,y]=B[i];return x+(y-x)*(l-a)/(b-a);}return B[B.length-1][1];};
 /* tot en met 1.16.0 waren de eerste levels goedkoper. Zelfde level en zelfde deel van het volgende level, op de nieuwe schaal */
 WP.xpOld=x=>{const b=WP.xpBend,B=6*b+2*b*b,y=x-B,m=8+4*b-.25,l=Math.max(0,y<0?Math.floor((-6+Math.sqrt(36+8*x))/4+1e-9):b+Math.floor((-m+Math.sqrt(m*m+y))/.5+1e-9)),k=l-b,at=l<=b?6*l+2*l*l:B+(8+4*b)*k+.25*k*(k-1),n=l<b?8+4*l:8+4*b+.5*k;return WP.xpAt(l)+Math.min(.99,Math.max(0,x-at)/n)*WP.xpNeed(l);};
 WP.level=id=>{const x=G.S.wpx[id]||0,b=WP.xpBend,y=x-WP.xpAt(b),m=20+4*b-.25;let l=y<0?Math.floor((-18+Math.sqrt(324+8*x))/4+1e-9):b+Math.floor((-m+Math.sqrt(m*m+y))/.5+1e-9);l=Math.max(0,l);return {l,x:Math.max(0,x-WP.xpAt(l)),n:WP.xpNeed(l)};};
@@ -127,6 +132,7 @@ cryo:{n:'Cold Ring',a:.12,b:.3,t:'Enemy Speed',m:1,d:'Enemies inside the ice blu
 venom:{n:'Poisoned Shots',a:.1,b:.25,t:'Enemy Damage',m:1,d:'Every enemy hit by a normal shot is weakened for good. A green drop marks it.',shot:(r,e,b,q)=>{if(!e.wkn){e.wkn=1;e.atk*=1-q;}}},
 mortar:{n:'Long Barrels',a:.15,b:.35,t:'Range',d:'The whole tower shoots farther, up to the yellow circle.',on:(s,q)=>{s.range0=s.range;s.range=Math.min(105,s.range*(1+q));}},
 drone:{n:'Twin Docks',a:.08,b:.2,t:'Multishot',d:'Two docks on the tower fire along. Multishot happens more often and hits one more enemy.',on:(s,q)=>{if(s.M.xNoMulti)return;s.multiC=Math.min(1,s.multiC+q);s.multiN++;}},
+ironwood:{n:'Sap',a:.15,b:.5,t:'Health Regen',d:'Sap runs through the tower. It heals faster.',on:(s,q)=>{s.regen*=1+q;}},
 hydra:{n:'Scales',a:.12,b:.4,t:'Health',d:'The tower grows a coat of scales. It has more health.',on:(s,q)=>{s.hp*=1+q;}},
 magnet:{n:'Magnetic Rounds',a:.08,b:.2,t:'Bounce Chance',d:'Red and blue coils magnetize every shot. Shots bounce to another enemy more often and reach one more.',on:(s,q)=>{s.bounceC=Math.min(.95,s.bounceC+q);s.bounceN++;}}};
 WP.towerVal=id=>{const t=WP.TOWER[id];return t.a+(t.b-t.a)*Math.min(1,WP.level(id).l/200);};
@@ -140,7 +146,7 @@ function calc(s,w,run){const v={id:w.id,K:1,W:.12,G:2,tH:1,C:0,...WP.BASE[w.id]}
   WP.GROW[w.id](v,v.g1||0,v.g2||0);if(v.inf)v.D*=1+.03*v.inf;
   if(v.fork)v.N+=Math.ceil(.8*v.fork);if(v.blue)v.D*=1+.08*v.blue;if(v.ring)v.L*=1+.03*v.ring;
   if(v.factory)v.N+=v.factory;if(v.pack)v.W=.02+.015*v.pack;if(v.swarm)v.N=Math.round(v.N*(1+.08*v.swarm));
-  if(v.shell)v.tH*=1+.07*v.shell;if(v.hide)v.tH*=1+.06*v.hide;if(v.skin)v.tH*=1+.06*v.skin;if(v.mirror)s.thorn=(s.thorn||0)+.006*v.mirror;
+  if(v.shell)v.tH*=1+.07*v.shell;if(v.bark)v.tH*=1+.06*v.bark;if(v.hide)v.tH*=1+.06*v.hide;if(v.skin)v.tH*=1+.06*v.skin;if(v.mirror)s.thorn=(s.thorn||0)+.006*v.mirror;
   /* wat het wapen met de toren zelf doet */
   s.hp*=v.tH;s.wall*=v.tH;
   /* hoe ver de toren gegroeid is, voor het beeld: a links, c rechts, b midden, d de toren zelf; elk 0 tot 4 */
@@ -149,7 +155,7 @@ function calc(s,w,run){const v={id:w.id,K:1,W:.12,G:2,tH:1,C:0,...WP.BASE[w.id]}
   for(const t of w.t)s['w_'+w.id+t[0]]=v[t[0]];
   return v;}
 {const f=G.step;G.step=function(r,dt){f(r,dt);if(!r.over&&G.run===r)WP.step(r,dt);};}
-{const f=G.onWave;G.onWave=function(r,w){const o=f(r,w),l=WP.active(),F=WP.fusion();if(F&&l.length)l.push({id:F.key});if(w>1)for(const c of l)G.S.wpx[c.id]=(G.S.wpx[c.id]||0)+WP.xpWave(r.tier,c.id)*(w<(G.S.best[r.tier]||0)*.5?.5:1);   /* de makkelijke eerste waves tellen half */
+{const f=G.onWave;G.onWave=function(r,w){const o=f(r,w),l=WP.active(),F=WP.fusion();if(F&&l.length)l.push({id:F.key});if(w>1)for(const c of l)G.S.wpx[c.id]=(G.S.wpx[c.id]||0)+WP.xpWave(r.tier,c.id)*WP.xpBoost(WP.level(c.id).l)*(w<(G.S.best[r.tier]||0)*.5?.5:1);   /* de makkelijke eerste waves tellen half */
   if(l.length)r.dirty=true;return o;};}
 
 /* ---------- HET GEVECHT ---------- */
@@ -232,6 +238,7 @@ prism(r,e,b,v,w){const q=w.b&&w.b.find(q=>q.e===e);if(q){if(v.a2)b.d*=v.a2;if(v.
 cryo(r,e,b,v){if(e.fz>0&&v.a2)crit(r,b,v.a2);if(v.a1&&G.rnd()<v.a1)freeze(r,e,.8,1);},
 mortar(r,e,b,v,w){if(v.a2&&e.d>r.s.range*.5)b.d*=v.a2;if(v.a1&&G.rnd()<v.a1){fx({k:'blast',x:e.x,y:e.y,r:7,l:.4,cap:12});area(r,e.x,e.y,7,o=>{if(o!==e)G.hurt(r,o,b.d,'weapon',0);});}if(v.a3&&b.c&&G.rnd()<v.a3){if(w.rn!==undefined&&w.sh)w.sh.push({x:e.x,y:e.y,t:.2,m:1,R:1});else{fx({k:'blast',x:e.x,y:e.y,r:v.S,l:.5});area(r,e.x,e.y,v.S,o=>hit(r,o,v.D,v));}}},
 drone(r,e,b,v,w){if(v.a1)e.mk=r.t+2;if(v.a2&&w.d&&G.rnd()<v.a2){let q=null,n=1e9;for(const o of w.d){if(o.off>0)continue;const d=(o.x-e.x)**2+(o.y-e.y)**2;if(d<n){n=d;q=o;}}if(q){fx({k:'zap',x:q.x,y:q.y,x2:e.x,y2:e.y,l:.14,cap:24,w:1.6});if(hit(r,e,v.D*(v.a1||1),v)&&w.dead)w.dead();}}},
+ironwood(r,e,b,v,w){if(!w.rt)return;if(v.a1&&G.rnd()<v.a1){e.spl=Math.min(6,(e.spl||0)+1);e.sa=e.a+Math.PI;}if(e.spl>0&&v.a2)b.d*=v.a2;if(v.a3&&G.rnd()<v.a3){fx({k:'ispike',x:e.x,y:e.y,r:6,l:.5,cap:10,s:G.rnd()*TAU});area(r,e.x,e.y,6,o=>hit(r,o,v.D*.45,v));}},
 hydra(r,e,b,v,w){if(!w.hd)return;if(v.a1&&G.rnd()<v.a1)e.prey=r.t+4;if(e.bit>r.t&&v.a2)b.d*=v.a2;if(v.a3&&G.rnd()<v.a3){fx({k:'snap',x:e.x,y:e.y,a:e.a,r:4.5,l:.3,cap:16});if(hit(r,e,v.D*.6,v))w.eat(e);}},
 magnet(r,e,b,v,w){if(!w.pr)return;if(e.mag>0&&v.a2)b.d*=v.a2;if(v.a1&&G.rnd()<v.a1&&w.pr.length<24&&!w.pr.some(p=>p.l.includes(e)))w.pr.push(pair(r,w,v,e,.6));
   if(v.a3&&w.sc.length&&G.rnd()<v.a3){let q=0,n=1e9;w.sc.forEach((o,i)=>{const d=(o.x-e.x)**2+(o.y-e.y)**2;if(d<n){n=d;q=i;}});const o=w.sc.splice(q,1)[0];fx({k:'nail',x:o.x,y:o.y,x2:e.x,y2:e.y,l:.22,cap:16});hit(r,e,v.D*.7*(1+.12*(v.debris||0)),v);}}
@@ -250,7 +257,52 @@ const pair=(r,w,v,e,m,o)=>{const busy=q=>q===e||w.pr.some(p=>p.l.includes(q)),l=
   return {l,x,y,t:0,m,h,s:l.length<2?{x:0,y:0}:null,a:Math.atan2(e.y-y||-e.y,e.x-x||-e.x),o:l.map((q,i)=>{const X=q.x-x,Y=q.y-y,n=Math.hypot(X,Y);return n>.5?[X/n,Y/n]:[i%2?1:-1,0];})};};
 /* de fabriek staat schuin onder de toren */
 const FX=-32,FY=30;WP.FAC=[FX,FY];
+/* de vorm van een wortel: n+1 punten van de toren naar de punt, met een golf erin. Gevecht en beeld gebruiken dezelfde */
+WP.vine=(q,t,n)=>{const X=q.x,Y=q.y,a=q.h,D=Math.hypot(X,Y),cx=Math.cos(a)*D*.55,cy=Math.sin(a)*D*.55,l=[],A=(q.st===1?1.3:2.6)*Math.min(1,D/30);for(let i=0;i<=n;i++){const u=i/n,b=(1-u)**2,c=2*u*(1-u),d=u*u,x0=Math.cos(a)*5,y0=Math.sin(a)*5,dx=2*(1-u)*(cx-x0)+2*u*(X-cx),dy=2*(1-u)*(cy-y0)+2*u*(Y-cy),L=Math.hypot(dx,dy)||1,w=A*Math.sin(u*Math.PI)*Math.sin(u*8-t*2.6+a*3);l.push([b*x0+c*cx+d*X-dy/L*w,b*y0+c*cy+d*Y+dx/L*w]);}return l;};
 const RUN={
+/* IRONWOOD: w.rt = de wortels {h = hoek aan de toren, x, y = punt, st: 0 zoekt, 1 houdt vast, 2 zwiept, e, t}. w.sh = splinters in de lucht.
+   e.spl = splinters die in een vijand vastzitten; een wortel knijpt ze eruit en dan vliegen ze alle kanten op.
+   w.qz, w.bu = wat er deze stap geknepen en gebarsten is, voor de combines. w.rg = jaarringen */
+ironwood(r,w,v,dt){
+  const S=r.s.range,t=r.t,H=w.rt,big=w.wt>0,nr=v.N+(big?2:0),fast=(1+(v.spring?.04*v.spring:0));w.qz=[];w.bu=[];if(big)w.wt-=dt;
+  while(H.length<nr)H.push({x:0,y:0,st:0,e:null,t:0,cd:0,h:-TAU/4+(H.length+.5)*TAU/nr});if(H.length>nr)H.length=nr;H.forEach((q,i)=>{q.h+=near(-TAU/4+(i+.5)*TAU/nr,q.h)*Math.min(1,dt*2);});
+  w.rg=Math.min(10,Math.floor(w.kl/20));const D=v.D*(1+(v.annual?.01+.012*v.annual:0)*w.rg);
+  const ht=(e,m)=>{if(hit(r,e,D*m))w.kl++;},stick=(e,n)=>{if(!e.dead)e.spl=Math.min(6,(e.spl||0)+n);};
+  const burst=(e,m)=>{const n=e.spl||0;if(!n)return;e.spl=0;const R=v.S*.6+2.5+n*.8,x=e.x,y=e.y;w.bu.push({x,y,n,R,e});fx({k:'spray',x,y,r:R,l:.45,cap:10,s:G.rnd()*TAU,n:6+n});area(r,x,y,R,o=>{ht(o,.3*n*m);if(o!==e&&v.lodge&&G.rnd()<.1*v.lodge)stick(o,1);});land(r,w,x,y,R);
+    if(v.briar){if(w.br.length>=12)w.br.shift();w.br.push({x,y,t:4,l:4,s:G.rnd()*TAU,r:6});}
+    if(v.bark&&++w.kb>=24-2*v.bark){w.kb=0;if((r.block||0)<3){r.block=(r.block||0)+1;w.shd=1;}}};
+  const mine=(q,o)=>H.some(p=>p!==q&&p.e===o&&!(v.strangle&&o.T.boss)),wide=o=>v.strangle&&o.T.boss?2.7:1.5;
+  for(const q of H){if(q.cd>0)q.cd-=dt;
+    if(q.st===1){const e=q.e;q.t-=dt;if(e&&open(e)){if(!far(e))at(e,q.ga,q.gd);q.x=e.x;q.y=e.y;if((q.k-=dt*fast)<=0){q.k=.4;q.sq=.2;let m=.8*(1+.2*(v.crush||0));if(v.strangle){let n=0;for(const p of H)if(p.st===1&&p.e===e)n++;m*=1+.1*v.strangle*(n-1);}w.qz.push(q);if(v.sapheal)r.hp=Math.min(r.s.hp,r.hp+r.s.hp*.0005*v.sapheal);ht(e,m);if(!e.dead&&e.spl>=3)burst(e,1);}}
+      if(q.sq>0)q.sq-=dt;if(!e||!open(e)||q.t<=0){if(e&&e.dead)burst(e,1);q.st=2;q.t=.45;q.a0=Math.atan2(q.y,q.x);q.d0=Math.max(16,Math.hypot(q.x,q.y));q.w=G.rnd()<.5?-1:1;q.hs=new Set();q.c=v.swing&&e&&open(e)&&!far(e)?e:null;q.e=null;}continue;}
+    if(q.st===2){q.t-=dt;const u=1-Math.max(0,q.t)/.45,a=q.a0+q.w*(u<.3?-u*1.2:-.36+(u-.3)*2.2);q.x=Math.cos(a)*q.d0;q.y=Math.sin(a)*q.d0;if(q.c&&open(q.c))at(q.c,a,q.d0);
+      if(u>.3)onLine(r,q.x*.45,q.y*.45,q.x,q.y,2.5,e=>{if(e===q.c||q.hs.has(e.id))return;q.hs.add(e.id);push(e,4);if(v.snare)slow(r,e,1+.3*v.snare);ht(e,1.1);});
+      if(q.t<=0){q.st=0;q.cd=.35/fast;if(q.c&&open(q.c)){fx({k:'spray',x:q.x,y:q.y,r:8,l:.4,cap:10,s:G.rnd()*TAU,n:8});area(r,q.x,q.y,8,e=>ht(e,.5+.22*v.swing));}q.c=null;}continue;}
+    /* zoeken: liefst dichtbij de eigen kant, met splinters erin, en niet een die al vastzit */
+    let e=q.e;if(!e||!open(e)||e.d>S||q.rt<t||mine(q,e)){q.rt=t+1;e=q.e=q.cd>0?null:best(r,S*.92,o=>mine(q,o)||Math.abs(near(o.a,q.h))>wide(o)?-1e300:(o.spl||0)*6+(o.T.boss?25:0)-(o.k==='swarm'?40:0)-Math.abs(near(o.a,q.h))*22-o.d*.4);if(e&&(mine(q,e)||Math.abs(near(e.a,q.h))>wide(e)))e=q.e=null;}
+    const L=S*.46+3*Math.sin(t*1.3+q.h*2),b=q.h+.25*Math.sin(t*.9+q.h),X=e?e.x:Math.cos(b)*L,Y=e?e.y:Math.sin(b)*L,dx=X-q.x,dy=Y-q.y,d=Math.hypot(dx,dy),m=Math.min(d,(e?v.V*fast:26)*dt);if(d>0){q.x+=dx/d*m;q.y+=dy/d*m;}
+    if(e&&d-m<1.5+e.sz*.3){q.st=1;q.t=2.4;q.k=.25;q.ga=e.a;q.gd=e.d;q.sq=0;}}
+  /* doornen: alles wat een wortel raakt */
+  if(v.thorny&&(w.tk=(w.tk||0)-dt)<=0){w.tk=.4;const s=new Set();for(const q of H)for(const p of WP.vine(q,t,6))area(r,p[0],p[1],3,e=>s.add(e));for(const e of s){if(v.snare)slow(r,e,.6+.1*v.snare);ht(e,.06+.03*v.thorny);}}
+  /* een salvo uit de kroon: elke splinter kiest zijn eigen vijand */
+  const shot=(x,y,e,m)=>{if(w.sh.length<70)w.sh.push({x,y,a:Math.atan2(e.y-y,e.x-x),e,m});};
+  every(r,w,'cd',v.R/fast/(big?2:1),dt,()=>{const l=r.e.filter(e=>open(e)&&e.d<=S);w.pu=.25;for(let i=0;i<v.S&&l.length;i++){const e=l[Math.floor(G.rnd()*l.length)],b=e.a+(G.rnd()-.5)*.9;shot(Math.cos(b)*11,Math.sin(b)*11,e,1);}
+    if(v.spear&&++w.vn%6===0){const e=nearest(r,S);if(e){const X=e.c*S*1.15,Y=e.s*S*1.15;fx({k:'ispear',x:X,y:Y,a:e.a,l:.45,cap:4});onLine(r,e.c*8,e.s*8,X,Y,3,o=>{stick(o,1);ht(o,2+.6*v.spear);});}}});
+  if(w.pu>0)w.pu-=dt;
+  for(const q of w.sh){if(q.e&&open(q.e))q.a=Math.atan2(q.e.y-q.y,q.e.x-q.x);const X=q.x+Math.cos(q.a)*68*dt,Y=q.y+Math.sin(q.a)*68*dt;let c=null;onLine(r,q.x,q.y,X,Y,.8,e=>{if(!c&&e!==q.o)c=e;});q.x=X;q.y=Y;if(c){const n=c.spl||0;stick(c,1);c.sa=q.a;ht(c,q.m*(1+(v.barb?.03+.02*v.barb:0)*n));if(v.pierc&&!q.o&&G.rnd()<.15*v.pierc){q.o=c;q.e=null;}else q.z=1;}else if(Math.hypot(X,Y)>S*1.15)q.z=1;}
+  w.sh=w.sh.filter(q=>!q.z);
+  /* gereedschap van de tree */
+  if(v.sapling){every(r,w,'pc',8,dt,()=>{if(w.sp.length>=v.sapling)return;let a=0,n=-1;for(let i=0;i<8;i++){const b=G.rnd()*TAU,m=Math.min(9,...w.sp.map(o=>Math.abs(near(o.a,b))));if(m>n){n=m;a=b;}}w.sp.push({a,x:Math.cos(a)*S*.5,y:Math.sin(a)*S*.5,g:0,k:1,t:24,rk:1});});
+    for(const q of w.sp){q.t-=dt;q.g=Math.min(1,q.g+dt/1.4);if(q.g<1)continue;if((q.k-=dt*fast)<=0){q.k=1.3;for(const e of around(r,q.x,q.y,40,2,()=>false))shot(q.x,q.y,e,.4);}
+      if(v.wildw){if(q.e&&(!open(q.e)||Math.hypot(q.e.x-q.x,q.e.y-q.y)>18))q.e=null;if((q.rk-=dt)<=0){q.rk=.5;if(!q.e)q.e=around(r,q.x,q.y,17,1,()=>false)[0]||null;if(q.e){slow(r,q.e,.8);ht(q.e,.2+.08*v.wildw);}}}else q.e=null;}w.sp=w.sp.filter(q=>q.t>0);}
+  const thick=q=>best(r,S,e=>around(r,e.x,e.y,q,14,()=>false).length+(e.T.boss?4:0)-e.d*.01);
+  if(v.cone)every(r,w,'cc',5,dt,()=>{const e=thick(12);if(e)w.cn.push({x:e.c*9,y:e.s*9,X:e.x,Y:e.y,t:0});});for(const q of w.cn){q.t+=dt/.6;if(q.t>=1){fx({k:'spray',x:q.X,y:q.Y,r:10,l:.5,cap:10,s:G.rnd()*TAU,n:14});area(r,q.X,q.Y,10,e=>{stick(e,2);ht(e,.6+.25*v.cone);});}}w.cn=w.cn.filter(q=>q.t<1);
+  if(v.taproot)every(r,w,'tc',14-v.taproot,dt,()=>{const e=thick(13);if(e)w.tp.push({x:e.x,y:e.y,t:0,s:G.rnd()*TAU});});for(const q of w.tp){q.t+=dt;if(q.t>.4&&!q.b){q.b=1;area(r,q.x,q.y,12,e=>{freeze(r,e,.8);ht(e,1.6+.55*v.taproot);});}}w.tp=w.tp.filter(q=>q.t<1.5);
+  if(v.leaffall)every(r,w,'lc',7,dt,()=>{const e=thick(20);if(e)w.lf.push({a:e.a,d:12,h:new Set(),s:G.rnd()*9});});for(const q of w.lf){q.d+=46*dt;for(const e of r.e)if(open(e)&&Math.abs(e.d-q.d)<4&&Math.abs(near(e.a,q.a))<.65&&!q.h.has(e.id)){q.h.add(e.id);slow(r,e,1);ht(e,.5+.2*v.leaffall);}}w.lf=w.lf.filter(q=>q.d<S*1.15);
+  if(v.hedge){every(r,w,'hc',20,dt,()=>{w.hg=w.hl=2+.6*v.hedge;});if(w.hg>0){w.hg-=dt;const R=S*.52,g=(w.hk=(w.hk||0)-dt)<=0;if(g)w.hk=.5;for(const e of r.e.slice())if(open(e)&&Math.abs(e.d-R)<3.2){if(!far(e)&&!(e.fz>0))at(e,e.a,e.d+e.sp*dt*.95);if(g)ht(e,.12+.04*v.hedge);}}}
+  if(v.briar){for(const q of w.br)q.t-=dt;w.br=w.br.filter(q=>q.t>0);if((w.bk=(w.bk||0)-dt)<=0){w.bk=.5;const s=new Set();for(const q of w.br)area(r,q.x,q.y,q.r,e=>s.add(e));for(const e of s){slow(r,e,.7);ht(e,.05+.025*v.briar);}}}
+  if(v.world&&!big)every(r,w,'wc',30-2*v.world,dt,()=>{w.wt=6;fx({k:'ibloom',x:0,y:0,l:.8,cap:2});});
+},
 /* HYDRA: w.hd = de koppen. De eerste kruipt met zijn hele lijf (schakels) over het veld, de andere zitten met een nek aan dat lijf vast.
    Een kop: {x, y, a, m = deel van de schade, e = prooi, cd}. w.n = schakels, w.B = plek van elke schakel [x, y, ...], w.yg = jongen */
 hydra(r,w,v,dt){
@@ -562,6 +614,7 @@ WP.MAXC=6;
 /* plekken in de muur van verdedigers: [rij naar achteren, plek opzij] in een honingraat */
 WP.CELLS=[[0,0],[0,1],[0,-1],[1,.5],[1,-.5],[0,2],[0,-2],[1,1.5],[1,-1.5],[2,0],[2,1],[2,-1]];
 const LOOSE={
+ironwood(r,w,v,e,m,z){const R=6*z;fx({k:'spray',x:e.x,y:e.y,r:R,l:.45,cap:10,s:G.rnd()*TAU,n:8});area(r,e.x,e.y,R,o=>hit(r,o,v.D*.5*m));},
 hydra(r,w,v,e,m,z){const R=5*z;fx({k:'jaws',x:e.x,y:e.y,r:R,l:.45,cap:16});area(r,e.x,e.y,R,o=>{if(hit(r,o,v.D*.5*m)&&w.eat)w.eat(o);});},
 magnet(r,w,v,e,m,z){if(w.pr.length<30&&!w.pr.some(p=>p.l.includes(e))){const p=pair(r,w,v,e,.45*m);p.lo=1;p.z=.8*z;w.pr.push(p);}},
 mortar(r,w,v,e,m,z){if(w.sh.length<60)w.sh.push({x:e.x+(G.rnd()-.5)*10,y:e.y+(G.rnd()-.5)*10,t:0,m:.55*m,R:.75*z,lo:1});},
@@ -574,7 +627,7 @@ drone(r,w,v,e,m,z){const [x,y]=WP.FAC;if(w.fg.length<26){const a=e?Math.atan2(e.
 };
 WP.chaos=v=>.27*(v.g3||0)+.18*(v.inf||0);
 const loose=(r,w,v,dt)=>{const n=WP.chaos(v);if(!n)return;const k=Math.min(WP.MAXC,n);w.ch=Math.min(3,(w.ch||0)+k*dt);while(w.ch>=1){w.ch--;const e=rndE(r,r.s.range);if(!e){w.ch=0;return;}LOOSE[v.id](r,w,v,e,n/k,1+Math.min(.8,.01*(v.inf||0)));}};
-const NEW={hydra:()=>({hd:[],n:4,k:0,kl:0,kb:0,kh:0,B:[],yg:[],sk:[],xh:[]}),magnet:()=>({cd:.6,a:0,k:0,pr:[],nx:[],sc:[],po:[],st:[]}),tesla:()=>({cd:.5,n:0,th:4,a:0,py:[],bl:[]}),inferno:()=>({cd:.5,on:0,up:0,a:-Math.PI/2,pl:[],wh:[]}),prism:()=>({b:[],sw:0,sa:0,cr:[]}),cryo:()=>({cd:1,sh:[],i:1,sp:[],hl:[],stt:[]}),venom:()=>({cd:.4,a:0,n:0,o:0,sh:[],po:[],st:[],bm:[],inf:[],k:0,mk:0,hb:3,bt:0}),mortar:()=>({cd:.8,sh:[],rn:5,ec:[],on:0,mn:[],sn:[]}),drone:()=>({d:[],fg:[],rk:[],o:0,fast:0,kills:0,tg:[],mark:0,parts:0,bp:0,fen:null})};
+const NEW={ironwood:()=>({rt:[],sh:[],sp:[],cn:[],tp:[],lf:[],br:[],qz:[],bu:[],kl:0,kb:0,vn:0,rg:0}),hydra:()=>({hd:[],n:4,k:0,kl:0,kb:0,kh:0,B:[],yg:[],sk:[],xh:[]}),magnet:()=>({cd:.6,a:0,k:0,pr:[],nx:[],sc:[],po:[],st:[]}),tesla:()=>({cd:.5,n:0,th:4,a:0,py:[],bl:[]}),inferno:()=>({cd:.5,on:0,up:0,a:-Math.PI/2,pl:[],wh:[]}),prism:()=>({b:[],sw:0,sa:0,cr:[]}),cryo:()=>({cd:1,sh:[],i:1,sp:[],hl:[],stt:[]}),venom:()=>({cd:.4,a:0,n:0,o:0,sh:[],po:[],st:[],bm:[],inf:[],k:0,mk:0,hb:3,bt:0}),mortar:()=>({cd:.8,sh:[],rn:5,ec:[],on:0,mn:[],sn:[]}),drone:()=>({d:[],fg:[],rk:[],o:0,fast:0,kills:0,tg:[],mark:0,parts:0,bp:0,fen:null})};
 WP.step=function(r,dt){
   const v=r.s.w;r.cc=r.cc||[];r.fl=r.fl||[];
   if(!v){r.wp=null;}else{if(!r.wp||r.wp.id!==v.id){r.wp={id:v.id,w:NEW[v.id]()};r.fl.length=0;}const f=r.s.fuse,o=r.wp.w;RUN[v.id](r,o,v,dt);loose(r,o,v,dt);for(const id in r.s.tw){const t=WP.TOWER[id];if(t.step)t.step(r,dt,r.s.tw[id]);}for(const u of [v,r.s.w2])if(u&&RUSH[u.id]&&u[KEYR[u.id]])r.fire+=dt*r.s.aspd*RUSH[u.id](r,o,u);if(f){if(o.fk!==f.key){o.fk=f.key;o.f={};}if(WP.FS[f.key])WP.FS[f.key](r,o,r.s.w2,dt*f.sp,o.f,v);if(WP.FT&&f.c[1])WP.FT[f.key](r,o,r.s.w2,dt,o.f,f.c,v);}else if(o.fk){o.fk=o.f=null;}}

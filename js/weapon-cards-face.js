@@ -14,6 +14,16 @@
 
   /* fr = binnenrand in de kleur van de zeldzaamheid, elke kaart een eigen vorm */
   const ART = {
+    ironwood: { fr: 'M8 40L36 8H164L192 40V272H8Z', a: u => {
+      const G = '#46d95f', B = '#e0a870', wd = `fill="#1c1209" stroke="${B}" stroke-width="1.8" stroke-linejoin="round"`, lf = `fill="#0c2a14" stroke="${G}" stroke-width="1.6" stroke-linejoin="round"`; let s = `<defs>${grad(u, G, .42, 0)}</defs><circle cx="100" cy="74" r="100" fill="url(#${u})"/>`;
+      const leaf = (x, y, a, k) => `<path transform="translate(${f(x)} ${f(y)}) rotate(${f(a)})" d="M0 0L${k * .5} ${k * .36}L${k * 1.3} 0L${k * .5} ${-k * .36}ZM0 0H${k * .8}" ${lf}/>`;
+      for (const e of [-1, 1]) { const X = v => 100 + e * v;
+        s += P(`M${X(6)} 122L${X(30)} 132L${X(52)} 126L${X(74)} 140L${X(84)} 128L${X(80)} 144L${X(68)} 150L${X(50)} 136L${X(30)} 144L${X(8)} 140Z`, wd) + P(`M${X(4)} 132L${X(20)} 148L${X(38)} 152L${X(48)} 168L${X(34)} 160L${X(16)} 158L${X(2)} 144Z`, wd);
+        s += P(`M${X(4)} 92L${X(30)} 66L${X(56)} 58L${X(32)} 74L${X(8)} 106Z`, wd) + P(`M${X(3)} 70L${X(22)} 42L${X(18)} 60L${X(4)} 82Z`, wd);
+        for (const [x, y, a, k] of [[54, 58, -10, 20], [50, 58, -62, 20], [46, 62, 42, 18], [34, 64, -100, 18], [36, 70, 70, 16], [22, 42, -40, 20], [20, 44, -95, 20], [20, 46, 12, 17]]) s += leaf(X(x), y, e > 0 ? a : 180 - a, k); }
+      s += P('M88 136L92 84L97 44H103L108 84L112 136L100 150Z', wd) + P('M97 128L99 70M104 122L102 86', L('#ffe9cf', 1, .5)) + leaf(100, 46, -90, 22) + leaf(98, 50, -128, 19) + leaf(102, 50, -52, 19);
+      for (const [x, y, a] of [[34, 104, 158], [22, 88, 176], [166, 104, 22], [178, 88, 4], [150, 118, 34]]) s += `<path transform="translate(${x} ${y}) rotate(${a})" d="M12 0L0 2L-8 0L0 -2ZM-10 0H-20" fill="#ffe9cf" stroke="${B}"/>`;
+      return s + foe(22, 134, 9, .4) + foe(180, 134, 9, .8) + foe(46, 172, 6, .2); } },
     hydra: { fr: 'M8 24L30 8H70L84 20H116L130 8H170L192 24V272H8Z', a: u => {
       const c = '#2fe0cf', at = `fill="#06201f" stroke="${c}" stroke-width="1.8"`; let s = `<defs>${grad(u, c, .4, 0)}</defs><circle cx="100" cy="104" r="100" fill="url(#${u})"/>`;
       const ln = (x, y, a, k) => `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(a * 57.3)})"><path d="M${k * 1.15} 0L0 ${k * .9}L${-k * .75} ${k * .35}V${-k * .35}L0 ${-k * .9}Z" ${at}/><path d="M${k * .5} 0H${-k * .4}" stroke="#d8fff9" stroke-width="1.2"/></g>`;

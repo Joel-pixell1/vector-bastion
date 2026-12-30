@@ -195,7 +195,7 @@ D.CARDS=[
 D.CARD={}; D.CARDS.forEach(c=>D.CARD[c.id]=c);
 D.CARD_COP=[1,3,8,16,28,48,80];       /* totaal exemplaren nodig per niveau */
 /* zeldzame kaarten komen weinig langs en hebben daarom minder exemplaren nodig */
-D.CARD_COPS=[D.CARD_COP,D.CARD_COP,[1,2,4,7,11,16,24],[1,2,3,4,5,6,8]];D.WPN_COPS={2:[1,2,3,5,7,10,14],3:[1,2,3,4,5,6,7]};D.cop=c=>c.weapon?D.WPN_COPS[c.r]:D.CARD_COPS[c.r];   /* speciale wapens komen zelden uit een pack, dus minder exemplaren per niveau */
+D.CARD_COPS=[D.CARD_COP,D.CARD_COP,[1,2,4,7,11,16,24],[1,2,3,4,5,6,8]];D.cop=c=>D.CARD_COPS[c.r];
 D.CARD_W=[80,17,2.5,.5];D.CARD_PITY=500;
 D.CARD_SLOT=[0,30,80,200,400,800,1500,3000,6000,12000];
 D.LVSLOT=[5,10,15,20,25,30,35,40,45,50,60,70,80,90,100];   /* levels die een gratis kaartplek geven, los van de gekochte */

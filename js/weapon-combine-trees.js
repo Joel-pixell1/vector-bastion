@@ -13,7 +13,7 @@ const MAPS=[
  {n:[[195,0,[]],[70,110,[1]],[320,110,[1]],[120,235,[2]],[270,235,[3]],[195,360,[4,5]]],h:592},
  {n:[[195,0,[]],[90,105,[1]],[300,165,[2]],[90,235,[3]],[300,300,[4]],[195,400,[5]]],h:632},
  {n:[[195,0,[]],[62,130,[1]],[328,130,[1]],[195,185,[2,3]],[195,300,[4]],[195,415,[5]]],h:647}];
-const X=WP.FT={},ids=['drone','tesla','inferno','prism','cryo','venom','mortar','magnet','hydra'];
+const X=WP.FT={},ids=['drone','tesla','inferno','prism','cryo','venom','mortar','magnet','hydra','ironwood'];
 const T=(base,met,l,step)=>{const key=WP.fuseKey(base,met),F=WP.FUSE[key],M=MAPS[(ids.indexOf(base)*2+ids.indexOf(met))%3],w=WP.BY[key]={id:key,fuse:F,name:F.n,col:F.col,c:[F.n,0,'',0,0,F.d],node:{},at:[],t:[],card:null,map:M};
     l.forEach(([n,d,wh,val],i)=>{w.node['c'+(i+1)]={id:'c'+(i+1),flag:'c'+(i+1),n,d,wh,val,max:5,c:[2,3,3,4,5,5][i],from:M.n[i][2].map(q=>'c'+q)};});
   w.node.end={id:'end',n:'Endless '+F.n,d:'Two weapons, one storm. The whole combine speeds up, up to twice as fast. No maximum.',wh:'Damage',val:L=>'+'+3*L+'%, speed +'+Math.min(100,3*L)+'%',max:1e9,c:5,from:['c6']};X[key]=step;};
@@ -491,4 +491,109 @@ T('drone','hydra',[
   for(const q of f.ds){q.t-=dt;if(q.t<=0)boom(r,q.x,q.y,8,.2+.1*c[3],'#5ff0c0');}f.ds=f.ds.filter(q=>q.t>0);
   if(c[5]&&f.n>=20){f.n=0;const e=thick(r,12);if(e&&f.sv.length<4)fly((.7+.3*c[5])/2.3,e);}
   if(c[6])every(r,f,'tk',20,dt,()=>{const e=thick(r,16);if(e){fly((1.2+.4*c[6])/2.3,e);fly((1.2+.4*c[6])/2.3,e);const q=f.sv[f.sv.length-1],D=r.s.range*1.35;q.a+=Math.PI/2;q.x0=e.x-Math.cos(q.a)*D;q.y0=e.y-Math.sin(q.a)*D;}});});
+
+/* ---------- IRONWOOD ---------- */
+const {held,vine,hot}=WP.lib;
+T('ironwood','tesla',[
+ ['More Branches','The shock jumps to more enemies around the prey.','Extra jumps',L=>'+'+L],
+ ['Live Thorns','Current leaks out of the roots. It hurts everything beside them.','Current',L=>x1(.07+.03*L)+' damage / 0.4 s'],
+ ['Lightning Rod','Lightning looks for the enemy with the most splinters.','Bolt every 2.5 s',dm(.5,.2)],
+ ['Stiff With Fear','A jump can stun its target for a moment.','Chance',L=>7*L+'%'],
+ ['Discharge','Bursting splinters are charged. They shock everyone they reach.','Shock',dm(.25,.12)],
+ ['Struck Oak','Every 18 seconds lightning strikes the crown and runs through the roots into every enemy in range.','Strike',dm(1,.4)]],
+(r,w,u,dt,f,c)=>{if(c[2]&&tk(f,'tk',.4,dt)){const s=new Set();for(const q of w.rt)for(const p of vine(q,r,6))area(r,p[0],p[1],5,e=>s.add(e));const p=[];for(const e of s){if(p.length<24)p.push(e.x*.9,e.y*.9,e.x,e.y);Z(r,e,.07+.03*c[2]);}}
+  if(c[3]&&tk(f,'rk',2.5,dt)){const e=hot(r,1)[0]||nearest(r,r.s.range);if(e){fx({k:'column',x:e.x,y:e.y,c:'#a9b4ff',l:.35,cap:3,s:G.rnd()*99});Z(r,e,.5+.2*c[3]);}}
+  if(c[4])for(const e of f.zp||[])if(G.rnd()<.07*c[4])freeze(r,e,.5);
+  if(c[5])for(const b of w.bu){const p=[];for(const e of around(r,b.x,b.y,b.R+3,6,()=>false)){p.push(b.x,b.y,e.x,e.y);Z(r,e,.25+.12*c[5]);}arc(p,'arc',10);}
+  if(c[6])every(r,f,'bk',18,dt,()=>{const p=[];fx({k:'column',x:0,y:0,c:'#a9b4ff',l:.5,cap:3,s:G.rnd()*99});for(const e of inR(r)){const q=w.rt.length?w.rt[Math.floor(G.rnd()*w.rt.length)]:e;if(p.length<100)p.push(q.x*.6,q.y*.6,e.x,e.y);Z(r,e,1+.4*c[6]);}arc(p,'tesla',4);});});
+
+T('ironwood','inferno',[
+ ['White Heat','Every extra splinter makes the fire hotter.','For each splinter',L=>'+'+x1(.03+.015*L)+' damage'],
+ ['Flash Point','Where splinters burst, the ground catches fire.','Fire',L=>x1(.1+.05*L)+' damage / s'],
+ ['Flying Embers','Burning bursts throw embers at more enemies.','Each ember',dm(.15,.08)],
+ ['Burning Whip','A root that lashes out leaves a burst of fire at its tip.','Fire',dm(.4,.15)],
+ ['Fire Cones','Every 6 seconds three burning cones fall from the crown.','Each cone',dm(.6,.25)],
+ ['Forest Fire','Every 20 seconds a ring of fire rolls out from the tree over the whole field.','Ring',dm(1,.4)]],
+(r,w,u,dt,f,c)=>{for(const b of w.bu){if(c[2])patch(r,'fire',b.x,b.y,7,3,.1+.05*c[2]);if(c[3])for(const e of around(r,b.x,b.y,24,4,()=>false)){fx({k:'zap',x:b.x,y:b.y,x2:e.x,y2:e.y,l:.25,cap:14,c:'#ff8f4a',w:1.6});e.brn=Math.max(e.brn||0,3);e.brk=Math.max(1,e.brk||0);Z(r,e,.15+.08*c[3]);}}
+  if(c[4])for(const q of w.rt){if(q.st===2&&q.t<.12&&!q.bf){q.bf=1;boom(r,q.x,q.y,8,.4+.15*c[4],'#ff8f4a',e=>{e.brn=Math.max(e.brn||0,2);});}else if(q.st!==2)q.bf=0;}
+  f.cn=f.cn||[];if(c[5])every(r,f,'ck',6,dt,()=>{for(let i=0;i<3;i++){const e=i?rndE(r,r.s.range):thick(r,12);if(e)f.cn.push({x:e.c*9,y:e.s*9,X:e.x,Y:e.y,t:-.12*i});}});for(const q of f.cn){q.t+=dt/.6;if(q.t>=1){boom(r,q.X,q.Y,9,.6+.25*c[5],'#ff8f4a',e=>{e.brn=Math.max(e.brn||0,3);e.spl=Math.min(6,(e.spl||0)+1);});patch(r,'fire',q.X,q.Y,7,3,.15);}}f.cn=f.cn.filter(q=>q.t<1);
+  if(c[6])every(r,f,'rk',20,dt,()=>{f.rg={d:8,h:new Set()};});if(f.rg){const g=f.rg;g.d+=34*dt;for(const e of r.e.slice())if(open(e)&&Math.abs(e.d-g.d)<4&&!g.h.has(e.id)){g.h.add(e.id);e.brn=Math.max(e.brn||0,4);e.brk=Math.max(1,e.brk||0);Z(r,e,1+.4*c[6]);}if(g.d>r.s.range*1.1)f.rg=null;}});
+
+T('ironwood','prism',[
+ ['More Facets','More leaves turn to crystal. More beams leave the crown.','Beams',L=>''+(3+Math.ceil(L/2))],
+ ['Refraction','A beam leaves its target and hits one more enemy.','Second enemy',dm(.07,.04)],
+ ['Flash','Bursting splinters flash. Each burst sends rays at four enemies.','Each ray',dm(.2,.1)],
+ ['Clear Grip','Light gathers in prey that a root is holding.','Extra damage',dm(.12,.06)],
+ ['Rainbow','Every 8 seconds a wide beam sweeps around the tree once.','Beam',dm(.6,.25)],
+ ['Midday','Every 18 seconds all crystals light up. Every enemy in range is hit by its own beam.','Each beam',dm(1,.4)]],
+(r,w,u,dt,f,c)=>{if(tk(f,'fk',.25,dt)){f.rf=[];if(c[2])for(const q of f.l||[]){const o=around(r,q.e.x,q.e.y,32,1,o=>o===q.e)[0];if(o){f.rf.push([q.e,o]);Z(r,o,.07+.04*c[2]);}}if(c[4])for(const q of held(w))Z(r,q.e,.12+.06*c[4]);}
+  if(c[3])for(const b of w.bu)for(const e of around(r,b.x,b.y,30,4,o=>o===b.e)){fx({k:'zap',x:b.x,y:b.y,x2:e.x,y2:e.y,l:.25,cap:16,c:'#f09cff',w:1.5});Z(r,e,.2+.1*c[3]);}
+  if(c[5])every(r,f,'sk',8,dt,()=>{const e=nearest(r,r.s.range);f.sw={a:e?e.a-.6:0,p:0,h:new Set()};});if(f.sw){const s=f.sw,a0=s.a,d=TAU*dt/1.6;s.a+=d;s.p+=d;for(const e of r.e.slice())if(open(e)&&e.d<=r.s.range&&!s.h.has(e.id)&&Math.abs(near(e.a,a0+d/2))<d/2+.05){s.h.add(e.id);Z(r,e,.6+.25*c[5]);}if(s.p>=TAU)f.sw=null;}
+  if(f.md>0)f.md-=dt;if(c[6])every(r,f,'mk',18,dt,()=>{f.md=.6;f.ml=inR(r);for(const e of f.ml.slice())Z(r,e,1+.4*c[6]);});});
+
+T('ironwood','cryo',[
+ ['Creeping Frost','The frost reaches farther from the roots.','Reach',L=>(3.5+.8*L).toFixed(1)+' m'],
+ ['Ice Splinters','Bursting splinters can freeze whoever they hit.','Chance',L=>10*L+'%'],
+ ['Brittle Bones','Squeezing a frozen enemy hurts far more.','Extra damage',dm(.3,.15)],
+ ['Cold Sap','The crown throws icicles at enemies that are slowed.','Each icicle',dm(.25,.1)],
+ ['Black Ice','A root that lets go leaves ice behind, which bursts.','Burst',dm(.5,.2)],
+ ['Deep Winter','Every 18 seconds a cold wave freezes everything in range.','Wave',dm(1,.4)]],
+(r,w,u,dt,f,c)=>{if(c[2])for(const b of w.bu)for(const e of around(r,b.x,b.y,b.R,8,()=>false))if(G.rnd()<.1*c[2])freeze(r,e,1,1);
+  if(c[3])for(const q of w.qz)if(q.e&&open(q.e)&&(q.e.fz>0||q.e.T.boss))Z(r,q.e,.3+.15*c[3]);
+  if(c[4]&&tk(f,'ik',.5,dt)){const l=[...(f.on||[])].filter(e=>open(e));if(l.length){const e=l[Math.floor(G.rnd()*l.length)];fx({k:'zap',x:e.c*10,y:e.s*10,x2:e.x,y2:e.y,l:.22,cap:12,c:'#cfefff',w:2.4});Z(r,e,.25+.1*c[4]);}}
+  if(c[5])for(const q of w.rt){if(q.st===2&&!q.bi){q.bi=1;fx({k:'shatter',x:q.x,y:q.y,l:.45,cap:10,s:G.rnd()*99});area(r,q.x,q.y,9,e=>{slow(r,e,2);Z(r,e,.5+.2*c[5]);});}else if(q.st!==2)q.bi=0;}
+  if(c[6])every(r,f,'wk',18,dt,()=>{fx({k:'ice',x:0,y:0,r:r.s.range*.9,l:.9,cap:3});for(const e of inR(r)){freeze(r,e,1.4,1);Z(r,e,1+.4*c[6]);}});});
+
+T('ironwood','venom',[
+ ['More Buds','More flowers can open at the same time.','Flowers',L=>'up to '+(5+L)],
+ ['Bitter Sap','Prey in the grip is poisoned through the thorns.','Poison',dm(.15,.07)],
+ ['Pollen','A cloud drifts on and can make a second one.','Chance',L=>8*L+'%'],
+ ['Heavy Scent','Whoever breathes it in walks slowly for longer.','Slowed for',L=>s1(.6+.1*L)],
+ ['Poisoned Splinters','Every splinter that is stuck keeps leaking poison.','For each splinter',L=>x1(.03+.015*L)+' damage / 0.5 s'],
+ ['Full Bloom','Every 18 seconds flowers open along every root and burst at once.','Each flower',dm(.5,.2)]],
+(r,w,u,dt,f,c)=>{if(c[2])for(const q of w.qz)if(q.e&&open(q.e))Z(r,q.e,.15+.07*c[2]);
+  if(c[3])for(const [x,y] of f.op.slice())if(G.rnd()<.08*c[3]){const e=around(r,x,y,30,6,o=>(o.x-x)**2+(o.y-y)**2<80)[0];if(e){fx({k:'spore',x,y,x2:e.x,y2:e.y,l:.35,cap:12});WP.lib.pop(e.x,e.y,.6);}}
+  if(c[5]&&tk(f,'sk',.5,dt))for(const e of hot(r,40))Z(r,e,(.03+.015*c[5])*e.spl);
+  if(c[6])every(r,f,'bk',18,dt,()=>{for(const q of w.rt){const l=vine(q,r,8);for(const i of [4,8])WP.lib.pop(l[i][0],l[i][1],(.5+.2*c[6])/1.2);}});});
+
+T('ironwood','mortar',[
+ ['Larger Acorns','Every impact covers more ground.','Blast size',L=>'+'+6*L+'%'],
+ ['Hard Spikes','The spikes stay up longer and hurt more.','Spikes',L=>x1(2*(.18+.03*L))+' damage / s for '+s1(2.2+.4*L)],
+ ['Loaded Shells','An acorn leaves splinters in whoever it hits.','Chance',L=>18*L+'%'],
+ ['Cracked Open','An acorn breaks into three small ones.','Each',dm(.15,.08)],
+ ['Direct Hit','Prey in the grip cannot dodge. Now and then a heavy acorn falls right on top of it.','Heavy acorn',dm(.8,.35)],
+ ['Mast Year','Every 5th volley all roots throw acorns as well.','Each',dm(.3,.12)]],
+(r,w,u,dt,f,c)=>{for(const q of f.bl){if(q.m<1)continue;if(c[3])for(const e of around(r,q.X,q.Y,u.S,8,()=>false))if(G.rnd()<.18*c[3])e.spl=Math.min(6,(e.spl||0)+1);if(c[4]&&f.sh.length<24)for(let i=0;i<3;i++){const a=G.rnd()*TAU;f.sh.push({x:q.X,y:q.Y,X:q.X+Math.cos(a)*11,Y:q.Y+Math.sin(a)*11,t:.4,m:(.15+.08*c[4])/.9});}}
+  if(c[5]&&tk(f,'hk',4,dt)){const q=held(w)[0];if(q)f.sh.push({e:q.e,x:0,y:0,X:q.x,Y:q.y,t:0,m:Math.max(1,(.8+.35*c[5])/.9),big:1});else f.hk=.3;}
+  if(c[6]&&f.vn!==f.lv){f.lv=f.vn;if(f.vn%5===0)for(const q of w.rt){const e=around(r,q.x,q.y,50,8,()=>false).pop();if(e)f.sh.push({e,x:q.x,y:q.y,X:e.x,Y:e.y,t:-.1*G.rnd(),m:Math.min(.99,(.3+.12*c[6])/.9)});}}});
+
+T('ironwood','drone',[
+ ['More Seeds','More seeds can be on their way at the same time.','Extra seeds',L=>'+'+L],
+ ['Deep Drill','The longer a seed drills, the harder it goes, for 5 seconds.','Each second',L=>'+'+(4+3*L)+'% damage'],
+ ['Take Root','A drilling seed leaves splinters behind.','Chance',L=>6*L+'% each 0.3 s'],
+ ['Seed Pod','When its target falls, the seed bursts before it flies on.','Burst',dm(.3,.12)],
+ ['Tough Shell','Seeds drill better in bosses.','Damage to bosses',L=>'+'+15*L+'%'],
+ ['Autumn Storm','Every 20 seconds the wind picks up. 8 extra seeds fly out.','Storm lasts',L=>s1(3+L)]],
+(r,w,u,dt,f,c)=>{if(c[3]&&tk(f,'pk',.3,dt))for(const q of f.sd)if(q.on&&q.e&&open(q.e)&&G.rnd()<.06*c[3])q.e.spl=Math.min(6,(q.e.spl||0)+1);
+  if(c[4])for(const q of f.kl)boom(r,q.x,q.y,8,.3+.12*c[4],'#7df0a0');if(f.st>0)f.st-=dt;if(c[6])every(r,f,'wk',20,dt,()=>{f.st=3+c[6];});});
+
+T('ironwood','magnet',[
+ ['Wide Field','Prey pulls in enemies from farther away.','Reach',L=>'+'+2*L+' m'],
+ ['Pile-Up','The more enemies are dragged along, the harder the collision.','For each enemy',L=>'+'+(5+2*L)+'% damage'],
+ ['Iron Splinters','Everyone in the collision gets a splinter.','Chance',L=>18*L+'%'],
+ ['Recoil','After the collision iron flies on to four other enemies.','Each piece',dm(.2,.09)],
+ ['Stuck Together','Whoever survives sticks together for a moment.','Stuck for',L=>s1(.2+.12*L)],
+ ['Magnetic Storm','Every 18 seconds the strongest enemy pulls in the whole field.','Collision',dm(1,.4)]],
+(r,w,u,dt,f,c)=>{for(const p of f.cl){if(c[3])for(const e of p.l)if(!e.dead&&G.rnd()<.18*c[3])e.spl=Math.min(6,(e.spl||0)+1);if(c[4])for(const e of around(r,p.x,p.y,40,4,o=>p.l.includes(o)||o===p.e)){fx({k:'nail',x:p.x,y:p.y,x2:e.x,y2:e.y,l:.24,cap:16});Z(r,e,.2+.09*c[4]);}if(c[5])for(const e of p.l)if(open(e))freeze(r,e,.2+.12*c[5]);}
+  if(c[6])every(r,f,'gk',18,dt,()=>{const e=best(r,r.s.range*.9,e=>e.hp);if(e)f.ms={e,x:e.x,y:e.y,t:.9};});const m=f.ms;if(m){m.t-=dt;if(open(m.e)){m.x=m.e.x;m.y=m.e.y;}for(const e of inR(r,1.05)){const d=Math.hypot(e.x-m.x,e.y-m.y);if(e!==m.e&&d>4)drag(e,m.x,m.y,Math.min(1,44*dt/d));}if(m.t<=0){f.ms=null;fx({k:'burst',x:m.x,y:m.y,r:15,l:.7,cap:3});area(r,m.x,m.y,15,e=>Z(r,e,1+.4*c[6]));}}});
+
+T('ironwood','hydra',[
+ ['Long Necks','The heads reach farther for a bite.','Reach',L=>(7+L)+' m'],
+ ['Taste for More','Every enemy a head finishes makes all bites stronger, up to 10 times.','Each',L=>'+'+(2+L)+'% damage'],
+ ['Second Row','A bite also catches one enemy beside the target.','Second bite',dm(.25,.12)],
+ ['Swallow Whole','A weak enemy is eaten in one bite. Not bosses.','Below',L=>(6+3*L)+'% health'],
+ ['Ambush','Every 12th bite calls up a head from under the ground.','Ambush',dm(.8,.35)],
+ ['World Serpent','Every 20 seconds a giant serpent root shoots out through the largest group.','Serpent',dm(1.4,.5)]],
+(r,w,u,dt,f,c)=>{for(const [q,e] of f.bt){if(c[3]){const o=around(r,e.x,e.y,9,1,o=>o===e)[0];if(o)Z(r,o,.25+.12*c[3]);}if(c[5]&&(f.n=(f.n||0)+1)%12===0){const o=rndE(r,r.s.range);if(o){fx({k:'jaws',x:o.x,y:o.y,r:7,l:.45,cap:8});area(r,o.x,o.y,7,e=>Z(r,e,.8+.35*c[5]));}}}
+  if(c[6])every(r,f,'wk',20,dt,()=>{const e=thick(r,14);if(e)f.ws2={a:e.a,p:0,h:new Set()};});const s=f.ws2;if(s){s.p+=dt/1.1;const d=Math.sin(Math.min(1,s.p)*Math.PI)*r.s.range*1.1,x=Math.cos(s.a)*d,y=Math.sin(s.a)*d;onLine(r,0,0,x,y,5,e=>{if(s.h.has(e.id))return;s.h.add(e.id);push(e,4);Z(r,e,1.4+.5*c[6]);});if(s.p>=1)f.ws2=null;}});
 })();

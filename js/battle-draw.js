@@ -65,8 +65,8 @@
   const attach = view => { const f = G.fx; on = (t, a, b, c, d, e) => { f && f(t, a, b, c, d, e); if (V && now2() && LK.ui.scr === 'battle') listen(t, a, b, c, d); }; G.fx = on; };
 
   /* ---------- BOSSBALK ---------- de felle vulling is altijd de echte stand; alleen het verloren stuk wordt opgegeten */
-  const WCOL = { hydra: '#2fe0cf', magnet: '#7d95ff', tesla: '#c79bff', inferno: '#ff7a3c', prism: '#ff6be0', cryo: '#9fe8ff', poison: '#b4f03c', mortar: '#ffd166', drone: '#6dffb0', shot: '#62c9f2' };
-  const HIT = { hydra: .24, magnet: .3, tesla: .1, inferno: .05, prism: .05, cryo: .3, poison: .4, mortar: .34, drone: .36, shot: .04 }, EVERY = { hydra: .3, magnet: .36, tesla: .22, inferno: .16, prism: .16, cryo: .5, poison: .3, mortar: .3, drone: .24, shot: .2 };
+  const WCOL = { ironwood: '#46d95f', hydra: '#2fe0cf', magnet: '#7d95ff', tesla: '#c79bff', inferno: '#ff7a3c', prism: '#ff6be0', cryo: '#9fe8ff', poison: '#b4f03c', mortar: '#ffd166', drone: '#6dffb0', shot: '#62c9f2' };
+  const HIT = { ironwood: .2, hydra: .24, magnet: .3, tesla: .1, inferno: .05, prism: .05, cryo: .3, poison: .4, mortar: .34, drone: .36, shot: .04 }, EVERY = { ironwood: .28, hydra: .3, magnet: .36, tesla: .22, inferno: .16, prism: .16, cryo: .5, poison: .3, mortar: .3, drone: .24, shot: .2 };
   const BK = .62;   /* de balk is klein: hij past boven de cirkel van het bereik */
   const bar = { id: 0, show: 0, fx: [], src: {}, p: 1, from: 1, wait: {}, heat: {},
     hit(e, d, s) { const w = G.run && G.run.s.w, k = s === 'weapon' && w ? (WCOL[w.id] ? w.id : 'poison') : 'shot'; this.src[k] = (this.src[k] || 0) + d; if (k !== 'shot') { this.heat[k] = 1; this.last = 1.8; } },
@@ -105,6 +105,8 @@
   const blast = (g, x, y, R, u, c, n = 8) => { if (u <= 0 || u >= 1) return; poly(g, n, R * Math.sqrt(u), u * 1.5, x, y); neon(g, c, 1.8, 1 - u); poly(g, 4, R * .55 * (1 - u), S4 + u * 3, x, y); fill(g, '#ffffff', .9 * (1 - u)); g.beginPath(); for (let i = 0; i < n; i++) { const q = i / n * TAU + .3; g.moveTo(x + C(q) * R * (.5 + u * .8), y + S(q) * R * (.5 + u * .8)); g.lineTo(x + C(q) * R * (.7 + u * 1.1), y + S(q) * R * (.7 + u * 1.1)); } line(g, c, 1.6, 1 - u); };
   const zig = (g, x, y, X, Y, s, amp) => { const n = Math.max(3, Math.round(Math.hypot(X - x, Y - y) / 11)); g.moveTo(x, y); for (let i = 1; i < n; i++) g.lineTo(x + (X - x) * i / n + (rnd(i, s) - .5) * 4, y + (Y - y) * i / n + (rnd(i, s + 1) - .5) * amp * 2); g.lineTo(X, Y); };
   const WAY = {
+    /* een wortel slaat zich om het stuk en trekt het van de balk */
+    ironwood(g, f, a, b, m, Y, H, q, u, c) { const o = u ? 1 - u : 1, w = Math.max(14, b - a) * .5 + 4, d = u ? 22 * u : 0, n = 3; for (let i = 0; i < n; i++) { const x = m - w + (i + .5) * w * 2 / n, p = u ? 1 : Math.min(1, q * 1.6 - i * .2); if (p <= 0) continue; g.beginPath(); g.moveTo(x - 9, Y + H + 26 + d); g.lineTo(x - 7, Y + H + 8 + d); g.lineTo(x + 5, Y - 5 + (1 - p) * 30 + d); if (p >= 1) g.lineTo(x + 9, Y + H * .6 + d); line(g, '#ffb070', 7, .2 * o); line(g, '#1c1209', 5, o); line(g, '#ffb070', 2.2, o); } if (u) { g.beginPath(); for (let i = 0; i < 6; i++) { const k = i * 1.05, r = 8 + 26 * u; g.moveTo(m + Math.cos(k) * r, Y + H / 2 + Math.sin(k) * r); g.lineTo(m + Math.cos(k) * (r + 9), Y + H / 2 + Math.sin(k) * (r + 9)); } line(g, '#ffe9cf', 1.6, o); } },
     /* twee kaken bijten het stuk eruit */
     hydra(g, f, a, b, m, Y, H, q, u, c) { const o = u ? 1 - u : 1, w = Math.max(16, b - a) * .6 + 5, d = u ? 12 * u : 30 * (1 - q * q); for (const e of [-1, 1]) { const y = Y + H / 2 + e * (H * .42 + d); g.beginPath(); g.moveTo(m - w, y + e * 10); g.lineTo(m - w, y); for (let i = 0; i < 3; i++) { const x = m - w + (i + .5) * w * 2 / 3; g.lineTo(x, y - e * 9); g.lineTo(x + w / 3, y); } g.lineTo(m + w, y + e * 10); g.closePath(); fill(g, '#06201f', o); line(g, c, 1.9, o); } },
     /* twee polen, rood van links en blauw van rechts, klappen het stuk plat */

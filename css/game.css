@@ -89,7 +89,7 @@ button.wpn { cursor: pointer; } .wpn .v { font-size: 15px; color: var(--mute); d
 .cmb .duo { display: flex; align-items: center; gap: 8px; } .cmb .duo svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; } .cmb .duo i { width: 14px; height: 2px; background: linear-gradient(90deg, var(--a), var(--b)); }
 @media (max-width: 860px) { .wpg { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 38%) minmax(0, 1fr); } }
 .wtp .sc { scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
-.w-tesla .in > .nm, .w-magnet .in > .nm, .w-hydra .in > .nm, .w-venom .in > .nm { top: 60%; } .w-inferno .in > .nm { top: 61%; } .w-drone .in > .nm { top: 62%; } .w-mortar .in > .nm { top: 59.5%; } .wcard .in > p { bottom: 10.5%; height: 21%; } .w-inferno .in > p, .w-drone .in > p { height: 20%; }
+.w-tesla .in > .nm, .w-magnet .in > .nm, .w-ironwood .in > .nm, .w-hydra .in > .nm, .w-venom .in > .nm { top: 60%; } .w-inferno .in > .nm { top: 61%; } .w-drone .in > .nm { top: 62%; } .w-mortar .in > .nm { top: 59.5%; } .wcard .in > p { bottom: 10.5%; height: 21%; } .w-inferno .in > p, .w-drone .in > p { height: 20%; }
 .wpg .intro { grid-template-columns: minmax(0, 1fr); display: grid; justify-items: start; gap: 8px; margin: 2px 0 14px; } .wpg .intro > .ic { display: none; } .wpg .intro .btn { padding-left: 0; min-height: 32px; }
 .w-prism .in > p { bottom: 13.5%; left: 10%; }
 /* gevecht: zo veel mogelijk scherm voor het veld, onderkant dun en op elk tabje even hoog */

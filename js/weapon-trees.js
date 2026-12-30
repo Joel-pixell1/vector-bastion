@@ -1,4 +1,4 @@
-/* VECTOR BASTION - de skill trees van de negen wapens: alleen gegevens en vorm. Laden na combat.js, vóór weapon-cards.js.
+/* VECTOR BASTION - de skill trees van de tien wapens: alleen gegevens en vorm. Laden na combat.js, vóór weapon-cards.js.
    Elke tree is één verhaal: een knoop bouwt voort op de knopen waar hij aan vastzit (die moeten allemaal minstens niveau 1 zijn).
    Elke tree heeft een eigen vorm. shape = vorm van de knoop, edge = vorm van de lijn, size = [breedte, hoogte], core = plek van de kern.
    knoop = [x, y, volgt uit (nummers, 0 = de kern), sleutel, naam, uitleg, wat het getal is, getal op niveau L]
@@ -171,6 +171,33 @@ WT.mortar={shape:'sq',edge:'grid',size:[390,1330],core:[195,40],n:[
  [325,1064,[21],'air','Airburst','Shells now go off above the ground. Every blast is larger.','Blast size',L=>'+'+5*L+'%'],
  [195,1178,[22,23],'war','Total War','All guns, no pause. For 4 seconds a salvo leaves the tower every half second.','Total war every',L=>s1(38-3*L)]]};
 
+/* een boom: begint onderaan bij de stam en groeit omhoog */
+WT.ironwood={shape:'bud',edge:'bough',size:[390,1460],core:[195,1392],n:[
+ [195,1280,[0],'barb','Barbs','Splinters cut deeper into enemies that already have splinters in them.','For each stuck splinter',L=>'+'+(3+2*L)+'% damage'],
+ [66,1192,[1],'thorny','Thorns','The roots grow thorns. Whatever touches a root gets hurt.','Thorns',L=>x1(2.5*(.06+.03*L))+' damage / s'],
+ [324,1192,[1],'pierc','Sharp Points','A splinter can go straight through its first target.','Chance',L=>15*L+'%'],
+ [195,1166,[1],'a1','Splinter Shots','The tower loads splinters as well.',['Splinter Shots','Chance for a normal shot to leave a splinter in its target.',lin(.04,.006),45,'p','B']],
+ [58,1070,[2],'crush','Crushing Grip','The roots squeeze harder.','Squeeze',L=>'+'+20*L+'% damage'],
+ [332,1070,[3],'lodge','Chain Burst','Splinters that burst out of an enemy can get stuck in the enemies around it.','Chance',L=>10*L+'%'],
+ [195,1044,[2,3],'annual','Growth Rings','Every 20 enemies the tree destroys add a ring, up to 10. The crown grows with it.','For each ring',L=>'+'+(1+1.2*L).toFixed(1)+'% damage'],
+ [58,948,[5],'swing','Swing','Prey that survives the grip is swung through the rows and slammed down.','Slam',L=>x1(.5+.22*L)+' damage'],
+ [332,948,[6],'a2','Weak Spots','The tower aims at the splinters.',['Damage to Splintered','Normal shots deal more damage to enemies with a splinter in them.',lin(1.02,.02),60,'x','D']],
+ [195,922,[7],'sapling','Saplings','The crown drops seeds. They grow into small trees that shoot splinters for 24 seconds.','Small trees',L=>'up to '+L],
+ [58,826,[8],'snare','Snare','Roots hold on to everything they touch. Enemies hit by a root are slowed.','Slowed for',L=>s1(1+.3*L)],
+ [332,826,[9],'cone','Pine Cones','Every 5 seconds a cone falls on the largest group and leaves two splinters in everyone.','Cone',L=>x1(.6+.25*L)+' damage'],
+ [195,800,[10],'bark','Bark','The tower gets a thick bark. Bursting splinters add a layer that blocks one hit, up to 3.','One block every',L=>(24-2*L)+' bursts, tower health +'+6*L+'%'],
+ [195,680,[11,12,13],'taproot','Taproot','The thickest root breaks out of the ground, right under the largest group.','Impact',L=>x1(1.6+.55*L)+' damage, every '+s1(14-L)],
+ [58,582,[14],'leaffall','Falling Leaves','The crown shakes. A wave of sharp leaves sweeps over the largest group.','Leaves',L=>x1(.5+.2*L)+' damage, every 7 s'],
+ [332,582,[14],'spring','Spring','The sap starts to flow. Roots and splinters are faster.','Speed',L=>'+'+4*L+'%'],
+ [58,460,[15],'a3','Root Call','The tower knocks, a root answers.',['Root Call','Chance for a normal shot to call up a root under its target.',lin(.03,.005),45,'p','B']],
+ [332,460,[16],'sapheal','Healing Sap','Every squeeze of a root heals the tower.','Healing',L=>(.05*L).toFixed(2)+'% of its health'],
+ [195,434,[15,16],'briar','Brambles','Where splinters burst, brambles grow for 4 seconds. They slow and scratch.','Brambles',L=>x1(2*(.05+.025*L))+' damage / s'],
+ [195,314,[19,17,18],'strangle','Stranglehold','Several roots can grab the same boss. Every extra root makes them all stronger.','Each extra root',L=>'+'+10*L+'% damage'],
+ [58,216,[20],'wildw','Wildwood','Saplings grow a root of their own and hold on to enemies nearby.','Small root',L=>x1(2*(.2+.08*L))+' damage / s'],
+ [332,216,[20],'hedge','Hedge','Every 20 seconds a hedge of thorns rises around the tower. Enemies get stuck in it.','Hedge stands',L=>s1(2+.6*L)],
+ [195,190,[20],'spear','Heartwood','Every 6th volley the tree throws a spear of heartwood through the whole row.','Spear',L=>x1(2+.6*L)+' damage'],
+ [195,70,[21,22,23],'world','World Tree','For 6 seconds the tree is at full size. It has two more roots and fires twice as fast.','World Tree every',L=>s1(30-2*L)]]};
+
 /* een slang: één lijf dat door de hele tree kronkelt, met onderaan drie koppen */
 WT.hydra={shape:'fang',edge:'snake',size:[390,1460],core:[195,40],n:[
  [195,152,[0],'fang','Wide Jaws','The jaws open wider. A bite hits the enemies beside its prey too.','Beside the prey',L=>pc(.2+.08*L)+' damage'],
@@ -264,7 +291,8 @@ const GR={
  venom:[[1,'Heavy Drops','Thicker venom. Every splash and every puddle is larger.','Splash size',L=>m1(6+.8*L)],[13,'More Drops','The core throws more than one drop at a time.','Extra drops',L=>'+'+(.5*L)],[18,'Spitter','The swamp has pressure left. Drops fly in every direction.','Drops',L=>(.27*L).toFixed(1)+' / s'],['Endless Plague','Every drop finds another host.']],
  drone:[[1,'Larger Hangars','More room in the factory. It keeps more drones in the air.','Drones',L=>'+'+L],[7,'Turbines','The line builds better engines. Drones reach their target sooner.','Speed',L=>(70+14*L)+' m/s'],[19,'Overproduction','The factory no longer stops. Pups keep leaving the line.','Pups',L=>(.27*L).toFixed(1)+' / s'],['Endless Swarm','The factory builds until the sky is full.']],
  magnet:[[1,'Stronger Pulse','More current through the core. Every pulse makes more pairs.','Pairs',L=>''+(2+L)],[14,'Wider Field','The field grows. Poles find each other from farther away and hit a larger area.','Collision size',L=>m1(8+L)],[20,'Loose Poles','The field no longer needs a pulse. Enemies crash into each other all over the place.','Collisions',L=>(.27*L).toFixed(1)+' / s'],['Endless Attraction','Nothing stays apart anymore.']],
- hydra:[[1,'Longer Body','There is room for more. The snake can grow longer during a battle.','Links',L=>'up to '+(8+3*L)],[14,'Fast Links','The links run smoother. The snake crawls faster and reaches farther.','Speed',L=>(36+4*L)+' m/s'],[20,'Snake Pit','The ground is full of them. Jaws snap shut all over the field.','Bites',L=>(.27*L).toFixed(1)+' / s'],['Endless Hunger','It has never been full.']]};
+ hydra:[[1,'Longer Body','There is room for more. The snake can grow longer during a battle.','Links',L=>'up to '+(8+3*L)],[14,'Fast Links','The links run smoother. The snake crawls faster and reaches farther.','Speed',L=>(36+4*L)+' m/s'],[20,'Snake Pit','The ground is full of them. Jaws snap shut all over the field.','Bites',L=>(.27*L).toFixed(1)+' / s'],['Endless Hunger','It has never been full.']],
+ ironwood:[[1,'More Roots','Another root breaks through the ground.','Roots',L=>''+(4+L)],[14,'Full Crown','The crown gets denser. Every volley has more splinters, and they hit harder.','Splinters',L=>(6+L)+', +'+20*L+'% damage'],[20,'Undergrowth','Roots are everywhere under the field. They break through on their own.','Roots',L=>(.27*L).toFixed(1)+' / s'],['Endless Growth','It has not reached the sky yet.']]};
 for(const id in GR){const T=WT[id],N=T.n,up=T.core[1]>700,cell=T.shape==='cell',G1=GR[id],H=cell?128:122,gp=cell?128:114,d=[0];
   T.dep=N.map((q,i)=>d[i+1]=1+Math.max(...q[2].map(f=>d[f]||0)));
   const put=(m,a,k)=>{const M=m?N[m-1]:[T.core[0],T.core[1]],y0=M[1],x=M[0],no=25+k;
