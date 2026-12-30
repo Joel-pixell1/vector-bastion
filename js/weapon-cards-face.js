@@ -14,6 +14,13 @@
 
   /* fr = binnenrand in de kleur van de zeldzaamheid, elke kaart een eigen vorm */
   const ART = {
+    constel: { fr: 'M8 16L16 8H184L192 16V264L184 272H16L8 264Z', a: u => {
+      const c = '#dfe7ff', b = '#7fb2ff', y = '#ffd98a'; let s = `<defs>${grad(u, b, .4, 0)}</defs><circle cx="100" cy="90" r="92" fill="url(#${u})"/>`;
+      const st = (X, Y, k) => { let d = ''; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? k * .24 : k * (i % 4 ? 1.15 : .75); d += (i ? 'L' : 'M') + (X + Math.sin(a) * r).toFixed(1) + ' ' + (Y - Math.cos(a) * r).toFixed(1); } return P(d + 'Z', `fill="#fff" stroke="${c}" stroke-width="1.2"`); };
+      for (let i = 0; i < 26; i++) { const X = 18 + (i * 73.3) % 164, Y = 18 + (i * 47.7) % 144; s += `<rect x="${X}" y="${Y}" width="1.6" height="1.6" fill="${c}" opacity="${.3 + (i % 4) * .15}"/>`; }
+      s += `<circle cx="100" cy="92" r="66" ${L(b, 1, .3)}/>` + foe(42, 56, 10, .5) + foe(148, 140, 9, .9) + foe(118, 98, 9, .3);
+      const Q = [[34, 150], [70, 144], [106, 128], [138, 100], [158, 64], [164, 26]], G2 = [], d = `M${Q.map(q => q.join(' ')).join('L')}`; s += P(d, L(y, 9, .16)) + P(d, L(y, 3.4, .85)) + P(d, L('#fffbe9', 1.3));
+      return s + Q.map((q, i) => st(q[0], q[1], i === 5 ? 14 : 10)).join('') + G2.map(q => st(q[0], q[1], 9)).join('') + st(96, 70, 8) + st(34, 34, 7); } },
     ironwood: { fr: 'M8 40L36 8H164L192 40V272H8Z', a: u => {
       const G = '#46d95f', B = '#e0a870', wd = `fill="#1c1209" stroke="${B}" stroke-width="1.8" stroke-linejoin="round"`, lf = `fill="#0c2a14" stroke="${G}" stroke-width="1.6" stroke-linejoin="round"`; let s = `<defs>${grad(u, G, .42, 0)}</defs><circle cx="100" cy="74" r="100" fill="url(#${u})"/>`;
       const leaf = (x, y, a, k) => `<path transform="translate(${f(x)} ${f(y)}) rotate(${f(a)})" d="M0 0L${k * .5} ${k * .36}L${k * 1.3} 0L${k * .5} ${-k * .36}ZM0 0H${k * .8}" ${lf}/>`;
