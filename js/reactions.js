@@ -57,7 +57,7 @@ RX.LIST=[
  {id:'wall',n:'Ice Wall',a:'cold',b:'grip',d:'The enemy freezes into a block that stops the ones around it.',
   run(r,e,m,lv){const R=lv>=3?13:10,n=lv>=5?8:6,x=e.x,y=e.y;if(!e.T.boss)e.snT=Math.max(e.snT||0,n*.25);
     later(r,.25,n,()=>{for(const o of around(r,x,y,R)){if(light(o))o.snT=Math.max(o.snT||0,.3);cut(r,o,.015*m);}});
-    RX.show({k:'wall',x,y,R,lv,l:.25*n+.3});}},
+    RX.show({k:'wall',e,x,y,R,lv,l:.7});}},
  {id:'contagion',n:'Contagion',a:'poison',b:'grip',d:'Threads carry the poison to the enemies nearby.',
   run(r,e,m,lv){const list=[e,...nearest(r,e.x,e.y,lv>=5?7:lv>=3?5:4,26,e)];for(const o of list)o.rx_poison=r.t+4;
     later(r,.6,4,()=>{for(const o of list)if(open(o))cut(r,o,.03*m);});

@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 107, t: 'Siege is a real fight', l: ['Your monsters attack, the tower shoots back, and every fallen monster pays Spoils. Buy more and stronger monsters and upgrade your horde.', 'Calmer battles: Ice Wall now tints the frozen enemy, and crowded effects and Magnetar threads are fainter.'] },
     { n: 106, t: 'Magnetar and Mortar rebuilt', l: ['Magnetar: enemies get a plus or a minus, threads pull them together, and late in the tree whole groups collapse.', 'Mortar skill tree rebuilt: skipping shells, burning trenches, a sky anchor and more. Your Mortar points are returned, spend them again.'] },
     { n: 105, t: 'Harder Challenges and rebuilt weapons', l: ['Challenges are tougher: new twists break loose during the battle and end in a Final Stand.', 'Tesla Coil, Mortar, Venom, Prism Laser and Inferno are rebuilt. Your bought steps stay.', 'Smoother on phones: flames and backgrounds are drawn much faster.'] },
     { n: 104, t: 'A small gift', l: LK.gift ? ['Two free card packs, each with a new special weapon. Open them on the title screen or the Cards screen.'] : ['A free card pack with this update.'] },

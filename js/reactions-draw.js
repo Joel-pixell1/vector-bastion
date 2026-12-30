@@ -7,6 +7,11 @@
   const line=(g,c,w,a)=>{g.globalAlpha=a*.16;g.strokeStyle=c;g.lineWidth=w*3.5;g.stroke();g.globalAlpha=a;g.lineWidth=w;g.stroke();};
   const fill=(g,c,a)=>{g.globalAlpha=a;g.fillStyle=c;g.fill();};
   const rnd=(i,s)=>{const v=S(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v);};
+  /* the enemy's own shape in ice blue: drawn apart, coloured in, then laid over it */
+  let ice=null;
+  const tint=(g,e,z,al)=>{const q=Math.max(7,e.sz*z),d=Math.min(2,devicePixelRatio||1),S=Math.ceil(q*4*d);if(!ice)ice=document.createElement('canvas');ice.width=ice.height=S;const o=ice.getContext('2d');
+    LKUI.drawEnemy(o,e.k,S/2,S/2,q*d,e.face===undefined?Math.atan2(-e.y,-e.x):e.face,0,0);o.globalCompositeOperation='source-in';o.fillStyle='#9fe8ff';o.fillRect(0,0,S,S);
+    g.globalAlpha=al;g.drawImage(ice,e.x*z-S/d/2,e.y*z-S/d/2,S/d,S/d);};
   const LOOK=LKUI.RXLOOK={
     /* two octagons that open, and small diamonds that drift outward */
     steam(g,f,k,z,a){const x=f.x*z,y=f.y*z,R=f.R*z,o=1-(1-k)**3;
@@ -49,8 +54,8 @@
     /* where something lands: a square and a diamond that open */
     impact(g,f,k,z,a){const x=f.x*z,y=f.y*z,R=f.R*z,o=1-(1-k)**3,c=f.col||'#ff8a3c';
       poly(g,4,R*o*1.15,0,x,y);line(g,c,2.6,(1-k)*a);poly(g,4,R*o*.8,.79,x,y);line(g,'#ffd166',1.8,(1-k)*a);},
-    /* a block of ice, one hexagon in another */
-    wall(g,f,k,z,a){const x=f.x*z,y=f.y*z,R=f.R*z,up=Math.min(1,f.t*7),al=Math.min(1,(1-k)*5)*a;
+    /* ice: the frozen enemy turns ice blue for a moment (the hexagons are only the icon in the collection) */
+    wall(g,f,k,z,a){if(f.e){if(!f.e.dead)tint(g,f.e,z,.6*Math.min(1,f.t*9)*Math.min(1,(1-k)*2.5)*a);return;}const x=f.x*z,y=f.y*z,R=f.R*z,up=Math.min(1,f.t*7),al=Math.min(1,(1-k)*5)*a;
       poly(g,6,R*up,0,x,y);fill(g,'#9fe8ff',.14*al);line(g,'#9fe8ff',3,al);poly(g,6,R*.62*up,.52,x,y);line(g,'#d8f6ff',1.6,al);
       g.beginPath();for(let i=0;i<6;i+=2){const q=i/6*TAU;g.moveTo(x,y);g.lineTo(x+C(q)*R*up,y+S(q)*R*up);}line(g,'#d8f6ff',1,.6*al);
       if(f.lv>=3){poly(g,6,R*1.22*up,0,x,y);line(g,'#7d95ff',1,.5*al);}},
@@ -69,7 +74,8 @@
     /* a small diamond under an enemy for every effect it carries, so you see what can react */
     for(const e of r.e){if(e.dead)continue;let n=0;const marks=[];for(const k in RX.ELEM)if(e['rx_'+k]>r.t)marks[n++]=RX.ELEM[k].col;
       for(let i=0;i<n;i++){poly(g,4,z*1.05,0,e.x*z+(i-(n-1)/2)*z*2.6,(e.y+e.sz+1.8)*z);fill(g,marks[i],.85*a);}}
-    for(let i=list.length-1;i>=0;i--){const f=list[i];f.t+=dt*Math.sqrt(sp);const k=f.t/f.l;if(k>=1){list.splice(i,1);continue;}LOOK[f.k](g,f,k,z,a);}
+    /* effects on the same group of enemies: each one after the first is fainter */
+    const seen=[];for(let i=list.length-1;i>=0;i--){const f=list[i];f.t+=dt*Math.sqrt(sp);const k=f.t/f.l;if(k>=1){list.splice(i,1);continue;}const o=f.e||(f.pts?{x:f.pts[0][0],y:f.pts[0][1]}:f.list?f.list[0]:f);let near=0;for(const q of seen)if(Math.hypot(q.x-o.x,q.y-o.y)<16)near++;seen.push(o);LOOK[f.k](g,f,k,z,f.k==='wall'?a:a/(1+.9*near));}
     g.restore();
   };
   /* ---------- the collection, a tab under Quests ---------- */

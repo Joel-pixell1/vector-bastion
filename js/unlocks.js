@@ -28,7 +28,7 @@ window.LKUI = window.LKUI || {};
       intro: ['Ascending resets your coins and Workshop. Your level, cards, Lab and modules stay.', 'Spend the points you get on nodes. Each node opens the ones connected to it.'] },
     daily: { name: 'Daily Contracts', icon: 'check', what: 'Three new tasks every day for gems, and a card pack for all three. You find them under Quests.' },
     siege: { name: 'Siege', icon: 'siege', what: 'You are the monster. Send your army at enemy towers and take their power for your own.',
-      intro: ['Your army marches by itself, also while you are away. Damage pays Spoils: unlock monsters and make them stronger.', 'Each tower has a weak side, so change your slots. Fallen towers strengthen yours, and every tenth gives a special shot.'] },
+      intro: ['Unlock monsters and they attack the tower, which shoots back. Every fallen monster and every hit on the tower pays Spoils.', 'Buy more and stronger monsters until the tower falls. Fallen towers strengthen yours, and every tenth gives a special shot.'] },
     react: { name: 'Reactions', icon: 'uw', what: 'Two effects on the same enemy now react. Combine your weapon, cards and Ultimate Weapons to find them all.' },
     packb: { name: 'Pack Battles', icon: 'pack', what: 'Short boss fights with a twist. Win a card pack with every stage. You find them under Quests.',
       intro: ['Each stage is one short fight, without battle upgrades. Your normal battle waits and continues afterwards.', 'Each route has its own card rule. Stuck on one? Fight on another. Losing costs nothing.'] },

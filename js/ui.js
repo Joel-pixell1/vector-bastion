@@ -58,7 +58,7 @@ const sigOf = () => { const S = G.S; switch (scr) {
   case 'modules': return [S.mods.map(m => m.id + '.' + m.r + '.' + m.l + '.' + m.s + '.' + (m.k || [])).join(), Object.values(S.modEq).join(), selMod, S.recyc, modTab, modSure, rrSure].join('|');
   case 'lab': return [labTab, S.labQ.map(q => q ? q.id : '').join(), S.labSlots, JSON.stringify(S.labs), (S.labRep || []).join(), S.lv, S.st.novas > 0, S.st.sings > 0, S.st.eters > 0].join('|');
   case 'goals': return [goalTab, spOn() ? spOn().id + spOn().goal : '', S.q.done, S.q.l.map(m => m.id + (m.n >= m.goal)).join(), G.mainQ().n, G.mainQ().ok, JSON.stringify(S.ach), JSON.stringify(S.mile), JSON.stringify(S.trials), S.maxTier, G.trialOpen(), S.pb, JSON.stringify(S.pbr), G.PB.today(), G.PB.on(G.run), S.day ? S.day.d + '.' + S.day.all + S.day.l.map(m => m.id + m.c + (m.n >= m.goal)).join() : ''].join('|');
-  case 'siege': return [JSON.stringify(S.sg.m), S.sg.sl.join(), S.sg.n].join('|');
+  case 'siege': return [JSON.stringify([S.sg.m, S.sg.q, S.sg.u]), S.sg.n, S.sg.b].join('|');
   case 'home': return [S.tier, S.best[S.tier], S.maxTier].join('|'); case 'tree': return [treeTab, S.st.novas, S.st.sings, S.st.eters].join('|'); } return ''; };
 
 /* tegel voor een upgrade: naam, waarde, prijs. Uitleg, niveau en volgende waarde in de tooltip */
@@ -372,7 +372,7 @@ G.fx = (t, a, b2, c) => {
 /* ---------- acties ---------- */
 const got = m => { if (!m) return; snd('good'); toast(m.p ? 'pack' : 'gem', m.p ? `+${m.p} card pack${m.p > 1 ? 's' : ''}` : `+${m.g} gems`, ''); if (m.p) pack(Math.min(10, G.S.packs), true); };
 const ACT = {
-  sg: (v, id) => { const q = LK.SG, ok = v === 'slot' ? q.cycle(+id) : v === 'up' ? q.level(id) : q.unlock(id); if (!ok) return snd('no'); snd(v === 'unlock' ? 'epic' : v === 'up' ? 'buy' : 'tab'); G.save(); build(); },
+  sg: (v, id) => { const q = LK.SG; if (v === 'restart') return ask('Start Siege over?', 'Your monsters, Spoils and tower number go back to the start. What your own tower got from Siege stays.', 'Start over', () => { q.restart(); close(); G.save(); build(); }); const f = { up: q.level, more: q.more, unlock: q.unlock, horde: q.up }[v]; if (!f || !f(id)) return snd('no'); snd(v === 'unlock' ? 'epic' : 'buy'); G.save(); build(); },
   go: v => show(v), start: () => begin(G.S.tier), tier: v => { if (!G.pickTier(+v)) return snd('no'); snd('tab'); G.save(); close(); if (scr === 'home') build(true); }, arenas: () => { modal(LKUI.arenasHTML(), { w: 560 }); LKUI.arenasPaint(); }, bcat: v => { cat = v; build(true); snd('tab'); }, wcat: v => { wcat = v; build(true); snd('tab'); }, ltab: v => { labTab = v; build(true); snd('tab'); }, gtab: v => { goalTab = v; build(true); snd('tab'); }, mult: v => { G.S.set.buy = v === 'max' ? 'max' : +v; build(); snd('tab'); },
   brun: (v, id) => snd(G.run && G.buyRun(G.run, id, buyN()) ? 'buy' : 'no'), bws: (v, id) => snd(G.buyWs(id, buyN()) ? 'buy' : 'no'), unlock: () => snd(G.unlockUp(wcat) ? 'good' : 'no'),
   speed: v => { const s = G.S.set, m = G.maxSpeed; if (+v > 0 && s.speed >= m - .001) s.speed = 10; else if (+v < 0 && s.speed === 10) s.speed = m; else if (+v > 0) s.speed = s.speed >= Math.floor(m * 2) / 2 ? m : Math.min(m, Math.floor(s.speed * 2) / 2 + .5); else s.speed = Math.max(0, Math.ceil(s.speed * 2) / 2 - .5); snd('tab'); },

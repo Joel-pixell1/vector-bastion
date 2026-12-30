@@ -47,7 +47,7 @@
   /* een pool op een vijand: een ring in de kleur van de pool en een groot plus- of minteken erop */
   const sign = (g, x, y, k, p, al = 1) => { g.beginPath(); g.moveTo(x - k, y); g.lineTo(x + k, y); if (p > 0) { g.moveTo(x, y - k); g.lineTo(x, y + k); } line(g, '#07080d', Math.max(5, k * .75), al); line(g, p > 0 ? '#ffe1e6' : '#e2ebff', Math.max(2.2, k * .32), al); };
   /* een draad: de helft aan elke kant in de kleur van die pool */
-  const thread = (g, ax, ay, ap, bx, by, bp, w, al) => { const mx = (ax + bx) / 2, my = (ay + by) / 2; for (const [x, y, p] of [[ax, ay, ap], [bx, by, bp]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(mx, my); const c = p > 0 ? PR : PB; line(g, c, w * 3.6, .13 * al); line(g, c, w, .92 * al); } };
+  const thread = (g, ax, ay, ap, bx, by, bp, w, al, soft = 1) => { const mx = (ax + bx) / 2, my = (ay + by) / 2; for (const [x, y, p] of [[ax, ay, ap], [bx, by, bp]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(mx, my); const c = p > 0 ? PR : PB; line(g, c, w * 3.6, .13 * al * soft * soft); line(g, c, w, .92 * al * (.4 + .6 * soft)); } };
   const CORE = {
     constel(g, k, a, t, c, w) { const o = w.fg ? 1 : .55, n = 5; poly(g, 8, k * .98, t * .15, 0, 0); line(g, YB, 1.3, .7); g.beginPath(); for (let i = 0; i < n; i++) { const b = -t * .25 + i * TAU / n, d = k * (i % 2 ? .5 : .8); g[i ? 'lineTo' : 'moveTo'](C(b) * d, S(b) * d); } line(g, YG, 1.3, o); for (let i = 0; i < n; i++) { const b = -t * .25 + i * TAU / n, d = k * (i % 2 ? .5 : .8); star(g, C(b) * d, S(b) * d, k * .17, 0, c); } star(g, 0, 0, k * .4, 0, YG); },
     /* jaarringen, met een groen hart */
@@ -175,11 +175,12 @@
     magnet(g, w, r, t, z, m, W, v) {
       const th = w.th || [], big = 1 + Math.min(1.2, .012 * (v.inf || 0)), grow = 1 + .006 * Math.min(60, v.inf || 0);
       /* de draden, met een lichtpuntje dat van elk eind naar het midden loopt */
-      for (const p of th) { const a = p.a, b = p.b; if (p.t < 0 || a.dead || b.dead) continue; const u = Math.min(1, p.t * 5), al = p.lo ? .55 : 1, ax = a.x * z, ay = a.y * z, bx = b.x * z, by = b.y * z; thread(g, ax, ay, a.pol, bx, by, b.pol, (1.4 + Math.min(1.4, p.t * 1.6)) * big, u * al);
+      for (const p of th) { const a = p.a, b = p.b; if (p.t < 0 || a.dead || b.dead) continue; const u = Math.min(1, p.t * 5), al = p.lo ? .55 : 1, ax = a.x * z, ay = a.y * z, bx = b.x * z, by = b.y * z; thread(g, ax, ay, a.pol, bx, by, b.pol, (1.4 + Math.min(1.4, p.t * 1.6)) * big, u * al, Math.max(.35, Math.min(1, 7 / th.length)));
         if (th.length <= 20) for (const [x, y, q] of [[ax, ay, a.pol], [bx, by, b.pol]]) { const f = (t * 1.3 + a.id * .17) % 1; poly(g, 4, 3.2 * big, 0, x + ((ax + bx) / 2 - x) * f, y + ((ay + by) / 2 - y) * f); fill(g, q > 0 ? '#ffc2cb' : '#c8d8ff', u * al * .9); }
         if (v.lines && (a.cut > r.t || b.cut > r.t)) { g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); line(g, '#ffffff', 1, .5); } }
       /* de polen zelf */
-      for (const e of r.e) if (e.mag > 0 && !e.dead && e.d < 114) { const x = e.x * z, y = e.y * z, R = e.sz * z * .62 + 5, al = Math.min(1, e.mag * 2), c = e.pol > 0 ? PR : PB; g.beginPath(); g.arc(x, y, R, 0, TAU); line(g, c, 7, .16 * al); line(g, c, 2.4, al); sign(g, x, y, Math.max(5, Math.min(13, e.sz * z * .34)), e.pol, al);
+      /* poles that sit on top of each other get one ring, and rings get fainter in a crowd; every sign stays */
+      const at = []; for (const e of r.e) if (e.mag > 0 && !e.dead && e.d < 114) { const x = e.x * z, y = e.y * z, R = e.sz * z * .62 + 5, al = Math.min(1, e.mag * 2), c = e.pol > 0 ? PR : PB; const under = at.some(q => Math.hypot(q[0] - x, q[1] - y) < R * 1.1); at.push([x, y]); if (!under) { const soft = Math.max(.45, Math.min(1, 8 / at.length)); g.beginPath(); g.arc(x, y, R, 0, TAU); line(g, c, 7, .16 * al * soft * soft); line(g, c, 2.4, al * soft); } sign(g, x, y, Math.max(5, Math.min(13, e.sz * z * .34)), e.pol, al);
         if (e.stk > r.t) { poly(g, 6, R + 5, 0, x, y); line(g, '#eef2ff', 1.6, .8); }
         if (e.cut > r.t) { g.beginPath(); g.moveTo(x - R, y + R * .7); g.lineTo(x + R, y - R * .7); line(g, '#ffffff', 2, .8); } }
       /* de instorting: een bal die groter wordt met elke vijand die erin zit */
