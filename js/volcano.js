@@ -48,7 +48,7 @@ eruptor(r,e,dt){const c=K.blow,R=r.s.range;if(e.st===0){if(e.d>R*c.at)return;e.s
 
 /* ---------- CALDERA ---------- dezelfde waves als de boss van Glacier */
 BT.CALD={id:'cald',n:'Caldera',c:'#ff8f66',d:'Builds up heat. Hurt it enough in time and the eruption fails'};
-const B0=K.boss,is=(w,r=G.run)=>here(r)&&w%10===0&&w%50!==0&&w>=B0.first&&(w-B0.first)%B0.step===0;
+const B0=K.boss,is=(w,r=G.run)=>here(r)&&w%10===0&&w%50!==0&&(w>=B0.first&&(w-B0.first)%B0.step===0||!!LK.AN&&LK.AN.gate(w));
 {const f=BT.bossOf;BT.bossOf=w=>is(w)?BT.CALD:f(w);const g=BT.eliteOf;BT.eliteOf=(w,...a)=>is(w)?null:g(w,...a);}
 (BT.HOME=BT.HOME||[]).push({b:BT.CALD,w:B0.first,a:'volcano'});
 BO.cald={A(){},B(){},C(){}};

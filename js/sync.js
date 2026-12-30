@@ -72,7 +72,7 @@
   }
   function away(r) { freeze(); screen('Playing on another device', `Your game went on on your other device (${r.name || 'online'}, ${time(r.at)}).`, [['Continue here', () => { screen('Vector Bastion', 'Fetching your progress', []); halt = false; round({ force: true }).then(() => { if (!err) { thaw(); hide(); } else { halt = true; screen('No connection', 'Your progress on the other device could not be reached.', [['Try again', () => again()]]); } }); }]]); }
   function ask(r) {
-    freeze(); const mine = G.ser(), d = t => { const o = JSON.parse(t); return `level ${o.lv}, tier ${o.maxTier}, best wave ${(o.best || {})[o.maxTier] || 0}`; };
+    freeze(); const mine = G.ser(), d = t => { const o = JSON.parse(t); return `level ${o.lv}, arena ${o.maxTier}, best wave ${(o.best || {})[o.maxTier] || 0}`; };
     screen('Two versions of your progress', 'Both devices went on without each other. Pick the one to continue with. The other one is kept as a copy.', [
       [`Other device (${r.name || 'online'}, ${time(r.at)}): ${d(r.save)}`, () => { screen('Vector Bastion', 'Fetching your progress', []); try { adopt(r, 1); } catch (e) { hide(); fail(e); } }],
       [`This device: ${d(mine)}`, () => { screen('Vector Bastion', 'Saving online', []); keep(r.save, r.name || 'Other device'); st.seen = r.ver; thaw(); st.un = Math.max(1, st.un); busy = push(r.save, false, r.ver).catch(e => { st.seen = ''; fail(e); }).then(() => { busy = null; hide(); draw(); }); }]]);

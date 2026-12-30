@@ -63,7 +63,7 @@ const slot=(p,c,tot)=>{for(let j=0,s=0;j<p.n;j++){const m=size(p,j,tot);if(c<s+m
 /* ---------- HULP ---------- */
 const fx=o=>{if(!G.fx)return;if(BT.fx.length>60)BT.fx.shift();BT.fx.push(o);};
 const note=(t,s,c,big)=>fx({k:'note',t,s,c,big});
-const frozen=e=>e.fz>0||e.netT>0;
+const frozen=e=>e.fz>0||e.netT>0||e.snT>0;
 /* snelheid zetten zonder bevriezen en vertragen van de wapens te breken */
 const speed=(e,v)=>{if(e.w0!==undefined){e.w0=v;if(!(e.fz>0))e.sp=v*(e.sl>0?.6:1);}else e.sp=v;};
 const turn=(e,a)=>{e.a=a;e.c=Math.cos(a);e.s=Math.sin(a);e.x=e.c*e.d;e.y=e.s*e.d;};

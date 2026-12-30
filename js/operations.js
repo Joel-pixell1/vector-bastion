@@ -32,7 +32,7 @@ OP.open=(k,id)=>{const q=SETS[k][id];return !!q&&(id===DEF[k]||(q.marks?OP.has()
 OP.set=(k,id)=>{if(!OP.open(k,id))return false;st()[k]=id;return true;};
 OP.pick=()=>{const o=st(),r={};for(const k in DEF)r[k]=OP.open(k,o[k])?o[k]:DEF[k];return r;};
 OP.is=(r,k,id)=>!!(r&&r.op&&r.op[k]===id);
-OP.title=r=>{const o=r.op;return !o?'':[o.m!=='std'&&OP.M[o.m].n,o.a!=='grid'&&OP.A[o.a].n,o.t!=='bastion'&&OP.T[o.t].n].filter(Boolean).join(' \u00b7 ');};
+OP.title=r=>{const o=r.op;return !o?'':[o.m!=='std'&&OP.M[o.m].n,(LK.AN?o.a!==LK.AN.area(r.tier):o.a!=='grid')&&OP.A[o.a].n,o.t!=='bastion'&&OP.T[o.t].n].filter(Boolean).join(' \u00b7 ');};
 
 /* ---------- MARKS ---------- diepte = wave + 100 per hogere tier. Elke modus, elk gebied en elke toren heeft een eigen reeks */
 const M0=[25,50,75,100,150,200,250,300,400,500,650,800,1000];
@@ -45,14 +45,14 @@ OP.depth=(r,w)=>w+K.TIER*(r.tier-1);
 {const f=G.onWave;G.onWave=function(r,w){
   const o=f(r,w);if(r.trial||!r.op)return o;const s=st();
   const d=OP.depth(r,w);let up=0;
-  for(const k in DEF){const id=r.op[k];if(id===DEF[k])continue;const q=k+'.'+id,a=OP.marks(k,id);if(d>(s.rec[q]||0))s.rec[q]=d;const b=OP.marks(k,id);if(b>a){up=1;{const t=OP.total();G.emit('mark',{k,id,n:b,add:b-a,p:OP.power(t)-OP.power(t-b+a)});}}}
+  for(const k in DEF){const id=r.op[k];if(id===DEF[k]||k==='a')continue;      /* gebieden zijn arena's: hun oude marks tellen, nieuwe komen er niet bij */const q=k+'.'+id,a=OP.marks(k,id);if(d>(s.rec[q]||0))s.rec[q]=d;const b=OP.marks(k,id);if(b>a){up=1;{const t=OP.total();G.emit('mark',{k,id,n:b,add:b-a,p:OP.power(t)-OP.power(t-b+a)});}}}
   if(up)G.recalc();return o;};}
-{const f=G.opens;G.opens=l=>f(l).concat(...[['a','area'],['t','tower']].map(([k,t])=>Object.values(SETS[k]).filter(q=>q.lv===l&&l>1&&l!==K.lv).map(q=>({n:q.n+' '+t,d:q.d+' Choose it on the home screen, under Loadout.',id:k+'.'+q.id,i:q.i||'range'}))));}
+{const f=G.opens;G.opens=l=>f(l).concat(...[['t','tower']].map(([k,t])=>Object.values(SETS[k]).filter(q=>q.lv===l&&l>1&&l!==K.lv).map(q=>({n:q.n+' '+t,d:q.d+' Choose it on the home screen, under Loadout.',id:k+'.'+q.id,i:q.i||'range'}))));}
 
 /* ---------- EFFECTEN ---------- */
 {const f=G.mods;G.mods=function(run){
   const M=f(run),n=G.S.op?OP.power(OP.total()):0;if(n)for(const k in K.mark)M[k]*=1+K.mark[k]*n;
-  if(run&&!run.trial){if(!run.op)run.op={...(OP.force||OP.pick())};
+  if(run&&!run.trial){if(!run.op)run.op={...(OP.force||OP.pick(run))};
     for(const k in DEF){const q=SETS[k][run.op[k]];if(!q)continue;if(q.coin)M.coins*=q.coin;for(const e in q.mod||{})M[e]*=q.mod[e];}}
   return M;};}
 {const f=G.stats;G.stats=function(run){const s=f(run),o=run&&run.op;if(!o)return s;

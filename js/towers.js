@@ -3,9 +3,9 @@
    Een toren verandert de gewone schoten (gun = deel dat overblijft) en krijgt er iets eigens voor terug. Alles groeit mee met Damage en Attack Speed. */
 (function(root){
 'use strict';
-const LK=root.LK,G=LK.G,OP=LK.OP,{fx,near}=OP.x,TAU=Math.PI*2;
+const LK=root.LK,G=LK.G,OP=LK.OP,{fx,near}=OP.x,TT=OP.TT,TAU=Math.PI*2;
 const K=OP.TW={
- vulcan:{lo:-.3,hi:.6,up:14,down:3},                       /* vuursnelheid koud en heet, seconden tot heet en weer koud */
+ vulcan:{lo:-.3,hi:.6,up:14,down:9,salvo:{n:6,part:.8,left:.7,spool:.85,v:70,w:1.8},second:.3,melt:{every:4,t:2.4,n:22,part:.42}},                       /* vuursnelheid koud en heet, seconden tot heet en weer koud */
  lancer:{gun:.4,every:1.2,part:.5,w:3.2,range:1.15},       /* part = deel van de schade per seconde dat in de lans zit */
  citadel:{gun:.5,every:3,part:.3,range:.72,hp:1.6},
  nexus:{gun:.7,n:4,at:.42,see:.62,part:.36,rate:3},
@@ -15,9 +15,19 @@ const dps=s=>s.dmg*(1+s.critC*(s.critD-1))*s.aspd;
 const gun=(r,dt,k)=>{r.fire+=dt*r.s.aspd*(r.rapid>0?4:1)*(k-1);};
 const ok=(r,e)=>!e.dead&&!(e.gh>0)&&!(e.po>0)&&e.d<=r.s.range;
 const any=r=>{for(const e of r.e)if(ok(r,e))return true;return false;};
+/* salvo: zes kogels tegelijk uit de zes lopen, zo gedraaid dat ze de meeste vijanden raken. Stand: o.zb = kogels, o.zn = zoveelste salvo, o.z2 = tot het tweede, o.zm = {t, n, a} de Meltdown */
+OP.TRAIT.vulcan=[{n:'Ricochet',d:'Salvo rounds bounce off the edge of your range once and come back for another enemy.'},{n:'Second Salvo',d:'Every salvo is followed at once by another, between the first six lines.'},{n:'Meltdown',d:'Every fourth salvo becomes a spiral of fire, all the way around the tower.'}];
+function salvo(r,dt){const o=r.op,c=K.vulcan,q=c.salvo,l=o.zb||(o.zb=[]),tn=OP.tr(r);
+  const D=dps(r.s)*q.part,put=(a,d)=>l.push({x:Math.cos(a)*6,y:Math.sin(a)*6,a,v:q.v,w:q.w,d,h:{},b:tn>=1?1:0}),ring=a=>{for(let i=0;i<q.n;i++)put(a+i*TAU/q.n,D*(tn>=2?.72:1));fx({k:'vsalvo',a});};
+  TT.shots(r,l,dt);if(r.over)return;
+  if(o.z2>0&&(o.z2-=dt)<=0)ring(o.za+TAU/q.n/2);
+  if(o.zm){const m=o.zm,N=c.melt.n;m.t+=dt;while(m.n<N&&m.t>=m.n*c.melt.t/N){put(m.a+m.n*TAU*2/N*1.045,D*c.melt.part);put(m.a+Math.PI+m.n*TAU*2/N*1.045,D*c.melt.part);m.n++;}if(m.n>=N)o.zm=null;return;}
+  if(o.q<1||!any(r))return;
+  let b=0,bn=-1;const S=TAU/q.n,es=r.e.filter(e=>ok(r,e)).slice(0,30);for(const e of es){let n=0;for(const u of es){const k=((u.a-e.a)%S+S*1.5)%S-S/2;if(Math.abs(k)*u.d<q.w+u.sz*.5)n+=u.T.boss?4:1;}if(e===r.tgt)n+=9;if(n>bn){bn=n;b=e.a;}}
+  o.q=o.f===2?q.spool:q.left;o.za=b;o.zn=(o.zn||0)+1;o.zf=1;if(tn>=3&&o.zn%c.melt.every===0)o.zm={t:0,n:0,a:b};else{ring(b);if(tn>=2)o.z2=c.second;}}
 Object.assign(OP.T,{
-vulcan:{n:'Vulcan',marks:4,c:'#ffb347',d:'Starts slow. The longer it keeps firing, the faster it gets, up to 60% above normal. It cools down without targets.',s:'Builds up speed',
- step(r,dt){const o=r.op,c=K.vulcan;o.q=Math.max(0,Math.min(1,(o.q||0)+(any(r)?dt/c.up:-dt/c.down)));gun(r,dt,1+c.lo+(c.hi-c.lo)*o.q);}},
+vulcan:{n:'Vulcan',marks:4,c:'#ffb347',d:'Starts slow and fires faster as its barrels heat up. At full heat all six barrels fire a salvo that goes through everything, and the heat builds up again.',s:'Heats up to a salvo',
+ step(r,dt){const o=r.op,c=K.vulcan;o.q=Math.max(0,Math.min(1,(o.q||0)+(any(r)?dt/c.up:-dt/c.down)));gun(r,dt,1+c.lo+(c.hi-c.lo)*o.q);salvo(r,dt);}},
 lancer:{n:'Lancer',marks:10,c:'#7fd4ff',d:'Fires fewer shots. Instead, a lance goes straight through every enemy in line. Longer range.',s:'Piercing lance',
  stats(s){s.range=Math.min(120,s.range*K.lancer.range);},
  step(r,dt){const o=r.op,c=K.lancer,s=r.s,E=c.every*(o.f===2?OP.FM.heavy.every:1);gun(r,dt,c.gun);o.t2=Math.min(E,(o.t2||0)+dt);if(o.t2<E)return;

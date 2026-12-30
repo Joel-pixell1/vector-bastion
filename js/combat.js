@@ -230,7 +230,7 @@ function step(r,dt){
   if(r.bar)turnBar(r,dt);
   /* vijanden */
   for(let i=0;i<E.length;i++){const e=E[i];if(e.dead)continue;e.age+=dt;if(e.hit>0)e.hit-=dt;
-    let v=e.sp;const heavy=e.T.heavy;if(e.chT>0){e.chT-=dt;v*=1-s.M.xChill*(e.T.boss?.5:1);}if(s.M.xNet&&e.T.boss){if(!e.net&&e.d<=s.range){e.net=1;e.netT=s.M.xNet;}if(e.netT>0){e.netT-=dt;v=0;e.hold=r.t+.2;}}if(e.slT>0){e.slT-=dt;v*=1-s.M.xShockSlow;}if(s.M.xThornAura&&e.d<s.range*.5&&e.gh<=0){hurt(r,e,e.max*s.thorn*s.M.xThornAura*(e.T.boss?.1:1)*dt,'dot');if(e.dead)continue;}if(slow&&!heavy&&e.d<s.range+10)v*=1-slow*(e.T.boss?.5:1);
+    let v=e.sp;const heavy=e.T.heavy;if(e.snT>0){e.snT-=dt;v=0;e.cd=Math.max(e.cd,.2);}if(e.chT>0){e.chT-=dt;v*=1-s.M.xChill*(e.T.boss?.5:1);}if(s.M.xNet&&e.T.boss){if(!e.net&&e.d<=s.range){e.net=1;e.netT=s.M.xNet;}if(e.netT>0){e.netT-=dt;v=0;e.hold=r.t+.2;}}if(e.slT>0){e.slT-=dt;v*=1-s.M.xShockSlow;}if(s.M.xThornAura&&e.d<s.range*.5&&e.gh<=0){hurt(r,e,e.max*s.thorn*s.M.xThornAura*(e.T.boss?.1:1)*dt,'dot');if(e.dead)continue;}if(slow&&!heavy&&e.d<s.range+10)v*=1-slow*(e.T.boss?.5:1);
     if(e.k==='ghost'){const p=e.age%6;e.gh=p>4.4?1:0;}
     if(e.k==='eater'){const g=1+.02*dt;e.max*=g;e.hp*=g;e.atk*=g;if(e.sz<5.5)e.sz+=.04*dt;}
     if(e.k==='heal'){e.cd-=dt;if(e.cd<=0){e.cd=2;let any=false;for(const o of E)if(!o.dead&&o!==e&&!o.T.boss&&o.hp<o.max&&(o.x-e.x)**2+(o.y-e.y)**2<324){o.hp=Math.min(o.max,o.hp+o.max*.08);any=true;}if(any)fx('heal',e);}}

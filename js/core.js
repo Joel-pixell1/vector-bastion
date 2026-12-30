@@ -227,6 +227,7 @@ function draw(n,w0,min){
   }
   G.recalc();return out;
 }
+G.draw=draw;
 G.toggleCard=function(id){const S=G.S,i=S.eq.indexOf(id);if(i>=0)S.eq.splice(i,1);else{if(!G.cardLv(id)||S.eq.length>=G.cardSlots())return false;S.eq.push(id);}G.recalc();return true;};
 G.buyCardSlot=function(){const S=G.S;if(S.cardSlots>=D.CARD_SLOT.length)return false;const c=D.CARD_SLOT[S.cardSlots];if(S.gems<c)return false;S.gems-=c;S.cardSlots++;return true;};
 
@@ -310,7 +311,7 @@ G.onWave=function(run,w){
   const t=run.tier;if(w>(S.best[t]||0)){S.best[t]=w;if(!S.cyc.rec){S.cyc.rec=1;if(G.M.xRecDust)G.recalc();}}
   if(w>S.st.bestWave)S.st.bestWave=w;
   let m=S.mile[t]||0;while(G.has('quests')&&w>=D.mileW(m)){const r=G.mileRew(t,m);S.gems+=r.gems;r.stones=G.addCells(r.stones);m++;S.mile[t]=m;G.addXp(G.xpPart(D.XP.mile));G.emit('mile',{t,w:D.mileW(m-1),r});G.recalc();}
-  if(t===S.maxTier&&w>=D.tierNeed(t+1)){S.maxTier++;G.emit('tier',S.maxTier);G.checkGoals();}
+  /* de volgende tier (arena) gaat open als de boss op de doelwave valt: arenas.js */
 };
 G.achStat=function(k){const S=G.S;if(k==='tier')return S.maxTier;if(k==='cards'){let s=0;for(const c of D.CARDS)s+=G.cardLv(c.id);return s;}if(k==='uws')return G.uwCount();if(k==='trials'){let s=0;for(const t in S.trials)s+=S.trials[t];return s;}return S.st[k]||0;};
 G.checkGoals=function(){if(!G.has('quests'))return;const S=G.S;let ch=false;for(const a of D.ACH){let l=S.ach[a.id]||0;const v=G.achStat(a.stat);while(l<a.vals.length&&v>=a.vals[l]){l++;S.ach[a.id]=l;S.gems+=5+5*l;ch=true;G.emit('ach',{a,l});}}if(ch)G.recalc();};
@@ -341,7 +342,7 @@ G.mainQ=function(){const S=G.S,q=S.q;let o;if(q.m<D.MAIN.length){const w=D.MAIN[
     if(w.lk&&!G.has(w.lk)){const l=D.SYSL[w.lk];o={n:'Reach level '+l,v:()=>S.lv,goal:l,s:'home',wait:1};}
     else if(w.add&&q.b&&q.b[i])o=Object.assign({},w,{v:()=>w.v(S,G)-q.b[i]});}else{
     if(!q.e){const t=S.maxTier,w=[40,80,120].find(w=>w<D.tierNeed(t+1)&&(S.best[t]||0)<w);q.e=w?{t,w}:{t:t+1};}
-    const e=q.e;o=e.w?{n:'Reach wave '+e.w+' in tier '+e.t,v:()=>S.best[e.t]||0,goal:e.w,p:1,s:'home'}:{n:'Reach tier '+e.t,v:()=>S.maxTier,goal:e.t,p:3,s:'home'};}
+    const e=q.e;o=e.w?{n:'Reach wave '+e.w+' in arena '+e.t,v:()=>S.best[e.t]||0,goal:e.w,p:1,s:'home'}:{n:'Reach arena '+e.t,v:()=>S.maxTier,goal:e.t,p:3,s:'home'};}
   const v=Math.min(o.goal,o.v(S,G));return {n:o.n,v,goal:o.goal,g:o.g||0,p:o.p||0,s:o.s,ok:v>=o.goal&&!o.wait&&G.has('quests')};};
 G.claimMain=function(){const S=G.S,m=G.mainQ();if(!m.ok)return null;S.gems+=m.g;S.packs+=m.p;S.q.m++;S.q.e=null;S.q.done++;G.addXp(G.xpPart(D.XP.main));return m;};
 

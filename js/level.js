@@ -7,8 +7,8 @@
 window.LKUI = window.LKUI || {};
 (() => {
   const n = v => Math.floor(v).toLocaleString('en-US');
-  LKUI.lockHTML = level => `<span class="lk">${LKUI.icon('lock')}Level ${n(level)}</span>`;
-  LKUI.lockTip = (name, level, text) => `${name}\n${text ? text + '\n' : ''}Unlocks at level ${n(level)}`;
+  LKUI.lockHTML = level => `<span class="lk">${LKUI.icon('lock')}${typeof level === 'string' ? level : 'Level ' + n(level)}</span>`;
+  LKUI.lockTip = (name, level, text) => `${name}\n${text ? text + '\n' : ''}${typeof level === 'string' ? "Opens in " + level : "Unlocks at level " + n(level)}`;
   LKUI.levelHTML = p => `<button class="plv ${p.packs ? 'ready' : ''}" data-level data-tip="${p.packs ? `Level Up Pack\n${p.packs > 1 ? `${p.packs} packs are` : 'One pack is'} ready to open.` : `Level ${n(p.level)}\n${n(p.xp)} / ${n(p.need)} XP${p.next ? `\n${p.next.name} at level ${n(p.next.level)}` : ''}`}"><span><b>Level ${n(p.level)}</b>${p.packs ? `<em>${LKUI.icon('pack')}${p.packs}</em>` : ''}</span><i style="--p:${Math.min(1, p.xp / p.need).toFixed(3)}"></i></button>`;
   LKUI.levelSheet = p => {
     document.querySelector('.sheet')?.remove(); const o = document.createElement('section'), back = document.activeElement, st = LKUI.packStep(p.level); o.className = 'sheet'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Player level');

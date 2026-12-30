@@ -5,13 +5,13 @@
 'use strict';
 const LK=root.LK,G=LK.G,OP=LK.OP,TW=OP.TW,{fx,adiff}=OP.x,TAU=Math.PI*2;
 const K=OP.FM={marks:[3,6],
-  vent:{every:4,at:.95,r:.6,part:.2},spool:{slow:2,more:.55},
+  vent:{r:.6,part:.8},spool:{slow:2,more:.55},
   twin:{part:.55,apart:.5},heavy:{every:2.5,all:1.2,boss:1.7},
   quake:{sl:1.4},after:{t:.8,part:.45},
   six:{n:6,part:.8},link:{part:.16,w:2.4,every:.5},
   nova:{at:1,left:.4,part:2.2,r:.8,cd:6},undying:{hp:.25,need:.25,heal:.35,cd:45}};
 OP.FORM={
- vulcan:[{n:'Venting',d:'At full speed it vents its heat every 4 seconds and burns everything nearby.'},{n:'Long Spool',d:'Takes twice as long to speed up, but ends up much faster.'}],
+ vulcan:[{n:'Venting',d:'Every salvo also blows out the heat and burns everything nearby.'},{n:'Long Spool',d:'Takes twice as long to speed up, but ends up much faster.'}],
  lancer:[{n:'Twin Lance',d:'Every lance is followed by a second, weaker one in another direction.'},{n:'Siege Lance',d:'Fires less often, but each lance hits far harder, most of all against bosses.'}],
  citadel:[{n:'Tremor',d:'Every shockwave also slows the enemies it hits.'},{n:'Aftershock',d:'A second, weaker shockwave follows each one.'}],
  nexus:[{n:'Six Outposts',d:'Six outposts instead of four, each a little weaker.'},{n:'Laser Grid',d:'Beams connect the outposts and cut enemies that cross them.'}],
@@ -21,12 +21,12 @@ const st=()=>G.S.op.f&&typeof G.S.op.f==='object'?G.S.op.f:(G.S.op.f={});
 OP.formOpen=(t,i)=>!i||!!OP.FORM[t]&&!!OP.FORM[t][i-1]&&OP.open('t',t)&&OP.marks('t',t)>=K.marks[i-1];
 OP.form=t=>{const i=st()[t]|0;return OP.formOpen(t,i)?i:0;};
 OP.setForm=(t,i)=>{if(!OP.formOpen(t,i))return false;st()[t]=i;return true;};
-{const f=OP.pick;OP.pick=()=>{const o=f(),i=OP.form(o.t);return i?{...o,f:i}:o;};}
+{const f=OP.pick;OP.pick=r=>{const o=f(r),i=OP.form(o.t);return i?{...o,f:i}:o;};}
 {const f=OP.title;OP.title=r=>{const s=f(r),o=r.op;return o&&o.f&&OP.FORM[o.t]?s.replace(OP.T[o.t].n,OP.T[o.t].n+' '+OP.FORM[o.t][o.f-1].n):s;};}
 const dps=s=>s.dmg*(1+s.critC*(s.critD-1))*s.aspd,ok=(r,e)=>!e.dead&&!(e.gh>0)&&!(e.po>0)&&e.d<=r.s.range;
 const all=(r,R,d,c,f)=>{let n=0;for(const e of r.e.slice())if(ok(r,e)&&e.d<=R){n++;G.hurt(r,e,d,'twr');if(f&&!e.dead)f(e);}if(n)fx({k:'form',r:R,c});return n;};
 const STEP={
- vulcan1(r,dt){const o=r.op,c=K.vent;o.t3=Math.min(c.every,(o.t3||0)+dt);if(o.q<c.at||o.t3<c.every)return;if(all(r,r.s.range*c.r,dps(r.s)*c.every*c.part,'#ffb347'))o.t3=0;},
+ vulcan1(r,dt){const o=r.op,c=K.vent;if(o.zf){o.zf=0;all(r,r.s.range*c.r,dps(r.s)*c.part,'#ffb347');}},
  vulcan2(r,dt,q0){const o=r.op,c=K.spool;if(o.q>q0)o.q=q0+(o.q-q0)/c.slow;r.fire+=dt*r.s.aspd*(r.rapid>0?4:1)*c.more*o.q*o.q;},
  /* de tweede lans kiest de richting met de meeste vijanden, weg van de eerste */
  lancer1(r,dt,q0,t0){const o=r.op,c=K.twin,w=TW.lancer.w;if(!(o.t2===0&&t0>0))return;const l=r.e.filter(e=>ok(r,e)&&e.k!=='swarm'&&Math.abs(adiff(e.a,o.a2))>c.apart).slice(0,40);let b=null,bn=0;for(const e of l){let n=e.T.boss?3:0;for(const q of l)if(q.x*e.c+q.y*e.s>0&&Math.abs(q.x*e.s-q.y*e.c)<w+q.sz*.5)n++;if(n>bn){bn=n;b=e;}}

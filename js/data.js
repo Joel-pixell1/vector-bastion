@@ -310,7 +310,7 @@ D.PRES={
  sing:{n:'Transcendence',cur:'dark',cn:'Transcendence Points',ab:'TP',verb:'Transcend',col:'#b07bff',lose:'Resets: coins, workshop, Ascension Points and the Ascension tree.'},
  eter:{n:'Omega',cur:'eons',cn:'Omega Points',ab:'OP',verb:'Start Omega',col:'#ffd24a',lose:'Resets: everything from Ascension and Transcendence.'},
 };
-D.KEEP='You keep: lab, cards, weapons, modules, tiers and goals.';
+D.KEEP='You keep: lab, cards, weapons, modules, arenas and goals.';
 D.DUST0=4e4;D.FIRST_AP=4;   /* eerste Ascension: rond level 15, met genoeg punten voor een paar knopen */
 D.dustFor=c=>c<D.DUST0?0:Math.pow(c/1.3e5,.36)*3;
 D.DARK0=300;D.FIRST_TP=3;   /* eerste Transcendence: rond 35 tot 50 uur */
@@ -342,7 +342,7 @@ D.ACH=[
  A('a_boss','Boss Hunter','bosses','bosses destroyed',[5,50,250,1e3,5e3,2e4,1e5]),
  A('a_wave','Survivor','waves','waves cleared',[50,500,5e3,2e4,1e5,3e5,1e6]),
  A('a_best','High Point','bestWave','highest wave',[25,50,100,200,300,500,750,1000,1500,2000]),
- A('a_tier','Climber','tier','tier reached',[2,3,4,5,6,8,10,12,14,16,18,20]),
+ A('a_tier','Climber','tier','arena reached',[2,3,4,5,6,8,10,12,14,16,18,20]),
  A('a_coin','Tycoon','coins','coins earned',[1e4,1e6,1e8,1e10,1e13,1e16,1e20,1e25,1e30]),
  A('a_run','Persistent','runs','battles',[5,25,100,500,2e3]),
  A('a_nova','Ascended','novas','Ascensions',[1,3,10,25,75,200]),
@@ -367,7 +367,7 @@ D.SPQ={ids:['kills','waves','bosses','runUps','coins'],min:[8,10,12],g:1};
 D.nice=x=>{x=Math.max(1,x);if(x<20)return Math.round(x);const p=Math.pow(10,Math.floor(Math.log10(x))-1);return Math.round(x/p/5)*5*p||x;};
 const sumv=o=>Object.values(o).reduce((a,b)=>a+b,0);
 D.MAIN=[{n:'Buy 5 upgrades during a battle',v:S=>S.st.runUps,add:1,goal:5,p:1,s:'home'},{n:'Reach wave 25',v:S=>S.st.bestWave,goal:25,g:20,s:'home'},{n:'Buy 5 upgrades in the Workshop',v:S=>sumv(S.ws),add:1,goal:5,p:1,s:'workshop'},{n:'Open 3 card packs',v:S=>S.st.packs,add:1,goal:3,g:20,s:'cards'},{n:'Reach wave 40',v:S=>S.st.bestWave,goal:40,p:1,s:'home'},
- {n:'Complete a research project in the Lab',v:S=>S.st.labs,lk:'lab',goal:1,g:20,s:'lab'},{n:'Reach tier 2',v:S=>S.maxTier,goal:2,p:2,s:'home'},{n:'Equip a module',v:S=>Object.values(S.modEq).filter(x=>x).length,lk:'modules',goal:1,g:30,s:'modules'},{n:'Unlock an ultimate weapon',v:S=>Object.keys(S.uw).length,lk:'uw',goal:1,p:2,s:'uw'},{n:'Ascend for the first time',v:S=>S.st.novas,lk:'tree',goal:1,p:3,s:'tree'},{n:'Unlock 5 skills in the Skill Tree',v:S=>Object.keys(S.tree.nova).length,lk:'tree',goal:5,p:2,s:'tree'}];
+ {n:'Complete a research project in the Lab',v:S=>S.st.labs,lk:'lab',goal:1,g:20,s:'lab'},{n:'Reach arena 2',v:S=>S.maxTier,goal:2,p:2,s:'home'},{n:'Equip a module',v:S=>Object.values(S.modEq).filter(x=>x).length,lk:'modules',goal:1,g:30,s:'modules'},{n:'Unlock an ultimate weapon',v:S=>Object.keys(S.uw).length,lk:'uw',goal:1,p:2,s:'uw'},{n:'Ascend for the first time',v:S=>S.st.novas,lk:'tree',goal:1,p:3,s:'tree'},{n:'Unlock 5 skills in the Skill Tree',v:S=>Object.keys(S.tree.nova).length,lk:'tree',goal:5,p:2,s:'tree'}];
 
 /* ---------- UITLEG ---------- een korte zin per kaart, onderzoek en module; getallen staan in de tooltip */
 const DC={c_dmg:'Every shot hits harder.',c_hp:'The tower can take more damage.',c_aspd:'The tower shoots faster.',c_regen:'The tower repairs itself faster.',c_cash:'More cash to spend during a battle.',c_coin:'More coins from enemies and waves.',c_range:'The tower reaches enemies earlier.',c_defA:'Every hit on the tower is weakened by a larger fixed amount.',

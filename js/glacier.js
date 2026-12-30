@@ -36,7 +36,7 @@ frostcaller(r,e,dt){const c=K.call,R=r.s.range;if(e.st===0){if(e.d>R*c.at)return
 
 /* ---------- CRYOLITH ---------- op wave 20 en daarna om de 30 waves de vaste boss van dit gebied; Titans gaan voor, en nooit een Elite */
 BT.CRYO={id:'cryo',n:'Cryolith',c:'#8fe3ff',d:'Ice plates protect it. Break them all to stop it'};
-const B0=K.boss,is=(w,r=G.run)=>here(r)&&w%10===0&&w%50!==0&&w>=B0.first&&(w-B0.first)%B0.step===0;GL.is=is;
+const B0=K.boss,is=(w,r=G.run)=>here(r)&&w%10===0&&w%50!==0&&(w>=B0.first&&(w-B0.first)%B0.step===0||!!LK.AN&&LK.AN.gate(w));GL.is=is;
 {const f=BT.bossOf;BT.bossOf=w=>is(w)?BT.CRYO:f(w);const g=BT.eliteOf;BT.eliteOf=(w,...a)=>is(w)?null:g(w,...a);}
 BO.cryo={A(){},B(){},C(){}};
 BT.OWN.cryo=(r,e,dt)=>{const c=K.boss,B=e.bs,R=r.s.range,s=e.cy||(e.cy={p:c.plates,h:e.hp,m:'walk',q:2,n:0,t:0,up:0}),u=dt*(e.sl>0?.7:1);
