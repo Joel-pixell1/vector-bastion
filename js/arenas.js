@@ -6,6 +6,8 @@
 (function(root){
 'use strict';
 const LK=root.LK,D=LK.D,G=LK.G,OP=LK.OP,BT=LK.BT,AN=LK.AN={},TAU=Math.PI*2;
+/* voor de latere arena's: DIE = een vijand van die soort sterft, ANY = elke vijand, FX en KILL = kaarten per stap en per kill, MUL = kaarten die alle schade maal iets doen */
+AN.DIE={};AN.ANY=[];AN.FX={};AN.KILL={};AN.MUL={};
 AN.L=['grid','frost','volcano'];
 const ROM=['','','II','III','IV','V','VI','VII','VIII','IX','X'];
 AN.area=t=>AN.L[(t-1)%AN.L.length];
@@ -26,7 +28,7 @@ G.pickTier=t=>{const S=G.S;t=Math.floor(t);if(!AN.open(t))return false;S.tier=t;
 AN.win=t=>{const S=G.S;if(t<S.maxTier)return;while(S.maxTier<=t){S.maxTier++;AN.pay();G.emit('tier',S.maxTier);}G.checkGoals();G.recalc();};
 {const f=G.onKill;G.onKill=(r,e,src)=>{if(f)f(r,e,src);if(r.trial)return;
   if(e.T.boss&&!e.evt&&(e.k==='boss'||e.k==='titan')){const w=e.aw||r.wave;if(w%10===0&&w>=AN.need(r.tier))AN.win(r.tier);}
-  if(r.s&&r.s.M.xShatter)shatter(r,e);};}
+  if(r.s&&r.s.M.xShatter)shatter(r,e);if(AN.DIE[e.k])AN.DIE[e.k](r,e);for(const f of AN.ANY)f(r,e);if(r.s&&!e.evt&&e.k!=='swarm')for(const k in AN.KILL)if(r.s.M[k])AN.KILL[k](r,st(r),r.s.M[k],e);};}
 
 /* ---------- ARENA PACK ---------- een keer per arena: een nieuwe kaart van die arena en vier gewone, waarvan een Rare of beter */
 AN.pay=(S=G.S)=>{if(!Array.isArray(S.arg))S.arg=[];if(!Array.isArray(S.arp))S.arp=[];for(let t=2;t<=S.maxTier;t++)if(AN.cards(t).length&&!S.arg.includes(t)){S.arg.push(t);S.arp.push(t);}};
@@ -43,11 +45,13 @@ const K=AN.K={icicle:6,snap:15,shatter:[8,15],ember:[6,3],magma:[10,5,9],erupt:[
 const hitD=s=>s.dmg*(1+s.critC*(s.critD-1)),power=s=>hitD(s)*Math.sqrt(Math.max(1,s.aspd));
 const seen=(r,e)=>!e.dead&&!(e.gh>0)&&e.d<=r.s.range,near=r=>{let b=null;for(const e of r.e)if(seen(r,e)&&(!b||e.d<b.d))b=e;return b;};
 const st=r=>r.ac||(r.ac={ic:2,sn:5,sh:0,em:0,mg:4,er:8,fx:[],pool:[],rock:[]});
-const fx=(a,o)=>{if(G.fx&&a.fx.length<30)a.fx.push({t:0,...o});};
+AN.EFF={};
+AN.x={st,near,seen,power,hitD};
+const fx=AN.x.fx=(a,o)=>{if(G.fx&&a.fx.length<30)a.fx.push({t:0,...o});};
 function shatter(r,e){const a=st(r);if(a.busy||e.k==='swarm'||++a.sh<K.shatter[0])return;a.sh=0;a.busy=1;fx(a,{k:'burst',x:e.x,y:e.y,l:.5});
   const d=power(r.s)*r.s.M.xShatter,q=K.shatter[1]**2;for(const o of r.e.slice())if(o!==e&&!o.dead&&(o.x-e.x)**2+(o.y-e.y)**2<q)G.hurt(r,o,d,'rail');a.busy=0;}
 {const f=G.step;G.step=function(r,dt){f(r,dt);if(r.over||G.run!==r)return;for(const e of r.e)if(e.T.boss&&e.aw===undefined)e.aw=r.wave;
-  const s=r.s,M=s.M;if(!(M.xIcicle||M.xSnap||M.xShatter||M.xEmber||M.xMagma||M.xErupt)){r.ac=null;return;}const a=st(r);
+  const s=r.s,M=s.M;let any=M.xIcicle||M.xSnap||M.xShatter||M.xEmber||M.xMagma||M.xErupt;if(!any)for(const k in AN.EFF)if(M[k]){any=1;break;}if(!any){r.ac=null;return;}const a=st(r);
   if(M.xIcicle&&(a.ic-=dt)<=0){const e=near(r);if(e){a.ic=K.icicle;fx(a,{k:'icicle',x:e.x,y:e.y,l:.35});G.hurt(r,e,power(s)*M.xIcicle,'rail');}}
   if(M.xSnap&&(a.sn-=dt)<=0&&near(r)){a.sn=K.snap;fx(a,{k:'snap',l:.8});for(const e of r.e)if(seen(r,e)&&!e.T.heavy)e.snT=M.xSnap*(e.T.boss?.5:1);}
   if(M.xEmber){if(a.sc===undefined)a.sc=r.shots;if(r.shots-a.sc>=K.ember[0]){a.sc=r.shots;const e=near(r);if(e){e.emT=K.ember[1];e.emD=power(s)*M.xEmber/K.ember[1];fx(a,{k:'ember',x:e.x,y:e.y,l:.3});}}
@@ -56,6 +60,9 @@ function shatter(r,e){const a=st(r);if(a.busy||e.k==='swarm'||++a.sh<K.shatter[0
     for(let i=a.pool.length-1;i>=0;i--){const p=a.pool[i];p.t+=dt;if(p.t>=K.magma[1]){a.pool.splice(i,1);continue;}if(p.t<0)continue;const d=hitD(s)*M.xMagma*dt;for(const e of r.e.slice())if(!e.dead&&!(e.gh>0)&&(e.x-p.x)**2+(e.y-p.y)**2<K.magma[2]**2)G.hurt(r,e,d,'dot');}}
   if(M.xErupt){if((a.er-=dt)<=0){const l=r.e.filter(e=>seen(r,e)).sort((p,q)=>q.hp-p.hp);if(l.length){a.er=K.erupt[0];const n=K.erupt[1];if(l.length>n)for(let i=0;i<n;i++){const j=i+Math.floor(G.rnd()*(l.length-i));[l[i],l[j]]=[l[j],l[i]];}for(let i=0;i<n;i++){const e=l[i%Math.min(n,l.length)];a.rock.push({e,x:e.x,y:e.y,t:-i*.09});}}}
     for(let i=a.rock.length-1;i>=0;i--){const p=a.rock[i];p.t+=dt;if(!p.e.dead){p.x=p.e.x;p.y=p.e.y;}if(p.t<K.erupt[2])continue;a.rock.splice(i,1);fx(a,{k:'land',x:p.x,y:p.y,l:.35});if(!p.e.dead)G.hurt(r,p.e,power(s)*M.xErupt,'rail');}}
+  for(const k in AN.FX)if(M[k])AN.FX[k](r,a,M[k],dt,s);
 };}
+{const f=OP.mul;OP.mul=(r,e)=>{let m=f(r,e);if(e.sok)m*=e.sok;if(e.lnk>r.t)m*=AN.LINK;if(r.ac&&r.s)for(const k in AN.MUL)if(r.s.M[k])m*=AN.MUL[k](r,r.ac,r.s.M[k],e);return m;};}
+AN.LINK=.6;
 if(typeof module!=='undefined'&&module.exports)module.exports=AN;
 })(typeof window!=='undefined'?window:globalThis);

@@ -12,7 +12,7 @@ for(const k of ['hopper','buckler','kindred','smuggler','snare','pacer','crusher
 const DEEP=[20,30,50,75,100,150,200,300,400,500,700,1000,1500,2000],fits=(S,d)=>d<=S.st.bestWave*.8&&d>=S.st.bestWave*.35;
 for(const d of DEEP){add('p_'+d,'deep',`Clear {0} waves past wave ${d}`,{one:`Clear 1 wave past wave ${d}`,on:S=>fits(S,d)});add('b_'+d,'boss',`Destroy {0} bosses past wave ${d}`,{one:`Destroy 1 boss past wave ${d}`,on:S=>fits(S,d)});}
 /* gebieden */
-if(OP)for(const a of ['frost','volcano'])if(OP.A[a])add('a_'+a,'area',`Clear {0} waves in ${OP.A[a].n}`,{of:'waves',on:()=>OP.open('a',a),ok:r=>!!r&&!r.trial&&OP.is(r,'a',a)});
+if(OP)for(const a of LK.AN?LK.AN.L.slice(1):['frost','volcano'])if(OP.A[a])add('a_'+a,'area',`Clear {0} waves in ${OP.A[a].n}`,{of:'waves',on:()=>OP.open('a',a),ok:r=>!!r&&!r.trial&&OP.is(r,'a',a)});
 if(G.PB)add('packWin','fight','Win {0} Pack Battles',{one:'Win 1 Pack Battle',on:()=>G.PB.open()});
 
 {const f=G.onWave;G.onWave=function(r,w){const o=f(r,w);if(!r.trial&&w>0)for(const d of DEEP)if(w>d)G.misAdd('p_'+d,1);return o;};}

@@ -19,6 +19,6 @@
   /* een vak: eerst alleen een rand die groeit, dan een zwakke vulling */
   const tile = (g, R, q, c, s) => { if (q.t < 0) return; const on = q.t >= K.tell, a = on ? Math.min(1, (q.t - K.tell) * 4, (K.tell + K.hold - q.t) * 1.2) : 0, p = HX.at(q.q, q.r), u = K.S * R * (on ? .94 : .3 + .64 * q.t / K.tell); g.beginPath(); g.rect(p.x * R - u / 2, p.y * R - u / 2, u, u); if (on) fill(g, c, .11 * a); line(g, c, 1 * s, on ? .4 * a : .3 * q.t / K.tell); };
   const map = skin => (g, R, z, o, t, s) => { const k = SKIN[skin]; HX.paint(g, R, o, skin, s); g.beginPath(); g.arc(0, 0, R, 0, TAU); line(g, k.tile, 1.2 * s, .3); for (const q of (o.hx || {}).l || []) tile(g, R, q, k.tile, s); g.globalAlpha = 1; };
-  OP.map.frost = map('ice'); OP.map.volcano = map('lava');
-  { const f = OP.sample; OP.sample = id => id === 'frost' || id === 'volcano' ? { hx: { l: [[1, -3], [2, -3], [2, -2]].map(([q, r]) => ({ q, r, t: 3 })) } } : f(id); }
+  HX.map = map; OP.map.frost = map('ice'); OP.map.volcano = map('lava');
+  { const f = OP.sample; OP.sample = id => LK.AN && LK.AN.skin && LK.AN.skin[id] && id !== 'grid' || id === 'frost' || id === 'volcano' ? { hx: { l: [[1, -3], [2, -3], [2, -2]].map(([q, r]) => ({ q, r, t: 3 })) } } : f(id); }
 })();
