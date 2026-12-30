@@ -11,29 +11,29 @@ const LK=root.LK,WT=LK.WT={},lin=(b,s)=>L=>b+s*L,pc=x=>Math.round(x*100)+'%',x1=
 
 /* wortels: een druppel wordt een stroom, een moeras, een hart */
 WT.venom={shape:'hex',edge:'root',size:[390,1480],core:[195,40],n:[
- [195,150,[0],'splash','Splash','The drop bursts open wide. Drops and bursts leave a puddle on the ground.','Puddle',L=>m1(5.4+.6*L)],
+ [195,150,[0],'splash','Splash','Drops splash wide. Drops and bursts leave a pool of venom on the ground.','Puddle',L=>m1(5.4+.6*L)],
  [58,262,[1],'spread','Long Spores','Spores fly much farther and reach the enemies behind.','Reach',L=>m1(34+8*L)],
  [332,262,[1],'contagion','Contagion','An infected enemy infects the enemies around it, those behind it first.','Reach',L=>m1(8+1.5*L)],
  [195,286,[1],'a1','Venom Rounds','The tower dips its own shots in venom.',['Venom Rounds','Chance for a normal shot to infect its target.',lin(.02,.004),45,'p','B']],
  [48,382,[2],'conf','Confluence','Puddles that touch flow together into one pool. A larger pool poisons harder.','Poison at full size',L=>'+'+20*L+'%'],
  [195,410,[2,3],'carrier','Carriers','Infected enemies leak. They leave new puddles wherever they walk.','A puddle every',L=>s1(2.9-.3*L)],
  [342,382,[3],'potency','Deep Infection','An enemy holds more layers before it bursts, so the burst hits harder.','Layers',L=>''+(5+L)],
- [62,502,[5],'geyser','Boiling Pool','Large pools boil over and spit new drops at enemies nearby.','Spits every',L=>s1(3.6-.3*L)],
- [195,534,[5,6],'roots','Roots','The tower grows a root to every pool and drinks from it.','Repair for each pool',L=>(.05*L).toFixed(2)+'% / s'],
+ [62,502,[5],'geyser','Boiling Pool','Large pools erupt: a jet burns those standing in them and throws new drops.','Spits every',L=>s1(3.6-.3*L)],
+ [195,534,[5,6],'roots','Roots','A living vein grows to every pool. The tower drinks through it, and whoever crosses it is poisoned.','Repair for each pool',L=>(.05*L).toFixed(2)+'% / s'],
  [328,502,[7],'burst','Rupture','Bursts grow wider and throw more spores. An infected enemy that dies bursts too.','Burst',L=>m1(8+L)],
- [48,622,[8],'delta','Split Spores','A spore that lands can split and fly on to another enemy.','Chance',L=>pc(.2*L)],
+ [48,622,[8],'delta','Split Spores','A spore that lands can splash and fly on to another enemy.','Chance',L=>pc(.2*L)],
  [342,622,[10],'a2','Corrosive Rounds','Ruptures taught the tower where the armor is thin.',['Damage to Infected','Normal shots deal more damage to infected enemies.',lin(1.02,.02),60,'x','D']],
- [195,668,[11,9,10],'outbreak','Outbreak','Bursts that follow each other quickly form a chain. Each one is wider and hits harder, up to 12 in a row.','For each link',L=>'+'+(4+2*L)+'%'],
+ [195,668,[11,9,10],'outbreak','Outbreak','Quick bursts form a chain that grows stronger. Every sixth link erupts in a huge wave of venom.','For each link',L=>'+'+(4+2*L)+'%'],
  [66,780,[13],'moat','Toxic Moat','The roots overflow. A ring of venom flows around the tower, slowing and infecting what comes close.','Width',L=>m1(4+.8*L)],
- [324,780,[13],'shell','Living Shell','The tower absorbs the dead. Every 25 infected kills block one hit, up to 3.','Tower health',L=>'+'+7*L+'%'],
+ [324,780,[13],'shell','Living Shell','The tower drinks the dead. Every 25 infected kills form a slime shell that blocks a hit and bursts when it breaks.','Tower health',L=>'+'+7*L+'%'],
  [54,898,[14],'bloom','Toxic Bloom','Every burst opens a bloom that bursts a second time and infects everything around it.','Bloom',L=>x1(.8+.3*L)+' damage'],
- [336,898,[15],'mutate','Mutation','An enemy that survives a burst mutates. For a while it takes more damage from tower and weapon.','Extra damage',L=>'+'+5*L+'%'],
+ [336,898,[15],'mutate','Meltdown','An enemy that survives a burst starts to melt. It leaks venom and takes more damage for a while.','Extra damage',L=>'+'+5*L+'%'],
  [195,956,[16,17],'swamp','Living Swamp','Blooms and mutations share one heart. With each beat all pools rupture and all venom swells.','A beat every',L=>s1(13-L)],
  [58,1072,[18],'under','Undertow','Every burst pulls the enemies nearby in, ready for the next burst.','Pull',L=>m1(1.5+1.2*L)],
  [332,1072,[18],'host','Host','The strongest infected enemy becomes the host. It spreads its layers and part of its poison every second.','Spread damage',L=>pc(.3+.1*L)],
  [195,1096,[18],'a3','Heartbeat Volley','The guns beat along with the swamp.',['Heartbeat Volley','Normal shots fired at infected enemies with every beat.',lin(2,.25),40,'i','B']],
  [72,1212,[19],'flood','Flood','The swamp runs over. A wave of venom rolls over the field, all the way to the back.','A flood every',L=>s1(24-2*L)],
- [318,1212,[20],'symb','Symbiosis','The tower lives on its hosts. Each infected enemy makes tower and weapon stronger, up to 25.','For each enemy',L=>'+'+(.4*L).toFixed(1)+'% damage'],
+ [318,1212,[20],'symb','Symbiosis','The tower lives on its hosts: stronger for each one, up to 25, and it lashes at enemies that come close.','For each enemy',L=>'+'+(.4*L).toFixed(1)+'% damage'],
  [195,1330,[22,23,21],'pandemic','Pandemic','The venom is everywhere. New enemies enter the field already infected.','Layers on arrival',L=>''+L]]};
 
 /* een bliksem: de stam springt van links naar rechts, de takken slaan uit */
