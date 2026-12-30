@@ -27,6 +27,7 @@ window.LKUI = window.LKUI || {};
     tree: { name: 'Skill Tree and Ascension', icon: 'tree', what: 'Ascend to start over with Ascension Points. Spend them in the Skill Tree on bonuses that make every next climb faster.',
       intro: ['Ascending resets your coins and Workshop. Your level, cards, Lab and modules stay.', 'Spend the points you get on nodes. Each node opens the ones connected to it.'] },
     daily: { name: 'Daily Contracts', icon: 'check', what: 'Three new tasks every day for gems, and a card pack for all three. You find them under Quests.' },
+    react: { name: 'Reactions', icon: 'uw', what: 'Two effects on the same enemy now react. Combine your weapon, cards and Ultimate Weapons to find them all.' },
     packb: { name: 'Pack Battles', icon: 'pack', what: 'Short boss fights with a twist. Win a card pack with every stage. You find them under Quests.',
       intro: ['Each stage is one short fight, without battle upgrades. Your normal battle waits and continues afterwards.', 'Each route has its own card rule. Stuck on one? Fight on another. Losing costs nothing.'] },
     ops: { name: 'Special Towers', icon: 'battle', what: 'Choose a special tower for your next battle, each with its own way of fighting. The first one is Monolith, more follow with your level. You find them under Loadout, above the Battle button.' },

@@ -113,12 +113,12 @@ function kill(r,e,src){
   if(s.M.xGoldBurst&&e.gold)burst(r,e,22,s.dmg*s.M.xGoldBurst,'#ffd166');
   if(s.M.xShatter&&(e.plT>0||e.chT>0||e.slT>0))burst(r,e,15,s.dmg*s.M.xShatter,'#9fe8ff');
   if(s.M.xSpark&&src!=='spark'&&G.rnd()<s.M.xSpark)spark(r,e);
-  fx('kill',e);
+  fx('kill',e,src);
 }
 /* grote stappen uit de tree (big-steps.js) */
 const avg=s=>1+s.critC*(s.critD-1);
 function burst(r,e,R,d,col){fx('burst',e,col,R);d*=avg(r.s);for(const o of r.e)if(!o.dead&&o.gh<=0&&(o.x-e.x)**2+(o.y-e.y)**2<R*R)hurt(r,o,d,'spark');}
-function spark(r,e){const d=r.s.dmg*.7*avg(r.s),pts=[e.x,e.y],hit=new Set();let c=e;for(let i=0;i<3;i++){let b=null,bd=1600;for(const o of r.e){if(o.dead||o.gh>0||hit.has(o.id))continue;const q=(o.x-c.x)**2+(o.y-c.y)**2;if(q<bd){bd=q;b=o;}}if(!b)break;hit.add(b.id);pts.push(b.x,b.y);c=b;hurt(r,b,d,'spark');}if(pts.length>2)fx('chain',pts);}
+function spark(r,e){const d=r.s.dmg*.7*avg(r.s),pts=[e.x,e.y],hit=new Set();let c=e;for(let i=0;i<3;i++){let b=null,bd=1600;for(const o of r.e){if(o.dead||o.gh>0||hit.has(o.id))continue;const q=(o.x-c.x)**2+(o.y-c.y)**2;if(q<bd){bd=q;b=o;}}if(!b)break;hit.add(b.id);pts.push(b.x,b.y);c=b;b.rx_shock=r.t+2;hurt(r,b,d,'spark');}if(pts.length>2)fx('chain',pts);}
 /* Barrier: losse muren van 40 graden op straal 18, negen is een dichte ring. Een muur heeft de helft van het leven van de toren, een klap telt na Defense.
    Hij houdt altijd minstens 2 klappen en nooit meer dan 8, zodat hij laat in het spel geen onbreekbare ring wordt. hp loopt van 2 (heel) naar 0. */
 G.BAR={R:18,HP:2,PART:.5,MIN:.25,W:TAU/18,PUSH:6,DMG:.5};
@@ -147,8 +147,8 @@ function land(r,b){
   if(r.uw.chain&&G.rnd()<G.uwVal('chain',1))chain(r,e);
   if(b.bn>0&&G.rnd()<s.bounceC){let n=null,nd=(30+s.M.bounceR)**2;for(const o of r.e){if(o.dead||o===e||o.gh>0)continue;const dx=o.x-e.x,dy=o.y-e.y,q=dx*dx+dy*dy;if(q<nd){nd=q;n=o;}}if(n)shoot(r,n,.9*Math.pow(1+s.M.xBounceUp,s.bounceN-b.bn+1),e.x,e.y,b.bn-1);}
 }
-function chain(r,e){let c=e;const n=G.uwVal('chain',2),d=r.s.dmg*G.uwVal('chain',0)*r.s.M.uwD,pts=[c.x,c.y],hit=new Set([c.id]);hurt(r,c,d,'uw');
-  for(let i=0;i<n;i++){let b=null,bd=1200;for(const o of r.e){if(o.dead||hit.has(o.id))continue;const q=(o.x-c.x)**2+(o.y-c.y)**2;if(q<bd){bd=q;b=o;}}if(!b)break;hit.add(b.id);pts.push(b.x,b.y);hurt(r,b,d,'uw');c=b;}fx('chain',pts);}
+function chain(r,e){let c=e;const n=G.uwVal('chain',2),d=r.s.dmg*G.uwVal('chain',0)*r.s.M.uwD,pts=[c.x,c.y],hit=new Set([c.id]);c.rx_shock=r.t+2;hurt(r,c,d,'uw');
+  for(let i=0;i<n;i++){let b=null,bd=1200;for(const o of r.e){if(o.dead||hit.has(o.id))continue;const q=(o.x-c.x)**2+(o.y-c.y)**2;if(q<bd){bd=q;b=o;}}if(!b)break;hit.add(b.id);pts.push(b.x,b.y);b.rx_shock=r.t+2;hurt(r,b,d,'uw');c=b;}fx('chain',pts);}
 /* elk schot gaat naar de vijand die op dat moment het dichtst bij de toren is; is die al dood als het schot aankomt, dan vliegt het door naar de dan dichtstbijzijnde */
 /* Swarmlings zijn voor de nabije verdediging (battle.js): een gewoon schot kiest ze alleen als er niets anders in bereik is */
 const tD=e=>e.k==='swarm'&&e.sk!=='lead'||e.late?e.d+1e4:e.d;

@@ -48,11 +48,11 @@
   BT.uwText = id => { const v = i => G.uwVal(id, i), t = () => S0(v(1) * (G.run && G.run.s ? G.run.s.M.uwT : 1)); return ({ chain: () => `${P0(v(1))} chance per shot`, missile: () => `${v(1)} missiles, ${X0(v(0))} damage`, wave: () => `${X0(v(0))} damage to all`, gold: () => `Kills pay ${X0(v(0))} for ${t()}`, chrono: () => `Slows ${P0(v(0))} for ${t()}`, poison: () => `${X0(v(0))} damage / s for ${t()}`, hole: () => `Pulls enemies in for ${t()}`, spot: () => `${X0(v(0))} damage in the beam`, dome: () => `Absorbs ${v(0)} hits` })[id](); };
   const BIG = e => e.T.boss ? 1 : e.sz > 3 ? .5 : 0;
   function listen(t, a, b, c, d) {
-    if (t === 'hit') { const e = a; if (e.T.boss) bar.hit(e, b, d); if (spd > 20) return;
+    if (t === 'hit') { const e = a; if (e.T.boss) bar.hit(e, b, d); if (LKUI.impact) LKUI.impact.hit(e, b, c, d); if (spd > 20) return;
       const n = nums.get(e.id); if (n) { n.v += b; n.c = Math.max(n.c, c || 0); n.m = Math.max(n.m, e.max); if (!n.go) { n.x = e.x; n.y = e.y; } } else if (nums.size < 40 && e.k !== 'swarm') nums.set(e.id, { v: b, c: c || 0, x: e.x, y: e.y, t: 0, m: e.max, b: e.T.boss });
       if (d === 'shot' && marks.length < calm.n('marks')) marks.push({ x: e.x - e.c * e.sz * .7, y: e.y - e.s * e.sz * .7, a: e.a, t: 0, c: c }); }
     else if (t === 'kill') { const e = a, big = BIG(e); calm.kill(); const few = spd > 4 ? .4 : 1;
-      shatter(e.x, e.y, e.sk ? 'sw_' + e.sk : e.k, e.sz, Math.ceil((e.k === 'swarm' ? 4 : big === 1 ? 46 : big ? 16 : 9) * few), big === 1 ? 46 : 26, big === 1 ? .1 : .9);
+      if (!(LKUI.impact && LKUI.impact.take(e, b))) shatter(e.x, e.y, e.sk ? 'sw_' + e.sk : e.k, e.sz, Math.ceil((e.k === 'swarm' ? 4 : big === 1 ? 46 : big ? 16 : 9) * few), big === 1 ? 46 : 26, big === 1 ? .1 : .9);
       if (e.k !== 'swarm' || Math.random() < .3) push(e.x, e.y, big === 1 ? 2.4 : big ? .8 : .35, (COL[e.k] || COL.basic)[0], big === 1 ? 120 : 26 + 30 * big);
       shake(big === 1 ? .85 : big ? .14 : .035); if (big === 1) { bright(); if (spd <= 2) slowT = .55; bar.kill(e); } }
     else if (t === 'fire') { fireT = 0; fireA = a.a; }
@@ -195,7 +195,7 @@ poison(g, x, Y, H, t, a) { path(g, [x - 34, Y, x, Y, x, Y + H, x - 20, Y + H]); 
     if (f.k === 'note') LKUI.hush({ i: 'battle', t: f.t, s: f.s, c: f.c, low: 1 });   
     else if (f.k === 'warn') warns.push({ a: f.a, c: f.c, l: f.l, t: 0 });
     else if (f.k === 'boom') { pop({ k: 'burst', x: f.x, y: f.y, r: f.r, c: '#ff5a3c', l: .45 }); push(f.x, f.y, 1.1, '#ff7a4c', 42); shake(.16); }
-    else if (f.k === 'arrive') { pop({ k: 'ring', x: f.x, y: f.y, r: 34, n: f.titan ? 6 : 8, c: f.c, l: .9, w: 2.6 }); push(f.x, f.y, 2.6, f.c, 110); shake(f.titan ? .8 : .55); }
+    else if (f.k === 'arrive') { if (LKUI.impact) LKUI.impact.arrive(f); pop({ k: 'ring', x: f.x, y: f.y, r: 34, n: f.titan ? 6 : 8, c: f.c, l: .9, w: 2.6 }); push(f.x, f.y, 2.6, f.c, 110); shake(f.titan ? .8 : .55); }
     else if (f.k === 'phase') { pop({ k: 'burst', x: f.x, y: f.y, r: 22, c: f.c, l: .5 }); push(f.x, f.y, 2, f.c, 90); shake(.5); }
     else if (f.k === 'splat') { shatter(f.x, f.y, 'swarm', 1.35, 5, 30, .8); shake(.03); }
     else if (f.k === 'dart') pop({ k: 'dart', x: f.x, y: f.y, l: .12 });
