@@ -7,7 +7,9 @@
   const add = (view, o, max = 40) => { const l = view.cf || (view.cf = []); if (l.length < max) l.push(Object.assign({ t: 0 }, o)); };
   /* gebeurtenissen uit het gevecht; true = afgehandeld */
   K.cardEvent = (view, t, a, b, c) => {
-    if (t === 'exec') add(view, { k: 'exec', x: a.x, y: a.y, l: .4 }, 24);
+    if (t === 'burst') add(view, { k: 'burst', x: a.x, y: a.y, c: b, R: c, l: .34 }, 20);
+    else if (t === 'beam') add(view, { k: 'beam', x: a, y: b, l: .22 }, 30);
+    else if (t === 'exec') add(view, { k: 'exec', x: a.x, y: a.y, l: .4 }, 24);
     else if (t === 'over') add(view, { k: 'over', x: a.x, y: a.y, X: b.x, Y: b.y, l: .28, s: Math.random() * 99 }, 24);
     else if (t === 'first') add(view, { k: 'first', x: a.x, y: a.y, l: .3 }, 16);
     else if (t === 'echo') { add(view, { k: 'echo', l: .8, t: -.18 }); }
@@ -55,6 +57,8 @@
       else if (f.k === 'back') { const x = f.x * z, y = f.y * z, a = Math.atan2(y, x); g.beginPath(); g.moveTo(Math.cos(a) * 6 * z, Math.sin(a) * 6 * z); g.lineTo(x, y); glow(g, '#ff5d76', 2.4 * (1 - q) + .6); g.translate(x, y); g.rotate(a + TAU / 8); const u = 5 + 9 * q; g.beginPath(); g.rect(-u, -u, u * 2, u * 2); glow(g, '#ff9aa9', 1.4); }
       else if (f.k === 'aegis') { for (let i = 0; i < 6; i++) { g.save(); g.rotate(-Math.PI / 2 + (i + .5) * TAU / 6); g.translate((13.5 + 7 * q) * z, 0); g.rotate(q * (i % 2 ? 1.6 : -1.6)); g.beginPath(); g.moveTo(0, -5 * z); g.lineTo(0, 5 * z); glow(g, '#6aa8ff', 2); g.restore(); } }
       else if (f.k === 'first') { g.translate(f.x * z, f.y * z); g.beginPath(); for (let j = 0; j < 4; j++) { const a = j * TAU / 4 + .78; g.moveTo(Math.cos(a) * 7, Math.sin(a) * 7); g.lineTo(Math.cos(a) * (10 + 9 * q), Math.sin(a) * (10 + 9 * q)); } glow(g, '#eaf6ff', 1.4); }
+      else if (f.k === 'burst') { g.translate(f.x * z, f.y * z); const u = f.R * z * Math.sqrt(q); g.strokeStyle = f.c; g.globalAlpha = 1 - q; g.lineWidth = 1.8; g.beginPath(); for (let j = 0; j < 8; j++) { const a = j * TAU / 8; g.moveTo(Math.cos(a) * u * .55, Math.sin(a) * u * .55); g.lineTo(Math.cos(a) * u, Math.sin(a) * u); } g.stroke(); }
+      else if (f.k === 'beam') { g.globalAlpha = 1 - q; g.beginPath(); g.moveTo(f.x * 6 * z, f.y * 6 * z); g.lineTo(f.x * R, f.y * R); glow(g, '#ff9a9a', 3.2 * (1 - q) + .8); }
       else if (f.k === 'echo') { arc(g, R * 1.1 * Math.sqrt(q), 0, TAU, '#cbb9ff', 2.6 * (1 - q) + .6); }
       else if (f.k === 'purge') { const u = Math.max(view.w, view.h) * .62 * (1 - Math.pow(1 - q, 2.4)); const c = g.createRadialGradient(0, 0, u * .55, 0, 0, u); c.addColorStop(0, 'rgba(255,255,255,0)'); c.addColorStop(1, 'rgba(255,236,214,.17)'); g.fillStyle = c; g.beginPath(); g.arc(0, 0, u, 0, TAU); g.fill(); g.beginPath(); g.arc(0, 0, u, 0, TAU); glow(g, '#fff4e4', 4 * (1 - q) + 1); }
       g.restore(); }

@@ -28,7 +28,7 @@ window.LKUI = window.LKUI || {};
       intro: ['Ascending resets your coins and Workshop. Your level, cards, Lab and modules stay.', 'Spend the points you get on nodes. Each node opens the ones connected to it.'] },
     daily: { name: 'Daily Contracts', icon: 'check', what: 'Three new tasks every day for gems, and a card pack for all three. You find them under Quests.' },
     packb: { name: 'Pack Battles', icon: 'pack', what: 'Short boss fights with a twist. Win a card pack with every stage. You find them under Quests.',
-      intro: ['Each stage is one short fight, without battle upgrades. Your normal battle waits and continues afterwards.', 'You win each pack once. If you lose, you can try again for free.'] },
+      intro: ['Each stage is one short fight, without battle upgrades. Your normal battle waits and continues afterwards.', 'Each route has its own card rule. Stuck on one? Fight on another. Losing costs nothing.'] },
     ops: { name: 'Special Towers', icon: 'battle', what: 'Choose a special tower for your next battle, each with its own way of fighting. The first one is Monolith, more follow with your level. You find them under Loadout, above the Battle button.' },
     fieldperks: { name: 'Field Perks', icon: 'uw', what: 'Every perk choice in battle now has one extra option, with a green edge. It changes something on the battlefield.' },
     marks: { name: 'Marks', icon: 'trophy', what: 'Go deep in an area or with a special tower to earn marks. Each one makes your tower permanently stronger.' },

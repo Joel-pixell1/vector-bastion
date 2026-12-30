@@ -246,4 +246,6 @@ h1, h2, h3, p { margin: 0; } [hidden] { display: none !important; }
 .tabs .shut, .tabs .shut:hover { color: #6a7286; }
 .autosw { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border: 1px solid var(--line, #2a3040); border-radius: var(--r); font: 600 15px/1 var(--cond); color: var(--mute); white-space: nowrap; }
 .autosw .ic { width: 16px; height: 16px; } .autosw[aria-pressed=true] { border-color: var(--lamp); color: var(--ink); } .autosw[aria-pressed=true] b { color: var(--lamp); } .autosw small { font-size: 13px; color: var(--mute); }
-.scroll > .autosw { display: flex; width: max-content; margin: 0 0 10px; }
+.wsauto { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; } .wsauto small { flex: 1 1 100%; color: var(--mute); font-size: 13px; }
+.prios { display: grid; gap: 6px; } .prios button { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; text-align: left; border: 1px solid var(--line, #2a3040); border-radius: var(--r); font: 600 15px/1.2 var(--cond); }
+.prios b { color: var(--mute); } .prios [data-p="2"] { border-color: var(--lamp); } .prios [data-p="2"] b { color: var(--lamp); } .prios [data-p="0"] { opacity: .5; }

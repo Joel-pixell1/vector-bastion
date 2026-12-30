@@ -110,8 +110,15 @@ function kill(r,e,src){
       if(q)fx('drop',e,'gems',q);if(n)fx('drop',e,'stones',n);}}
   if(e.k==='split')for(let i=0;i<3;i++)spawn(r,'mini',e.a+(i-1)*.12,e.d+(i%2)*3);
   if(s.mineC&&!e.ex&&G.rnd()<s.mineC&&r.mines.length<30)r.mines.push({x:e.x,y:e.y,t:20});
+  if(s.M.xGoldBurst&&e.gold)burst(r,e,22,s.dmg*s.M.xGoldBurst,'#ffd166');
+  if(s.M.xShatter&&(e.plT>0||e.chT>0||e.slT>0))burst(r,e,15,s.dmg*s.M.xShatter,'#9fe8ff');
+  if(s.M.xSpark&&src!=='spark'&&G.rnd()<s.M.xSpark)spark(r,e);
   fx('kill',e);
 }
+/* grote stappen uit de tree (big-steps.js) */
+const avg=s=>1+s.critC*(s.critD-1);
+function burst(r,e,R,d,col){fx('burst',e,col,R);d*=avg(r.s);for(const o of r.e)if(!o.dead&&o.gh<=0&&(o.x-e.x)**2+(o.y-e.y)**2<R*R)hurt(r,o,d,'spark');}
+function spark(r,e){const d=r.s.dmg*.7*avg(r.s),pts=[e.x,e.y],hit=new Set();let c=e;for(let i=0;i<3;i++){let b=null,bd=1600;for(const o of r.e){if(o.dead||o.gh>0||hit.has(o.id))continue;const q=(o.x-c.x)**2+(o.y-c.y)**2;if(q<bd){bd=q;b=o;}}if(!b)break;hit.add(b.id);pts.push(b.x,b.y);c=b;hurt(r,b,d,'spark');}if(pts.length>2)fx('chain',pts);}
 /* Barrier: losse muren van 40 graden op straal 18, negen is een dichte ring. Een muur heeft de helft van het leven van de toren, een klap telt na Defense.
    Hij houdt altijd minstens 2 klappen en nooit meer dan 8, zodat hij laat in het spel geen onbreekbare ring wordt. hp loopt van 2 (heel) naar 0. */
 G.BAR={R:18,HP:2,PART:.5,MIN:.25,W:TAU/18,PUSH:6,DMG:.5};
@@ -128,8 +135,8 @@ G.haloR=r=>Math.max(24,r.s.range*.63);
 G.sentry=r=>{const a=r.t*.5;return {x:Math.cos(a)*13,y:Math.sin(a)*13};};
 function shotDmg(r,e,mul){const s=r.s,M=s.M;let d=s.dmg*mul*(1+s.dpm*e.d)*(1+M.xRamp*r.ramp),c=0;if(G.rnd()<s.critC+(r.rapid>0?M.xRapCrit:0)){d*=s.critD;c=1;if(G.rnd()<s.superC){d*=s.superD;c=2;}}else if(M.xAbsCrit)d*=.5;return [d,c];}
 function shoot(r,e,mul,x,y,bn,skip,sp){
-  const q=shotDmg(r,e,mul);e.inc+=q[0];
-  r.b.push({x:x||0,y:y||0,e,d:q[0],c:q[1],bn,skip:skip||null,sp:sp||0,a:0});
+  const q=shotDmg(r,e,mul),lk=r.s.M.xLucky&&G.rnd()<r.s.M.xLucky;if(lk)q[0]*=10;e.inc+=q[0];
+  r.b.push({x:x||0,y:y||0,e,d:q[0],c:q[1],bn,skip:skip||null,sp:sp||0,a:0});if(lk)r.b[r.b.length-1].big=1;
 }
 function land(r,b){
   const s=r.s,e=b.e;e.inc-=b.d;if(e.dead)return;
@@ -155,6 +162,7 @@ G.fire=function(r){
   if(f){shoot(r,f,mu,0,0,s.bounceN);used.push(f);n--;}
   while(n-->0){let b=null,bd=1e9;for(let i=0;i<E.length;i++){const e=E[i];if(e.dead||e.gh>0||e.d>s.range||used.includes(e))continue;const d=tD(e);if(d<bd){bd=d;b=e;}}if(!b)break;first=first||b;used.push(b);shoot(r,b,mu,0,0,s.bounceN);}
   if(!first)return false;r.shots++;r.rampT=3;if(mu>1)for(let i=r.b.length-used.length;i<r.b.length;i++)r.b[i].big=1;
+  if(s.M.xPierce&&r.shots%10===0){const c=first.c,q=first.s,d=s.dmg*avg(s)*s.M.xPierce;fx('beam',c,q);for(const e of E.slice())if(!e.dead&&e.gh<=0&&e!==first&&e.d<=s.range&&e.x*c+e.y*q>0&&Math.abs(e.x*q-e.y*c)<6)hurt(r,e,d,'rail');}
   /* Twin Cannon: twee lopen naast elkaar, elk met een eigen schot */
   if(s.M.xTwin){const k=r.b.length-used.length;used.forEach((e,i)=>{const x=-e.s*1.5,y=e.c*1.5;r.b[k+i].x-=x;r.b[k+i].y-=y;shoot(r,e,mu*s.M.xTwin,x,y,0,null,1);r.b[r.b.length-1].tw=1;});}
   if(r.rapid<=0&&G.rnd()<s.rapidC)r.rapid=s.rapidT;fx('fire',first);return true;
@@ -164,6 +172,7 @@ function damage(r,e,raw,cap){
   const s=r.s;r.sinceHit=0;if(r.inv>0)return;if(r.block>0){r.block--;fx('block');return;}   /* schilden van Tesla Coil en Mortar */
   if(s.M.xAnger){r.anger=Math.min(30,r.anger+1);r.angT=5;}
   if(s.M.xReturn)fireBack(r,e);
+  if(s.M.xRing&&!(r.ringT>r.t)){r.ringT=r.t+10;fx('nova',45,'#5cb8ff');const d=s.dmg*avg(s)*s.M.xRing;for(const o of r.e.slice())if(!o.dead&&o.gh<=0&&o.d<45){if(!o.T.heavy&&!o.T.boss&&!o.T.stop)o.d+=4;hurt(r,o,d,'spark');}}
   if(e&&s.thorn&&!e.dead)hurt(r,e,e.max*s.thorn*(r.wallHp>0?1+s.M.xWallThorn:1)*(e.T.boss?.05:1),'thorn');
   if(r.dome>0){r.dome--;fx('dome');if(r.dome<=0){const d=s.dmg*G.uwVal('dome',1)*s.M.uwD;for(const o of r.e.slice())if(!o.dead&&o.d<55)hurt(r,o,d,'uw');fx('nova',55,'#5ce1c6');}return;}
   let d=soak(s,raw);if(cap)d=Math.min(d,s.hp*cap);   /* aanvallen die je niet kunt voorkomen (battle.js) kosten nooit meer dan een vast deel */
@@ -227,10 +236,11 @@ function step(r,dt){
   r.orbA=(r.orbA+dt*1.6*s.M.orbSpd)%TAU;const no=s.orbs,oR=30;
   /* schokgolf */
   if(s.shock){r.shockT-=dt;if(r.shockT<=0&&E.some(e=>e.d<40)){r.shockT=s.shockF;fx('nova',42,'#7cc4ff');for(const e of E.slice())if(!e.dead&&e.d<42){if(!e.T.heavy&&e.age<60){e.d+=s.shockS*e.kr*(e.T.boss?.3:1);e.kr*=.75;if(s.M.xShockSlow)e.slT=3;}if(s.M.xShockD)hurt(r,e,s.dmg*(1+s.critC*(s.critD-1))*s.M.xShockD,'shock');}}}
+  if(s.M.xPulse){r.plsT=(r.plsT===undefined?6:r.plsT)-dt;if(r.plsT<=0&&E.length){r.plsT=12;fx('nova',118,'#6fe7ff');for(const e of E)if(!e.dead&&!e.T.heavy)e.plT=3;}}
   if(r.bar)turnBar(r,dt);
   /* vijanden */
   for(let i=0;i<E.length;i++){const e=E[i];if(e.dead)continue;e.age+=dt;if(e.hit>0)e.hit-=dt;
-    let v=e.sp;const heavy=e.T.heavy;if(e.snT>0){e.snT-=dt;v=0;e.cd=Math.max(e.cd,.2);}if(e.chT>0){e.chT-=dt;v*=1-s.M.xChill*(e.T.boss?.5:1);}if(s.M.xNet&&e.T.boss){if(!e.net&&e.d<=s.range){e.net=1;e.netT=s.M.xNet;}if(e.netT>0){e.netT-=dt;v=0;e.hold=r.t+.2;}}if(e.slT>0){e.slT-=dt;v*=1-s.M.xShockSlow;}if(s.M.xThornAura&&e.d<s.range*.5&&e.gh<=0){hurt(r,e,e.max*s.thorn*s.M.xThornAura*(e.T.boss?.1:1)*dt,'dot');if(e.dead)continue;}if(slow&&!heavy&&e.d<s.range+10)v*=1-slow*(e.T.boss?.5:1);
+    let v=e.sp;const heavy=e.T.heavy;if(e.snT>0){e.snT-=dt;v=0;e.cd=Math.max(e.cd,.2);}if(e.chT>0){e.chT-=dt;v*=1-s.M.xChill*(e.T.boss?.5:1);}if(s.M.xNet&&e.T.boss){if(!e.net&&e.d<=s.range){e.net=1;e.netT=s.M.xNet;}if(e.netT>0){e.netT-=dt;v=0;e.hold=r.t+.2;}}if(e.slT>0){e.slT-=dt;v*=1-s.M.xShockSlow;}if(e.plT>0){e.plT-=dt;v*=1-s.M.xPulse*(e.T.boss?.5:1);}if(s.M.xThornAura&&e.d<s.range*.5&&e.gh<=0){hurt(r,e,e.max*s.thorn*s.M.xThornAura*(e.T.boss?.1:1)*dt,'dot');if(e.dead)continue;}if(slow&&!heavy&&e.d<s.range+10)v*=1-slow*(e.T.boss?.5:1);
     if(e.k==='ghost'){const p=e.age%6;e.gh=p>4.4?1:0;}
     if(e.k==='eater'){const g=1+.02*dt;e.max*=g;e.hp*=g;e.atk*=g;if(e.sz<5.5)e.sz+=.04*dt;}
     if(e.k==='heal'){e.cd-=dt;if(e.cd<=0){e.cd=2;let any=false;for(const o of E)if(!o.dead&&o!==e&&!o.T.boss&&o.hp<o.max&&(o.x-e.x)**2+(o.y-e.y)**2<324){o.hp=Math.min(o.max,o.hp+o.max*.08);any=true;}if(any)fx('heal',e);}}
@@ -267,6 +277,7 @@ G.endRun=function(win,silent){
   /* verloren van een Titan: hij houdt een deel van je schade, zodat elke poging telt */
   {const q=G.run,e=q&&!q.trial&&!q.over&&!win&&!silent&&q.hp<=0&&q.e.find(o=>o.tk&&!o.dead);if(e){const S=G.S,o=(S.scar=S.scar||{})[e.tk]||0;S.scar[e.tk]=Math.min(D.SCARX,o+D.SCAR0+D.SCAR*Math.max(0,Math.min(1,1-e.hp/e.max)));q.scar=S.scar[e.tk];}}
   const r=G.run;if(!r||r.over)return;r.over=true;const S=G.S;
+  if(!silent&&!win&&!r.trial&&r.hp<=0)S.auto.died=[...(S.auto.died||[]),r.e.some(o=>(o.boss||o.tk)&&!o.dead)?'a':'d'].slice(-4);
   if(!r.trial&&r.s.M.xCash)coin(r,Math.min(r.cash*r.s.M.xCash,r.coins*.1));
   if(!r.trial&&r.real>20){const c=r.coins/(r.real/60);S.rate.cpm=S.rate.cpm?Math.max(c,S.rate.cpm*.9+c*.1):c;if(S.cyc.coins<=r.coins*1.01)S.rate.cpm=c;/* avg en xpa: het echte gemiddelde van de laatste gevechten, voor de tijd dat je weg bent */const nw=S.cyc.coins<=r.coins*1.01||!S.rate.avg,k=nw?1:Math.max(.15,Math.min(.5,r.real/1800)),xx=(r.xpB||0)/(r.real/60);S.rate.avg=(S.rate.avg||0)*(1-k)+c*k;S.rate.xpa=S.rate.xpa?S.rate.xpa*(1-k)+xx*k:xx;S.rate.last=c;const x=(r.xpB||0)/(r.real/60);S.rate.xpm=S.rate.xpm?Math.max(x,S.rate.xpm*.9+x*.1):x;}
   if(!r.trial&&r.coins-(r.cq||0)>=1)G.misAdd('coins',Math.floor(r.coins-(r.cq||0)));G.misAdd('runs',1);

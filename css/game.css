@@ -118,7 +118,7 @@ body:has(.screen.battle) .bar button { min-height: 50px; grid-auto-flow: column;
 /* Pack Battles */
 .pkinfo { display: flex; align-items: center; gap: 22px; min-height: 62px; } .pkinfo > div { flex: 1; min-width: 0; } .pkinfo b { font: 600 20px/1.2 var(--cond); } .pkinfo p { margin: 2px 0 0; color: var(--mute); }
 .pkinfo .gain, .pkb .gain, .quest.next .gain { display: flex; align-items: center; gap: 7px; font: 600 17px/1 var(--cond); white-space: nowrap; } .pkinfo .gain .ic { width: 20px; height: 20px; color: var(--gems); }
-.quest.pkb, .quest.next { grid-template-columns: minmax(0, 1fr) 128px 128px; } .quest.pkb { min-height: 104px; } .quest.pkb .q { font-size: 24px; } .quest.next { opacity: .62; }
+.quest.pkb, .quest.next { grid-template-columns: minmax(0, 1fr) 128px 128px; } .quest.pkb { min-height: 104px; } .quest.pkb .q { font-size: 24px; } .quest.next { opacity: .62; } .quest.pkr.next { min-height: 62px; } .quest.pkr .rule { margin-top: 2px; } .quest.pkr .kind { font-weight: 650; } .quest.pkb .q { font-size: 20px; } .quest.pkb { min-height: 0; } .quest.pkb .note, .quest.pkb .rule { margin: 3px 0 0; }
 .shop .btn small { margin-left: 8px; color: var(--mute); }
 
 /* Daily Contracts */

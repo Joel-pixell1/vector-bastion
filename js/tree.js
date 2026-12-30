@@ -7,14 +7,14 @@
    LKUI.treeFromData(D.TREES.nova, levels) builds both from data.js. */
 window.LKUI = window.LKUI || {};
 (() => {
-  const TAU = Math.PI * 2, SIZE = { core: 46, small: 19, major: 27, keystone: 37 };
+  const TAU = Math.PI * 2, SIZE = { core: 46, small: 19, major: 27, keystone: 37, step: 34 };
   /* Turns one tree from D.TREES into nodes and branches for TreeView. levels = { nodeId: level } */
   LKUI.treeFromData = (tree, levels = {}, spread = 1.15) => {
     const soft = h => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * .82 + [22, 26, 34][(i - 1) / 2]).toString(16).padStart(2, '0')).join('');   // calmer than the raw data colour
     const iconOf = e => window.LK?.D?.EFF[e]?.as || e;             // rules borrow the icon of the stat they belong to
     const branches = {}, S = tree.specs; S.forEach((b, i) => branches[b.id] = { name: b.n, color: soft(b.col), angle: -90 + i * 360 / S.length });
     const nodes = [{ id: 'kern', x: 0, y: 0, kind: 'core', name: 'Core', icon: 'battle', links: [], level: 1, max: 1 }];
-    for (const n of tree.nodes) nodes.push({ id: n.id, x: n.x * spread, y: n.y * spread, branch: S[n.b].id, kind: n.k ? 'keystone' : n.big || n.max > 1e6 || (!n.extra && n.dep % 3 === 1) ? 'major' : 'small', icon: LKUI.iconFor(iconOf(Object.keys(n.eff)[0])), own: n.bridge ? soft(n.col) : '', name: n.n, links: n.nolink ? [] : n.par.length ? n.par : ['kern'], level: levels[n.id] || 0, max: n.max, src: n });
+    for (const n of tree.nodes) nodes.push({ id: n.id, x: n.x * spread, y: n.y * spread, branch: S[n.b].id, kind: n.step ? 'step' : n.k ? 'keystone' : n.big || n.max > 1e6 || (!n.extra && n.dep % 3 === 1) ? 'major' : 'small', icon: LKUI.iconFor(iconOf(Object.keys(n.eff)[0])), own: n.bridge ? soft(n.col) : '', name: n.n, links: n.nolink ? [] : n.par.length ? n.par : ['kern'], level: levels[n.id] || 0, max: n.max, src: n });
     return { nodes, branches };
   };
   class TreeView {
@@ -67,6 +67,7 @@ window.LKUI = window.LKUI || {};
       const g = this.g; g.beginPath();
       if (n.kind === 'keystone') for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + TAU / 16; g[i ? 'lineTo' : 'moveTo'](n.x + Math.cos(a) * r, n.y + Math.sin(a) * r); }
       else if (n.kind === 'major') { const k = r * 1.12; g.moveTo(n.x, n.y - k); g.lineTo(n.x + k, n.y); g.lineTo(n.x, n.y + k); g.lineTo(n.x - k, n.y); }
+      else if (n.kind === 'step') g.arc(n.x, n.y, r, 0, TAU);
       else if (n.kind === 'core') for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + TAU / 12; g[i ? 'lineTo' : 'moveTo'](n.x + Math.cos(a) * r, n.y + Math.sin(a) * r); }
       else { const k = r * .94; g.roundRect(n.x - k, n.y - k, k * 2, k * 2, r * .16); }
       g.closePath();
@@ -108,11 +109,12 @@ window.LKUI = window.LKUI || {};
         g.globalAlpha = this.hits && !this.hits.has(n.id) ? .18 : 1;
         if (n.kind === 'core') { g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(this.halo(c), n.x - 150, n.y - 150, 300, 300); g.restore(); if (LKUI.drawTower) LKUI.drawTower(g, n.x, n.y, r * 1.15, T * .6); continue; }
         if (shut) {                                                       // not reachable yet: only a small outline, so the shape of the tree stays readable
-          const q = n.kind === 'keystone' ? r * .62 : n.kind === 'major' ? r * .5 : r * .36; this.shape(n, q); g.fillStyle = '#06070b'; g.fill(); g.lineWidth = 1.3 * k; g.strokeStyle = c + '9a'; g.stroke(); continue;
+          const q = n.kind === 'keystone' || n.kind === 'step' ? r * .62 : n.kind === 'major' ? r * .5 : r * .36; this.shape(n, q); g.fillStyle = '#06070b'; g.fill(); g.lineWidth = 1.3 * k; g.strokeStyle = c + '9a'; g.stroke(); continue;
         }
         if (own || buy || mark) { const q = r * (own ? 2.7 : 2.2) * (buy ? 1 + .1 * Math.sin(T * 2.4 + n.x) : 1), A = g.globalAlpha; g.globalCompositeOperation = 'lighter'; g.globalAlpha = A * (own ? .75 : .6); g.drawImage(this.halo(c), n.x - q, n.y - q, q * 2, q * 2); g.globalAlpha = A; g.globalCompositeOperation = 'source-over'; }
         this.shape(n, r); g.fillStyle = '#090b11'; g.fill(); if (own) { g.fillStyle = c + '40'; g.fill(); }
         g.lineWidth = (own ? 2.2 : 1.5) * k; g.strokeStyle = own || buy ? c : c + '90'; g.stroke();
+        if (n.kind === 'step' && !own) { this.shape(n, r * 1.24); g.lineWidth = 1.4 * k; g.strokeStyle = c + (buy ? 'cc' : '80'); g.stroke(); }
         if (own && n.kind !== 'small') { this.shape(n, r * 1.24); g.lineWidth = 1 * k; g.strokeStyle = c + '66'; g.stroke(); }
         if (mark) { this.shape(n, r * 1.24 + 5); g.lineWidth = 1.6 * k; g.strokeStyle = '#f0f4fa'; g.stroke(); }
         if (z > .42) LKUI.drawIcon(g, n.icon, n.x, n.y, r * (n.kind === 'major' ? 1 : 1.12), own ? '#fff' : buy ? '#dfe6f0' : '#8d95a8', '');

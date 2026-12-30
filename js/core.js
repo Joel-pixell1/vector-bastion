@@ -32,10 +32,10 @@ G.fresh=()=>({v:D.VERSION,t0:G.now(),last:G.now(),play:0,
   uw:{},uwOffer:null,uwOff:{},
   mods:[],modEq:{gun:null,armor:null,gen:null,core:null},modId:1,recyc:-1,
   trials:{},trialOn:null,pb:0,day:null,ach:{},seen:{},tut:0,
-  q:null,packs:0,lv:1,xp:0,lvp:[],gift:1,
+  q:null,pbr:{s:{},p:{},day:0,dw:0},packs:0,lv:1,xp:0,lvp:[],gift:1,
   st:{kills:0,bosses:0,waves:0,bestWave:0,coins:0,runs:0,novas:0,sings:0,eters:0,labs:0,comets:0,trials:0,runUps:0,perksGot:0,packs:0,merged:0,won:0},
   rate:{cpm:0,gpm:0,xpm:0},run:null,
-  auto:{run:false,ws:false,perk:false,lab:false,restart:false,nova:false,sing:false,novaX:2,singX:2,cat:{a:1,d:1,u:1}},
+  auto:{run:false,ws:false,perk:false,lab:false,restart:false,nova:false,sing:false,novaX:2,singX:2,cat:{a:1,d:1,u:1},prio:{},died:[]},
   permW:{},
   set:{speed:1,snd:.35,mus:0,fx:2,sci:false,num:true,buy:1,shake:true}});
 G.S=null;
@@ -74,7 +74,7 @@ G.mods=function(run){
   let ms=0;for(const k in S.mile)ms+=S.mile[k];applyEff(M,{coins:.01,dmg:.01,hp:.01},ms);
   if(run)for(const id in run.perks)0; /* zegens volgen hieronder, na zegenkracht */
   if(!T||T.rule!=='nocard'){
-    for(const id of S.eq){const c=D.CARD[id];if(c&&G.cardLv(id))applyEff(M,G.cardEff(c,G.cardLv(id)),1,c.e.orbs||c.e.revive?1:M.cardP);}
+    for(const id of S.eq){const c=D.CARD[id];if(c&&G.cardLv(id))applyEff(M,G.cardEff(c,G.cardLv(id)),1,c.e.orbs||c.e.revive?1:M.cardP*(G.PB?G.PB.cardW(tr,c):1));}
     for(const t in S.modEq){const m=S.modEq[t]&&S.mods.find(x=>x.id===S.modEq[t]);if(!m)continue;
       M[D.MT[t].eff]*=1+G.modMain(m)*M.modP;
       const u=D.MNAMES[t][m.u];if(m.r>=2)for(const k in u[1])applyEff(M,{[k]:u[1][k]},1,k==='multiN'?1:(.6+.4*(m.r-1))*M.modP);
@@ -89,7 +89,7 @@ G.mods=function(run){
   return M;
 };
 /* Regels uit de bomen: eerst plafonds, dan koppelingen op waarden van voor alle koppelingen */
-G.branchLv=function(tk){const t=D.TREES[tk],o=G.S.tree[tk],n=t.specs.map(()=>0);for(const id in o){const q=t.by[id];if(q&&!q.bridge)n[q.b]+=q.max>=INF?Math.min(10,o[id]):o[id];}return n;};
+G.branchLv=function(tk){const t=D.TREES[tk],o=G.S.tree[tk],n=t.specs.map(()=>0);for(const id in o){const q=t.by[id];if(q&&!q.bridge)n[q.b]+=q.max>=INF?Math.min(10,o[id]):o[id]*(q.w||1);}return n;};
 G.treeRules=function(M){
   for(const k in D.EFF)if(D.EFF[k].cap&&M[k]>D.EFF[k].cap)M[k]=D.EFF[k].cap;
   const l=x=>Math.max(0,Math.log10(Math.max(1,x))),hp=M.hp,dmg=M.dmg,coins=M.coins,regen=M.regen,p=(v,n)=>Math.pow(1+v,n);
@@ -164,18 +164,26 @@ G.unlockUp=function(cat){const u=G.nextUnlock(cat);if(!u||G.S.coins<u.un)return 
 /* Auto Workshop en Auto Lab delen dezelfde coins. Zonder sparen kocht de Workshop alles weg: nieuwe upgrades en onderzoek kwamen nooit.
    Daarom spaart hij voor het goedkoopste doel dat binnen een uur inkomen ligt, en koopt intussen alleen wat hooguit 5% daarvan kost. */
 G.nextLab=function(max){const S=G.S;let b=null,bt=Infinity;for(const l of D.LABS){if((S.labs[l.id]||0)>=l.max||l.id===G.labNo||!G.labOpen(l)||S.labQ.some(q=>q&&q.id===l.id)||G.labCost(l.id)>max)continue;const t=G.labTime(l.id);if(t<bt){bt=t;b=l;}}return b;};
-G.saving=function(){
+G.saving=function(){const g=G.goal();return g?g.c:Infinity;};
+G.goal=function(){
   const S=G.S,reach=S.coins+((S.rate.avg===undefined?S.rate.cpm:S.rate.avg)||0)*60||Infinity,goals=[];
-  for(const c in S.auto.cat){const u=S.auto.cat[c]&&G.nextUnlock(c);if(u)goals.push(u.un);}
-  if(G.M.aLab&&S.auto.lab&&S.labQ.some((q,i)=>i<S.labSlots&&!q)){const l=G.nextLab(Infinity);if(l)goals.push(G.labCost(l.id));}
-  return Math.min(Infinity,...goals.filter(g=>g<=reach));
+  for(const c in S.auto.cat){const u=S.auto.cat[c]&&G.nextUnlock(c);if(u)goals.push({c:u.un,n:u.n+' unlock'});}
+  if(G.M.aLab&&S.auto.lab&&S.labQ.some((q,i)=>i<S.labSlots&&!q)){const l=G.nextLab(Infinity);if(l)goals.push({c:G.labCost(l.id),n:l.n+' research'});}
+  return goals.filter(g=>g.c<=reach).sort((a,b)=>a.c-b.c)[0]||null;
+};
+/* Wat de Workshop nu het liefst koopt: prijs maal gewicht, lager voor High, en lager voor aanval of verdediging als het de laatste
+   gevechten daaraan ontbrak (baas in leven bij het einde = aanval, anders verdediging). Off wordt nooit gekocht. */
+G.wsPick=function(cap){
+  const S=G.S,P=S.auto.prio,died=S.auto.died||[],need={};for(const c of died)need[c]=(need[c]||1)+.2;
+  let b=null,bs=Infinity;for(const u of D.UPS){const v=P[u.id];if(v===0||!S.auto.cat[u.cat]||!G.unlocked(u.id)||(S.ws[u.id]||0)>=u.max)continue;const p=G.wsCost(u.id);if(p>(v===2?cap*5:cap))continue;const s=p*u.w/(need[u.cat]||1)/(v===2?6:1);if(s<bs){bs=s;b=u;}}
+  return b;
 };
 G.autoWs=function(limit){
   const S=G.S;let n=0;
   for(const c of ['a','d','u'])while(S.auto.cat[c]){const u=G.nextUnlock(c);if(!u||S.coins<u.un||!G.unlockUp(c))break;}
   const cap=G.saving()*.05;
   for(let i=0;i<(limit||40);i++){
-    let b=null,bc=Infinity;for(const u of D.UPS){if(!S.auto.cat[u.cat]||!G.unlocked(u.id)||(S.ws[u.id]||0)>=u.max)continue;const p=G.wsCost(u.id),c=p*u.w;if(c<bc&&p<=cap){bc=c;b=u;}}
+    const b=G.wsPick(cap);
     if(!b)break; let k=1;while(k<50&&G.wsCost(b.id,k*2)<Math.min(S.coins*.05,cap)&&(S.ws[b.id]||0)+k*2<=b.max)k*=2;
     if(!G.buyWs(b.id,k))break;n++;
   }
