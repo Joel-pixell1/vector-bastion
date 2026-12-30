@@ -90,7 +90,7 @@ S['drone+mortar']=(r,w,u,dt,f)=>{f.mk=f.mk||[];if(tick(f,'t',u.R*.6,dt)){const s
 
 /* ---------- TESLA COIL ---------- */
 S['inferno+tesla']=(r,w,u,dt,f)=>{if(!tick(f,'k',.4,dt))return;const l=r.e.filter(e=>open(e)&&e.brn>0).sort((a,b)=>a.a-b.a).slice(0,30);if(!l.length)return;const p=[],J=(u.J*1.7)**2;
-  for(let i=0;i<l.length;i++){const e=l[i];let b=null,bn=J;for(let j=1;j<=4&&j<l.length;j++){const o=l[(i+j)%l.length],d=(o.x-e.x)**2+(o.y-e.y)**2;if(d<bn){bn=d;b=o;}}if(b)p.push(e.x,e.y,b.x,b.y);if(u.static)slow(r,e,1);Z(r,e,.3);}
+  for(let i=0;i<l.length;i++){const e=l[i];let b=null,bn=J;for(let j=1;j<=4&&j<l.length;j++){const o=l[(i+j)%l.length],d=(o.x-e.x)**2+(o.y-e.y)**2;if(d<bn){bn=d;b=o;}}if(b)p.push(e.x,e.y,b.x,b.y);if(u.static)slow(r,e,1);Z(r,e,1.2);}
   const n=l[Math.floor(G.rnd()*l.length)];p.push(0,0,n.x,n.y);seg('arc',p,.3,3);};
 S['prism+tesla']=(r,w,u,dt)=>{for(const b of w.b){b.c=(b.c||0)+dt*(1+b.h)/1.6;if(b.c<1||!open(b.e))continue;b.c=0;const seen=new Set([b.e.id]),p=[],q=[b.e];let left=u.N+2;Z(r,b.e,1);while(q.length&&left>0){const c=q.shift();for(const n of around(r,c.x,c.y,u.J,Math.min(2,left),o=>seen.has(o.id))){seen.add(n.id);left--;p.push(c.x,c.y,n.x,n.y);q.push(n);if(u.static)slow(r,n,2);Z(r,n,1);}}fx({k:'ring',x:b.e.x,y:b.e.y,r:14,l:.4,c:'#d58cff',cap:8});if(p.length)seg('tesla',p,.34,6);}};
 E['cryo+tesla']=(r,w,u,x,y,R,f)=>{f.pd=f.pd||[];const o=f.pd.find(q=>(q.x-x)**2+(q.y-y)**2<100);if(o){o.t=8;return;}if(f.pd.length>=6)f.pd.shift();f.pd.push({x,y,r:7,t:8,l:8});};
