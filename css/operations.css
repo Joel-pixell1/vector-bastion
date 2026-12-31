@@ -58,3 +58,5 @@
 .cry ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; color: var(--mute); font-size: 14px; } .cry li b { font-size: 14px; } .cry li.on, .cry li.on b { color: var(--c); }
 @media (max-width: 760px) { .cry { padding: 0 8px; } .crk { grid-template-columns: 1fr; } .crs b { font-size: 12px; } }
 .art .artw { color: var(--k); }
+.ttree .wgrow { margin: 6px auto 0; } .ttree .wthd { margin: 10px 0 0; display: flex; align-items: center; gap: 10px; } .ttree .wthd .line { flex: 1; } .ttree .ft { position: sticky; bottom: 40px; z-index: 1; background: var(--panel); padding: 10px 0; box-shadow: 0 -1px 0 var(--line); min-height: 96px; } .ttree .acts { position: sticky; bottom: -24px; z-index: 1; background: var(--panel); padding: 8px 0 24px; margin-bottom: -24px; }
+.opf.ttb { grid-template-columns: 1fr; } .opf.ttb button { box-shadow: inset 2px 0 0 var(--c); } .opf.ttb b { color: var(--c); } .opf.ttb em { font-style: normal; color: var(--ink); }

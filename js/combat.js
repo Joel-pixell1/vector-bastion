@@ -82,6 +82,7 @@ function hurt(r,e,dmg,src,crit){
   if(e.sh>0){e.sh--;dmg*=.15;}
   if(r.uw.spot&&inSpot(r,e))dmg*=G.uwVal('spot',0);
   if(s.steal&&r.hp<s.hp)r.hp=Math.min(s.hp,r.hp+Math.min(dmg,e.hp)*s.steal*(s.hp/(s.hp+e.max*s.steal*4)));
+  if(e.nm)dmg=G.nmHurt(e,dmg,src);
   r.dd=(r.dd||0)+Math.min(dmg,e.hp);   /* echt toegebrachte schade, voor events.js */
   e.hp-=dmg;e.hit=.12;
   if(G.fx&&src!=='dot'&&src!=='tox')fx('hit',e,dmg,crit,src);

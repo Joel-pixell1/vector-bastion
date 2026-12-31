@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 110, t: 'Bosses come back', l: ['Boss Rematch: fight bosses again on endless levels under Quests, Bosses. Nemesis: what ends your battle returns, stronger.', 'Loom has its own Skill Tree: twelve steps you can see on the field. Find it under Loadout.', 'Mortar: the big explosions are back, bigger and linked. Your Mortar points are returned once more.'] },
     { n: 109, t: 'Smoother weapons', l: ['Cryo and Tesla run a little smoother on phones.'] },
     { n: 108, t: 'Five weapons rebuilt again', l: ['Inferno, Venom, Prism, Tesla and Cryo have new skill tree steps and new effects. Your points in these five trees are returned once, spend them again.'] },
     { n: 107, t: 'Siege is a real fight', l: ['Your monsters attack, the tower shoots back, and every fallen monster pays Spoils. Buy more and stronger monsters and upgrade your horde.', 'Calmer battles: Ice Wall now tints the frozen enemy, and crowded effects and Magnetar threads are fainter.'] },

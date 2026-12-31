@@ -286,10 +286,9 @@
         if (e.vmu > 0) { blob(g, x, y, k * 1.35, e.id + 9, t * 2.2, .24, 9); line(g, '#ffe83c', 2.2, .85 * a); for (let i = 0; i < 3; i++) { const p = (t * 1.3 + i / 3 + rnd(e.id, 4)) % 1; g.beginPath(); g.arc(x + (i - 1) * k * .7, y + k + p * 14, 2.6 * (1 - p) + .5, 0, TAU); fill(g, '#ffe83c', (1 - p) * a); } } }
       /* sporen: druppels in een boog met een sliert erachter */
       { const len = .22 + .05 * (v.spread || 0); for (const q of w.so) { if (q.t < 0) continue; const at = p => [(q.x0 + (q.x - q.x0) * p) * z, (q.y0 + (q.y - q.y0) * p) * z - S(p * Math.PI) * 20], [x, y] = at(q.t); add(g, () => spot(g, W.col, x, y, 14, .55)); let [X, Y] = [x, y]; for (let i = 1; i <= 4; i++) { const [u, s] = at(Math.max(0, q.t - len * i / 4)); g.beginPath(); g.moveTo(X, Y); g.lineTo(u, s); line(g, i < 3 ? '#c6ff4a' : '#7fae22', 6 - i * 1.2, .85 - i * .15); X = u; Y = s; } bead(g, x, y, 4.4); } } },
-    mortar(g, w, r, t, z, m, W, v) { for (const b of w.sh) { if (b.t < 0) continue; const x = b.x * z, y = b.y * z, p = Math.min(1, b.t), R = Math.min(34, v.S * WP.MRT.wide * b.R) * z, X0 = b.x0 === undefined ? m.x : b.x0 * z, Y0 = b.y0 === undefined ? m.y : b.y0 * z, X = X0 + (x - X0) * p, Y = Y0 + (y - Y0) * p, k = (1 + 2.2 * S(p * Math.PI)) * Math.min(2.6, b.R);
-        if (b.big || b.gen === undefined && !b.dud) { poly(g, 4, (b.big ? R * .8 : Math.min(R * .5, 6 * z)) * (1.5 - .6 * p), TAU / 8, x, y); line(g, W.col, b.big ? 2 : 1, .15 + .45 * p); }
-        g.beginPath(); g.moveTo(X, Y); g.lineTo(X - (x - X0) * .07, Y - (y - Y0) * .07); line(g, W.col, 2, .5);
-        poly(g, 4, 4 * k, t * 5, X, Y); fill(g, '#1a1408'); line(g, '#ffe9b0', b.big ? 2.6 : 1.8); } },
+    mortar(g, w, r, t, z, m, W, v) { for (const b of w.sh) { if (b.t < 0) continue; const x = b.x * z, y = b.y * z, p = Math.min(1, b.t), X0 = b.x0 === undefined ? m.x : b.x0 * z, Y0 = b.y0 === undefined ? m.y : b.y0 * z, X = X0 + (x - X0) * p, Y = Y0 + (y - Y0) * p, k = (1 + 1.3 * S(p * Math.PI)) * Math.min(2.6, b.R);
+        g.beginPath(); g.moveTo(X, Y); g.lineTo(X - (x - X0) * .1, Y - (y - Y0) * .1); line(g, W.col, 2.4 * Math.min(1.6, k), .55);
+        g.beginPath(); g.arc(X, Y, 2.3 * k, 0, TAU); fill(g, '#fff0c4'); line(g, '#ff9a3c', 1.4, .9); } },
     /* drones: elke soort is een eigen, strakke vorm uit dezelfde familie. Met elk Mark komt er een streep bij. */
     drone(g, w, r, t, z, m, W, v) {
       const K = W.col, D = '#08140e', P = '#eafff4', mk = w.mark || 0, gr = 1 + .012 * Math.min(10, mk), shape = p => { g.beginPath(); p.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.closePath(); };
@@ -507,33 +506,19 @@
       /* symbiose: druppels draaien om de toren */
       if (v.symb) { const n = Math.min(25, w.inf.length); for (let i = 0; i < n; i++) { const b = i * TAU / n + t * .9, d = 48 + 4 * S(t * 3 + i * 1.7); for (let j = 2; j >= 0; j--) bead(g, C(b - j * .07) * d, S(b - j * .07) * d, 3.2 - j * .8, .95 - j * .3); } } },
     mortar(g, w, r, t, z) {
-      const Y = '#ffd166', O = '#ff8a3c', H = '#fff0c4', path = P => { g.beginPath(); P.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x * z, y * z)); };
-      /* brandende loopgraven */
-      for (const q of w.cr || []) { const a = Math.min(1, q.t), x = q.x * z, y = q.y * z; poly(g, 6, 4.5 * z, q.x, x, y); fill(g, '#241006', .8 * a); line(g, O, 1.3, .7 * a); if (q.to && q.to.t > 0) { const b = Math.min(a, q.to.t); path([[q.x, q.y], [q.to.x, q.to.y]]); line(g, '#3a1606', 6 * z, .8 * b); line(g, O, 2, (.6 + .2 * S(t * 3 + q.x)) * b); } }
-      /* het patroon: een dunne lijn die laat zien waar het salvo valt */
-      for (const q of w.pt || []) { const a = Math.min(1, q.t * 2, (q.l - q.t) * 5) * .34; if (q.p.length < 2) continue; g.setLineDash([4, 6]); path(q.p); if (q.k === 1) g.closePath(); line(g, Y, 1.3, a); g.setLineDash([]); }
-      /* de lichtkooi */
-      for (const q of w.cg || []) { if (q.t < 0) continue; const a = Math.min(1, q.t * 6, (q.l - q.t) * 3); path(q.p); g.closePath(); fill(g, Y, .07 * a); neon(g, Y, 2.2, a); for (const [x, y] of q.p) { poly(g, 4, 6, 0, x * z, y * z); fill(g, H, a); } }
-      /* de breuklijn: een gekartelde scheur vanaf de toren */
-      for (const q of w.fl || []) { const P = []; for (let d = 12; d <= Math.min(q.d, q.max); d += 5.5) { const j = (Math.round(d / 5.5) % 2 ? 1 : -1) * 3.2; P.push([C(q.a) * d - S(q.a) * j, S(q.a) * d + C(q.a) * j]); } if (P.length < 2) continue; const a = Math.min(1, q.t); path(P); line(g, '#200c04', 8, .9 * a); neon(g, O, 2, a); }
-      /* de ladingen: een ruitje met een stip; een springende lading gaat in een boog */
-      for (const q of w.mn) { const h = q.j ? S((q.p || 0) * Math.PI) * 22 : 0, x = q.x * z, y = q.y * z - h, o = Math.min(1, q.a * 4, q.f > 0 || q.j ? 1 : q.t); if (q.j) { poly(g, 4, 5, 0, x, y + h); fill(g, '#000000', .5); } poly(g, 4, q.j ? 9 : 6.5, q.j ? t * 8 : 0, x, y); fill(g, '#141008', o); line(g, q.f > 0 || q.j ? '#ffffff' : Y, 1.6, .9 * o); poly(g, 4, 2.2, 0, x, y); fill(g, '#ff9a4a', (.6 + .35 * S(t * 3 + q.x)) * o); }
-      for (const q of w.sn) { const x = q.x * z, y = q.y * z, R = Math.min(40, q.R * z * .7), a = Math.min(1, q.t * 2); poly(g, 8, R * .35, -t * 3, x, y); fill(g, '#000000', .6 * a); for (let i = 0; i < 4; i++) { const p = (t * 1.2 + i / 4) % 1; poly(g, 4, R * (1 - p), p * 2.5, x, y); line(g, Y, 1.8, p * a); } }
-      /* schokgolven */
-      for (const q of w.wv || []) { if (q.t < 0) continue; const p = Math.min(1, q.t / q.d), x = q.x * z, y = q.y * z; poly(g, 24, q.R * p * z, 0, x, y); neon(g, q.big ? H : Y, q.big ? 3 : 1.8, (1 - p) * (q.big ? 1 : .8)); }
-      /* de boorgranaat: een gestreept spoor onder de grond met een boorkop */
-      for (const q of w.bw || []) { const p = q.t, x = q.x * z * p, y = q.y * z * p, a = Math.atan2(q.y, q.x); g.setLineDash([9, 7]); g.beginPath(); g.moveTo(0, 0); g.lineTo(x, y); line(g, O, 5, .7); g.setLineDash([]); g.beginPath(); g.moveTo(x + C(a) * 14, y + S(a) * 14); g.lineTo(x + C(a + 2.4) * 10, y + S(a + 2.4) * 10); g.lineTo(x + C(a - 2.4) * 10, y + S(a - 2.4) * 10); g.closePath(); fill(g, '#1a1008'); neon(g, O, 2, 1); poly(g, 6, q.p * 26, t * 2, q.x * z, q.y * z); line(g, O, 1.4, q.p * .8); }
-      /* uitbarsting: lange punten omhoog uit de grond */
-      for (const q of w.er || []) { const p = 1 - q.t / .7, x = q.x * z, y = q.y * z, R = q.R * z; g.beginPath(); for (let i = 0; i < 20; i++) { const a = i * TAU / 20, d = R * (i % 2 ? .45 : 1.25) * Math.min(1, p * 3); g[i ? 'lineTo' : 'moveTo'](x + C(a) * d, y + S(a) * d); } g.closePath(); fill(g, O, .25 * (1 - p)); neon(g, Y, 2.2, 1 - p); }
-      /* splinters */
-      for (const q of w.sp || []) { const p = 1 - q.t / .3; g.beginPath(); g.moveTo((q.x + (q.X - q.x) * p * .6) * z, (q.y + (q.Y - q.y) * p * .6) * z); g.lineTo((q.x + (q.X - q.x) * p) * z, (q.y + (q.Y - q.y) * p) * z); line(g, H, 2.4, 1 - p * .5); }
-      /* opgetilde vijanden: schaduw op de grond, het blok zelf hoog erboven */
-      for (const q of w.al || []) { const e = q.e, x = e.x * z, y = e.y * z, h = S(Math.min(1, q.t) * Math.PI) * 30, R = Math.max(6, e.sz * z * .8); poly(g, 8, R * (1 - h / 60), 0, x, y); fill(g, '#000000', .55); g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - h); line(g, H, 1, .5); poly(g, 4, R * 1.15, q.t * 7, x, y - h); fill(g, '#2a1a08'); neon(g, Y, 1.6, 1); }
-      /* het hemelanker: een groot vierkant dat zakt, met vizier */
-      if (w.an) { const q = w.an, x = q.x * z, y = q.y * z, p = Math.min(1, q.t), fall = p > .8 ? (p - .8) / .2 : 0, h = 70 * (1 - fall * fall), k = 9 + 13 * Math.min(1, p * 1.3); poly(g, 4, 30 - 16 * p, TAU / 8, x, y); line(g, Y, 1.6, .5 + .5 * p); g.beginPath(); for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + t; g.moveTo(x + C(a) * (38 - 18 * p), y + S(a) * (38 - 18 * p)); g.lineTo(x + C(a) * (50 - 18 * p), y + S(a) * (50 - 18 * p)); } line(g, Y, 2, .9); g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - h); line(g, H, 1, .25 + .4 * p); poly(g, 4, k, t * 1.5, x, y - h); fill(g, '#1a1008'); neon(g, Y, 2.4, 1); poly(g, 4, k * .45, -t * 3, x, y - h); fill(g, H, .5 + .5 * p); }
-      /* de clusterbus, hoog en zakkend */
-      for (const q of w.cn || []) { const x = q.x * z, y = q.y * z - 46 * (1 - q.t * q.t * .5), k = 8 + 5 * q.t; poly(g, 6, k, t * 3, x, y); fill(g, '#1a1008'); neon(g, Y, 2, 1); poly(g, 6, 22 * q.t + 6, 0, q.x * z, q.y * z); line(g, Y, 1.2, .6); }
-      if (w.wr > 0) { poly(g, 4, 40 + 3 * S(t * 6), t, 0, 0); neon(g, Y, 2, .9); poly(g, 8, r.s.range * 1.33 * z * Math.max(.1, w.wr / 4), t * .5, 0, 0); line(g, Y, 1.5, .45); } }, drone(g, w, r, t, z) {
+      const Y = '#ffd166', H = '#fff0c4';
+      /* wat nog even ligt: een gloeiend puntje, meer niet */
+      for (const q of w.mn) { const h = q.j ? S((q.p || 0) * Math.PI) * 18 : 0, x = q.x * z, y = q.y * z - h, o = Math.min(1, q.a * 4); g.beginPath(); g.arc(x, y, q.j ? 3.4 : 2.2, 0, TAU); fill(g, q.f > 0 || q.j ? H : '#ff9a3c', .8 * o); }
+      /* opgetild: een vonk die omhoog gaat en weer neerkomt */
+      for (const q of w.al || []) { const e = q.e, x = e.x * z, y = e.y * z, h = S(Math.min(1, q.t) * Math.PI) * 26; g.beginPath(); g.moveTo(x, y - h * .35); g.lineTo(x, y - h); line(g, Y, 2, .7); g.beginPath(); g.arc(x, y - h, 2.6, 0, TAU); fill(g, H); }
+      /* sinkhole: een ring die naar binnen valt */
+      for (const q of w.sn) { const x = q.x * z, y = q.y * z, R = Math.min(40, q.R * z * .7), p = (t * 1.6) % 1; g.beginPath(); g.arc(x, y, R * (1 - p), 0, TAU); line(g, Y, 1.4, .6 * p * Math.min(1, q.t * 2)); }
+      /* schokgolven: een dunne ring die je door de menigte ziet gaan */
+      for (const q of w.wv || []) { if (q.t < 0) continue; const p = Math.min(1, q.t / q.d), x = q.x * z, y = q.y * z; g.beginPath(); g.arc(x, y, q.R * p * z, 0, TAU); line(g, Y, q.big ? 9 : 6, .14 * (1 - p)); line(g, H, q.big ? 2 : 1.3, (1 - p) * .85); }
+      /* de reuzengranaat: een ring die dichttrekt op de grond en een lichtpunt dat valt */
+      if (w.an) { const q = w.an, x = q.x * z, y = q.y * z, p = Math.min(1, q.t), h = 90 * (1 - p * p * p); g.beginPath(); g.arc(x, y, 34 - 24 * p, 0, TAU); line(g, Y, 1.2, .2 + .5 * p); g.beginPath(); g.moveTo(x, y - h - 24 * p); g.lineTo(x, y - h); line(g, '#ff9a3c', 5, .7); g.beginPath(); g.arc(x, y - h, 5 + 4 * p, 0, TAU); fill(g, H); line(g, '#ff9a3c', 2.5); }
+      /* de clusterbus */
+      for (const q of w.cn || []) { const x = q.x * z, y = q.y * z - 46 * (1 - q.t * q.t * .5); g.beginPath(); g.arc(x, y, 4 + 3 * q.t, 0, TAU); fill(g, H); line(g, '#ff9a3c', 2); } }, drone(g, w, r, t, z) {
       if (w.hw > 1.5 && w.hx) { const p = (2 - w.hw) * 2; for (let i = 0; i < 2; i++) { poly(g, 3, 60 * Math.max(0, p - i * .2), -TAU / 4, w.hx[0] * z, w.hx[1] * z); line(g, '#d6ffe9', 1.6, 1 - p); } }
       if (w.hunt > 0) for (let i = 0; i < 3; i++) { const p = 1 - w.hunt / .8 - i * .14; if (p > 0) { poly(g, 6, r.s.range * z * p, TAU / 12, 0, 0); neon(g, '#6dffb0', 2 - i * .5, (1 - p) * (1 - i * .25)); } } }
   };
@@ -631,6 +616,10 @@
     water(g, f, q, z) { lit(g); for (let i = 0; i < 4; i++) { const u = Math.max(0, q - i * .06), k = 1 - u * u; glow(g, i ? '#38c8ff' : '#c8ffff', f.x * z * k, f.y * z * k + S(u * Math.PI) * 14, 9 - i, 1 - i * .2); } unlit(g); },
     icicle(g, f, q, z, m, t) { const X = f.x * z, Y = f.y * z, p = Math.min(1, q * 1.7), s = Math.max(0, p - .35), o = 1 - q * q * q; lit(g); ray(g, CM, X * s, Y * s, X * p, Y * p, 16, o, 1); g.beginPath(); g.moveTo(X * Math.max(0, p - .16), Y * Math.max(0, p - .16)); g.lineTo(X * p, Y * p); line(g, CW, 3, o); glow(g, '#ffffff', X * p, Y * p, 9, o); if (p >= 1) mist(g, X, Y, 16, f.x | 0, t, o); unlit(g); },
     blast(g, f, q, z) { const x = f.x * z, y = f.y * z, R = f.r * z; g.globalCompositeOperation = 'lighter'; spot(g, f.c || '#ffb84a', x, y, R * (1 + q * .5), .7 * (1 - q)); g.globalCompositeOperation = 'source-over'; poly(g, 8, R * Math.sqrt(q), q, x, y); neon(g, f.c || '#ffd166', 1.8, 1 - q); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + f.x, d = R * (.3 + q); poly(g, 4, 4 * (1 - q) + 1, a, x + C(a) * d, y + S(a) * d); fill(g, '#fff0c4', 1 - q); } }
+,
+    /* mortar: warme gloed, korte felle kern, de oude knal en een dunne schokring */
+    mboom(g, f, q, z) { const x = f.x * z, y = f.y * z, R = f.r * z, o = 1 - q; g.globalCompositeOperation = 'lighter'; spot(g, '#ff5a1c', x, y, R * (1.6 + .7 * q), .5 * o); if (q < .35) spot(g, '#fff0c4', x, y, R * .9, 1 - q / .35); g.globalCompositeOperation = 'source-over'; FX.blast(g, f, q, z); g.beginPath(); g.arc(x, y, R * (.9 + 1.1 * Math.sqrt(q)), 0, TAU); line(g, '#ffe9b0', 1.1, .28 * o); },
+    mflash(g, f, q, z) { g.globalCompositeOperation = 'lighter'; spot(g, '#ffb84a', 0, 0, f.r * z * 1.5, .22 * (1 - q)); g.globalCompositeOperation = 'source-over'; }
   };
   /* de toren groeit mee met de skill tree: links, rechts, midden en de toren zelf hebben eigen onderdelen, in vier stappen (v.st) */
   const face = (i, f, g) => { g.save(); g.rotate(i * TAU / 6); f(); g.restore(); };
