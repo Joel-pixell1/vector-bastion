@@ -9,7 +9,7 @@
     up: 1.6, down: .35,                                        /* hoe snel load op- en afloopt, per seconde */
     foes: 45, kills: 14, speed: 8,                             /* zoveel is 'vol' */
     layer: { foe: [.92, .34], over: [.95, .3], weapon: [.92, .37], tower: [1, 0], hud: [1, 0] },   /* [rustig, eraf als het vol is] */
-    fx: [36, 22], shards: [170, 110], marks: [18, 12], pops: [16, 10], nums: [9, 5], drops: [5, 3],   /* hoogstens zoveel tegelijk: [rustig, eraf als het vol is] */
+    fx: [22, 12], shards: [170, 110], marks: [18, 12], pops: [16, 10], nums: [9, 5], drops: [5, 3],   /* hoogstens zoveel tegelijk: [rustig, eraf als het vol is] */
     wave: .7, shake: .8                                        /* echte seconden tussen twee golven in het raster en tussen twee schokken */
   };
   const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v, A = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'globalAlpha'), O = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'globalCompositeOperation');
