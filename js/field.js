@@ -66,7 +66,7 @@ window.LKUI = window.LKUI || {};
     constructor(canvas) { this.c = canvas; this.g = canvas.getContext('2d'); this.fx = []; this.sprites = new Map(); this.ro = new ResizeObserver(() => this.keep()); this.ro.observe(canvas); this.resize(); }
     /* andere maat: het vorige beeld blijft staan tot het volgende getekend is, anders is er een beeld lang niets te zien */
     keep() { const c = this.c; if (!c.width || !c.height) { this.resize(); return; } const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d').drawImage(c, 0, 0); this.resize(); const g = this.g; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(o, 0, 0, c.width, c.height); g.restore(); }
-    resize() { const d = Math.min(LKUI.res || 2, devicePixelRatio || 1), w = this.c.clientWidth, h = this.c.clientHeight; if (!w || !h) return; Object.assign(this, { w, h, d, key: '' }); this.c.width = w * d; this.c.height = h * d; this.sprites.clear(); }
+    resize() { const d = Math.min(LKUI.res || (matchMedia('(pointer: coarse)').matches ? 1.5 : 2), devicePixelRatio || 1), w = this.c.clientWidth, h = this.c.clientHeight; if (!w || !h) return; Object.assign(this, { w, h, d, key: '' }); this.c.width = w * d; this.c.height = h * d; this.sprites.clear(); }
     sprite(type, px, f) {
       const q = Math.max(6, Math.round(px / 2) * 2), k = type + q + '_' + f; let s = this.sprites.get(k);
       if (!s) { s = document.createElement('canvas'); const S = Math.ceil((q * 3.3 + 24) * this.d); s.width = s.height = S; LKUI.drawEnemy(s.getContext('2d'), type, S / 2, S / 2, q * this.d, 0, f / FR, (this.calm && !/^(boss|titan|fugitive|meteor|rift)$/.test(type) ? 5 : 9) * this.d); s.sz = S / this.d; this.sprites.set(k, s); }

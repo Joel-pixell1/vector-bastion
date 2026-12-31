@@ -2,7 +2,7 @@
    Er mag veel gebeuren, maar je ogen moeten kunnen rusten. Daarom:
    - load (0 tot 1) zegt hoe druk het is: vijanden in beeld, kills per seconde en speelsnelheid. Hij loopt langzaam op en nog langzamer af, zodat het beeld zelf niet gaat pompen.
    - elke laag heeft een eigen helderheid. Toren, bazen en gevaar blijven vol; gewone vijanden en wapeneffecten worden zachter als het druk is.
-   - licht telt niet op: overlappende gloed wordt nooit witter dan de felste van de twee.
+   - licht telt zacht op ('screen'): dat kan de grafische chip van een telefoon zelf, 'lighten' moet er per tekening het beeld voor teruglezen.
    Sterktes staan in K. */
 (() => {
   const K = LKUI.CALM = {
@@ -32,9 +32,9 @@
   };
   /* te veel tegelijk: de nieuwste korte effecten vervallen, wat er al staat dooft gewoon uit */
   function trim(l, max) { if (l) for (let i = l.length - 1; i >= 0 && l.length > max; i--) if (!(l[i].t > 0) && !(l[i].l > .7)) l.splice(i, 1); }
-  /* alleen op het doek van het gevecht: elke doorzichtigheid gaat maal de helderheid van de laag, en optellend licht wordt 'de felste wint' */
+  /* alleen op het doek van het gevecht: elke doorzichtigheid gaat maal de helderheid van de laag, en optellend licht wordt zacht optellen */
   function hook(g) {
     Object.defineProperty(g, 'globalAlpha', { configurable: true, get() { return Math.min(1, A.get.call(this) / calm.k); }, set(v) { A.set.call(this, v * calm.k); } });
-    Object.defineProperty(g, 'globalCompositeOperation', { configurable: true, get() { return O.get.call(this); }, set(v) { O.set.call(this, v === 'lighter' ? 'lighten' : v); } });
+    Object.defineProperty(g, 'globalCompositeOperation', { configurable: true, get() { return O.get.call(this); }, set(v) { O.set.call(this, v === 'lighter' || v === 'lighten' ? 'screen' : v); } });
   }
 })();

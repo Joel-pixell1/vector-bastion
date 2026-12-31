@@ -11,8 +11,8 @@
   const hazes = {}; let PK = 1;
   const haze = (g, id, draw) => { const W = Math.ceil(g.canvas.width / 2), H = Math.ceil(g.canvas.height / 2); let c = hazes[id]; if (!c) c = hazes[id] = document.createElement('canvas'); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
     const q = c.getContext('2d'), m = g.getTransform(), k = Object.getOwnPropertyDescriptor(g, 'globalAlpha') ? LKUI.calm.k : 1;
-    q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, W, H); q.setTransform(m.a / 2, m.b / 2, m.c / 2, m.d / 2, m.e / 2, m.f / 2); q.globalCompositeOperation = 'lighten'; PK = k; draw(q); PK = 1;
-    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighten'; g.globalAlpha = .999 / k; g.drawImage(c, 0, 0, W * 2, H * 2); g.restore(); };
+    q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, W, H); q.setTransform(m.a / 2, m.b / 2, m.c / 2, m.d / 2, m.e / 2, m.f / 2); q.globalCompositeOperation = 'screen'; PK = k; draw(q); PK = 1;
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'screen'; g.globalAlpha = .999 / k; g.drawImage(c, 0, 0, W * 2, H * 2); g.restore(); };
   const puffs = {}; const puff = (g, col, k, x, y, r, a, al) => { if (al < .004) return; const id = col + k; let c = puffs[id]; if (!c) { c = puffs[id] = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d'); for (let i = 0; i < 9; i++) { const b = rnd(i, k + 40) * TAU, d = i ? 14 + 18 * rnd(i, k + 41) : 0, X = 64 + C(b) * d, Y = 64 + S(b) * d, R = i ? 15 + 15 * rnd(i, k + 42) : 40, l = q.createRadialGradient(X, Y, 0, X, Y, R); l.addColorStop(0, col + (i ? '66' : '88')); l.addColorStop(.5, col + '30'); l.addColorStop(1, col + '00'); q.fillStyle = l; q.fillRect(0, 0, 128, 128); } }
     g.globalAlpha = Math.min(1, al) * PK; if (QL < .6) { g.drawImage(c, x - r, y - r, r * 2, r * 2); return; } const cs = C(a) * r / 64, sn = S(a) * r / 64; g.save(); g.transform(cs, sn, -sn, cs, x, y); g.drawImage(c, -64, -64); g.restore(); };
   const poly = (g, n, r, a, x, y) => { g.beginPath(); for (let i = 0; i < n; i++) { const q = a + i / n * TAU; g[i ? 'lineTo' : 'moveTo'](x + C(q) * r, y + S(q) * r); } g.closePath(); };
@@ -293,7 +293,7 @@
   const wr = (g, x, y, X, Y, s, t, amp) => { const dx = X - x, dy = Y - y, L = Math.hypot(dx, dy) || 1, n = Math.max(2, Math.min(11, Math.round(L / (QL > .6 ? 14 : 20)))), nx = -dy / L, ny = dx / L; g.moveTo(x, y); for (let i = 1; i < n; i++) { const q = i / n, e = Math.min(1, 3 * q, 3 * (1 - q)), o = (S(q * 9 + t * 7 + s * 1.7) * .5 + S(q * 23 - t * 11 + s * 3.1) * .3 + (rnd(i, s) - .5) * .9) * amp * e; g.lineTo(x + dx * q + nx * o, y + dy * q + ny * o); } g.lineTo(X, Y); };
   const live = (g, w, a) => { if (QL > .75 && w >= 1) line(g, TC, w * 3.4, .18 * a); if (QL > .5 || w >= 1.4) line(g, TL, w * 1.8, .6 * a); line(g, TW, QL > .5 ? w * .8 : w * 1.1, .95 * a); };
   const lit = g => { g.globalCompositeOperation = 'lighter'; }, unlit = g => { g.globalCompositeOperation = 'source-over'; };
-  let orbImg = null; const orbSheet = () => { const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d'); q.globalCompositeOperation = 'lighten'; for (const [col, r, a] of [[TC, 64, .55], [TL, 32, .8], ['#ffffff', 16, 1]]) glow(q, col, 64, 64, r, a); return c; };
+  let orbImg = null; const orbSheet = () => { const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d'); q.globalCompositeOperation = 'screen'; for (const [col, r, a] of [[TC, 64, .55], [TL, 32, .8], ['#ffffff', 16, 1]]) glow(q, col, 64, 64, r, a); return c; };
   /* een bol plasma: gloed met kronkelende uitlopers */
   const orb = (g, x, y, R, s, t, a = 1, n = 4) => { lit(g); g.globalAlpha = a; g.drawImage(orbImg || (orbImg = orbSheet()), x - R * 2.8, y - R * 2.8, R * 5.6, R * 5.6); g.beginPath(); for (let i = 0; i < n; i++) { const q = s + i * TAU / n + S(t * 1.3 + i * 2 + s) * .9 + t * .6, d = R * (1.6 + .5 * S(t * 3 + i * 4 + s)); wr(g, x, y, x + C(q) * d, y + S(q) * d, s + i * 5, t, R * .4); } live(g, .9, .8 * a); unlit(g); };
   /* een ring van stroom */
@@ -308,7 +308,7 @@
   const add = (g, f) => { g.globalCompositeOperation = 'lighter'; f(); g.globalCompositeOperation = 'source-over'; };
   const FC = { fire: '#ff7a26', gas: '#b7f05a', oil: '#8a78b8', ice: '#9fe8ff', storm: '#9fe8ff', volt: '#c79bff', smoke: '#8b93a6', crater: '#ffd166' };
   const rough = (g, n, R, x, y, id, j) => { g.beginPath(); for (let i = 0; i < n; i++) { const a = i / n * TAU + id, q = R * (1 - j * rnd(i, id)); g[i ? 'lineTo' : 'moveTo'](x + C(a) * q, y + S(a) * q); } g.closePath(); };
-  /* vuur: alle plekken samen zijn een veld. Eerst een zacht gloeiend bed, daarna lage vlammen. 'lighten' laat overlappende plekken in elkaar overlopen zonder dat ze feller worden.
+  /* vuur: alle plekken samen zijn een veld. Eerst een zacht gloeiend bed, daarna lage vlammen. 'screen' laat overlappende plekken in elkaar overlopen zonder dat ze feller worden.
      q.fh = opvlammen als er een vijand in loopt (alleen beeld) */
   let tongue = null, fireN = 0;
   function drawFire(g, r, t, z) { const l = (r.fl || []).filter(q => q.k === 'fire' && !q.lt); if (!l.length) return; fireN++;

@@ -2,7 +2,7 @@
    Haalt het toestel een paar seconden lang geen 46 beelden per seconde, dan tekent het veld met iets minder pixels (nooit minder dan 1,3 per punt). Blijft het precies 30 beelden, dan geeft het scherm zelf niet meer en komt de scherpte terug.
    Geldt tot het spel opnieuw opent; er wordt niets bewaard. Een gewoon scherm met 1 pixel per punt verandert nooit. */
 (() => {
-  const K = LKUI.smooth = { steps: [1.6, 1.3], slow: 1000 / 46, n: 100, skip: 25, bad: 30, cap: 1000 / 30, near: 1.3 };
+  const K = LKUI.smooth = { steps: [1.25, 1], slow: 1000 / 46, n: 100, skip: 25, bad: 30, cap: 1000 / 30, near: 1.3 };
   let last = 0, sum = 0, n = 0, skip = K.skip, at = -1, before = 0, prev = 0, done = false;
   const start = () => { sum = n = 0; skip = K.skip; };
   const set = (view, v) => { LKUI.res = v; view.resize(); start(); };
