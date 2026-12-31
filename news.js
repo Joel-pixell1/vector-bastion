@@ -1,6 +1,7 @@
 /* What is new, shown once per player (S.news = the last number seen). New players start at the newest. Newest first; keep it to a few short lines. */
 (() => {
   const NEWS = [
+    { n: 113, t: 'Siege fights for real', l: ['Siege: the tower shoots the nearest monster, every hit takes off the damage you see, and your monsters strike one blow at a time.', 'Vulcan, Lancer and Howitzer have their own Skill Trees. Find them under Loadout.'] },
     { n: 112, t: 'Lighter battles', l: ['Battles run lighter on phones.'] },
     { n: 111, t: 'Calmer weapons', l: ['Weapons look calmer and run smoother on phones.'] },
     { n: 110, t: 'Bosses come back', l: ['Boss Rematch: fight bosses again on endless levels under Quests, Bosses. Nemesis: what ends your battle returns, stronger.', 'Loom has its own Skill Tree: twelve steps you can see on the field. Find it under Loadout.', 'Mortar: the big explosions are back, bigger and linked. Your Mortar points are returned once more.'] },

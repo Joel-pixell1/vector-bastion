@@ -20,7 +20,7 @@ const crowd=(r,R,no)=>{let b=null,v=0;const l=r.e.filter(e=>ok(r,e)).slice(0,50)
 /* de richting vanaf (x,y) waarin een baan van lengte R de meeste vijanden raakt */
 const line=(r,x,y,R,w,no)=>{const l=r.e.filter(e=>ok(r,e)&&e!==no).slice(0,40);let b=null,v=0;for(const e of l){const a=Math.atan2(e.y-y,e.x-x),c=Math.cos(a),s=Math.sin(a);if((e.x-x)**2+(e.y-y)**2<9)continue;let n=0;for(const o of l){const X=o.x-x,Y=o.y-y,u=X*c+Y*s;if(u>0&&u<R&&Math.abs(X*s-Y*c)<w+o.sz*.5)n+=o.T.boss?3:o.k==='swarm'?.4:1;}if(n>v){v=n;b=a;}}return b;};
 /* kogels die overal doorheen gaan: q = {x,y,a,v,w,d: schade, h: geraakt, b: keren kaatsen}. Kaatst aan de rand van het bereik naar de volgende vijand */
-const shots=(r,l,dt)=>{for(let i=l.length-1;i>=0;i--){const q=l[i],x=q.x,y=q.y;q.x+=Math.cos(q.a)*q.v*dt;q.y+=Math.sin(q.a)*q.v*dt;seg(r,x,y,q.x,q.y,q.w,e=>{if(q.h[e.id])return;q.h[e.id]=1;G.hurt(r,e,q.d,'twr');});if(r.over)return;
+const shots=(r,l,dt)=>{for(let i=l.length-1;i>=0;i--){const q=l[i],x=q.x,y=q.y;q.x+=Math.cos(q.a)*q.v*dt;q.y+=Math.sin(q.a)*q.v*dt;seg(r,x,y,q.x,q.y,q.w,e=>{if(q.h[e.id])return;q.h[e.id]=1;if(q.burn)e.vb=r.t+q.burn;G.hurt(r,e,q.d,'twr');});if(r.over)return;
   const D=Math.hypot(q.x,q.y);if(D<r.s.range||q.x*Math.cos(q.a)+q.y*Math.sin(q.a)<0)continue;if(!(q.b>0)){l.splice(i,1);continue;}q.b--;q.x*=r.s.range/D;q.y*=r.s.range/D;q.h={};const a=line(r,q.x,q.y,r.s.range*1.6,q.w);q.a=a===null?q.a+Math.PI:a;q.d*=.6;}};
 const gun=(r,dt,k)=>{r.fire+=dt*r.s.aspd*(r.rapid>0?4:1)*(k-1);};
 OP.TT={K,ok,dps,seg,disc,crowd,line,shots,gun};

@@ -10,6 +10,32 @@ const K=OP.TW={
  citadel:{gun:.5,every:3,part:.27,range:.72,hp:1.6,great:{every:3,m:1.8,push:6},ring:{at:.62,t:3.5,w:2,part:.45,sl:1},echo:{t:.7,part:.45},quake:{r:11,part:.4,n:6}},
  nexus:{gun:.7,n:4,at:.42,see:.62,part:.32,rate:3,cross:{every:6,part:.3,boss:1.4},arc:{n:2,r:24,part:.5},plate:{r:5,every:2.5,part:.35,push:9},lock:{every:4,t:1.2,part:1}},
  reaver:{hp:.7,lash:{every:12,r:11,part:1.1},finish:{hp:.12,every:.6},thirst:{t:3,heal:.02},rush:{n:4,t:.2},add:.02,max:1,fade:.12,heal:.003}};
+/* ---------- DE SKILL TREES van Vulcan en Lancer ---------- data; effecten hieronder, beeld in tower-trees-draw.js. Elke stap is een eigen, rustig beeld */
+const node=(id,n,x,y,from,g,d,v,max=5)=>({id,n,x,y,from,g,d,v,max}),tl=(r,id)=>OP.tl(r,id),pct=v=>Math.round(v*100);
+const VT=K.vulcan.tree={qh:.1,hr:{d:.04,w:.12},sh:.025,hw:{r:21,part:.05,every:.5,at:.6},gf:{up:.025,n:6},ab:{t:2,part:.018,every:.5},od:{t:2.5,up:.08},sl:{every:3,d:.3,w:3.4},eb:{r:9,part:.07},mw:.03};
+const LT=K.lancer.tree={bl:.05,sh:.03,qd:.02,wk:{t:.8,add:.3,part:.035,max:3},pt:.12,rb:{r:10,part:.05},pn:.18,mo:{up:.006,n:8},cc:{every:4,part:.1,add:.07},mw:.03};
+OP.TREE.vulcan={col:'#ffb347',size:[390,580],core:[195,42],g:'M5 9h9M5 12h14M5 15h9M3 6v12',note:'Every step changes what you see on the field. Reset is free.',nodes:[
+ node('qh','Quick Heat',75,140,[],'M13 2L5 14h6l-1 8 8-12h-6z','The barrels reach full heat sooner, so salvos come more often.',l=>`${l*10}% faster`),
+ node('hr','Heavy Rounds',195,140,[],'M4 9h10l6 3-6 3H4zM8 9v6','Salvo rounds are thicker and hit harder.',l=>`+${l*4}% salvo`),
+ node('sh','Stored Heat',315,140,[],'M7 4h10v16H7zM7 14h10M7 9h10','More heat stays in the barrels after a salvo.',l=>`+${pct(VT.sh*l)}% heat`),
+ node('hw','Heat Ring',75,255,['qh'],'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 9a3 3 0 110 6 3 3 0 010-6','While the barrels are hot, a ring of heat burns whoever comes close.',l=>`${l*5}% burn`),
+ node('gf','Gathering Fire',195,255,['hr'],'M3 12h18M15 6l6 6-6 6M5 8l4 4-4 4','Each enemy a salvo round passes through makes it longer and stronger.',l=>`+${pct(VT.gf.up*l)}% per enemy`),
+ node('ab','Afterburn',315,255,['sh'],'M12 3c6 7 6 9 5 13a5 5 0 01-10 0c-1-4 1-6 5-13zM12 13v5','Enemies hit by a salvo keep burning for two seconds.',l=>`${(VT.ab.part*l*100).toFixed(1)}% burn`),
+ node('od','Overdrive',75,370,['hw'],'M4 5l7 7-7 7M12 5l7 7-7 7','After a salvo the tower fires faster for a short time. The core glows white.',l=>`+${l*8}% fire rate`),
+ node('sl','Slug Round',195,370,['gf'],'M3 7h11l7 5-7 5H3zM7 7v10M11 7v10','Every third salvo also sends one huge round through the thickest line.',l=>`${100+pct(VT.sl.d*l)}% of a round`),
+ node('eb','End Burst',315,370,['ab'],'M12 7l5 5-5 5-5-5zM12 2v3M12 19v3M2 12h3M19 12h3','Salvo rounds burst where they reach the edge of your range.',l=>`${l*7}% burst`),
+ node('mw','Master Barrels',195,485,['od','sl','eb'],'M4 6h16M4 12h16M4 18h16M8 3v18M16 3v18','Salvo damage grows without end.',l=>`+${l*3}%`,999)]};
+OP.TREE.lancer={col:'#7fd4ff',size:[390,580],core:[195,42],g:'M3 21L17 7M14 4l7-1-1 7zM5 15l4 4',note:'Every step changes what you see on the field. Reset is free.',nodes:[
+ node('bl','Broad Lance',75,140,[],'M3 7l18 4v2L3 17zM3 12h10','The lance is wider and catches more enemies.',l=>`+${l*5}% width`),
+ node('sh','Sharpened',195,140,[],'M3 12h12M15 6l7 6-7 6zM3 8h7M3 16h7','The lance hits harder.',l=>`+${l*3}% lance`),
+ node('qd','Quick Draw',315,140,[],'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2','Less time between two lances.',l=>`${l*2}% sooner`),
+ node('wk','Wake',75,255,['bl'],'M3 9h18M3 15h18M7 5l-3 4M13 5l-3 4M19 5l-3 4','The path of the lance stays sharp for a moment and cuts whoever crosses it.',l=>`${(LT.wk.t+LT.wk.add*(l-1)).toFixed(1)} s`),
+ node('pt','Point Strike',195,255,['sh'],'M12 5l7 7-7 7-7-7zM12 9v6M9 12h6','The farthest enemy in the line takes an extra hit.',l=>`+${pct(LT.pt*l)}%`),
+ node('rb','Rim Burst',315,255,['qd'],'M5 3c10 4 10 14 0 18M12 12h9M17 8l4 4-4 4','Where the lance meets the edge of your range, it bursts.',l=>`${l*5}% burst`),
+ node('pn','Pinned',75,370,['wk'],'M12 3v13M8 12l4 5 4-5M5 21h14','Enemies struck by the lance are slowed.',l=>`${(LT.pn*l).toFixed(1)} s`),
+ node('mo','Momentum',195,370,['pt'],'M3 17l6-6 4 3 8-9M15 5h6v6','Every enemy struck makes the next lance stronger and thicker.',l=>`up to +${pct(LT.mo.up*LT.mo.n*l)}%`),
+ node('cc','Crosscut',315,370,['rb'],'M12 3v18M3 12h18M12 3l-3 4h6zM21 12l-4-3v6zM3 12l4-3v6z','Every fourth lance also throws one to each side.',l=>`${pct(LT.cc.part+LT.cc.add*l)}% each`),
+ node('mw','Master Lance',195,485,['pn','mo','cc'],'M3 21L21 3M3 15l6 6M9 9l6 6M15 3l6 6','Lance damage grows without end.',l=>`+${l*3}%`,999)]};
 /* gemiddelde schade per seconde van de gewone schoten op een doel */
 const dps=s=>s.dmg*(1+s.critC*(s.critD-1))*s.aspd;
 const gun=(r,dt,k)=>{r.fire+=dt*r.s.aspd*(r.rapid>0?4:1)*(k-1);};
@@ -18,18 +44,32 @@ const any=r=>{for(const e of r.e)if(ok(r,e))return true;return false;};
 /* salvo: zes kogels tegelijk uit de zes lopen, zo gedraaid dat ze de meeste vijanden raken. Stand: o.zb = kogels, o.zn = zoveelste salvo, o.z2 = tot het tweede, o.zm = {t, n, a} de Meltdown */
 OP.TRAIT.vulcan=[{n:'Ricochet',d:'Salvo rounds bounce off the edge of your range once and come back for another enemy.'},{n:'Second Salvo',d:'Every salvo is followed at once by another, between the first six lines.'},{n:'Meltdown',d:'Every fourth salvo becomes a spiral of fire, all the way around the tower.'}];
 function salvo(r,dt){const o=r.op,c=K.vulcan,q=c.salvo,l=o.zb||(o.zb=[]),tn=OP.tr(r);
-  const D=dps(r.s)*q.part,put=(a,d)=>l.push({x:Math.cos(a)*6,y:Math.sin(a)*6,a,v:q.v,w:q.w,d,h:{},b:tn>=1?1:0}),ring=a=>{for(let i=0;i<q.n;i++)put(a+i*TAU/q.n,D*(tn>=2?.72:1));fx({k:'vsalvo',a});};
-  TT.shots(r,l,dt);if(r.over)return;
+  const hr=tl(r,'hr'),W=q.w+VT.hr.w*hr,P=dps(r.s)*(1+VT.mw*tl(r,'mw')),D=P*q.part*(1+VT.hr.d*hr),put=(a,d,w=W,s=0)=>l.push({x:Math.cos(a)*6,y:Math.sin(a)*6,a,v:q.v,w,d,h:{},b:tn>=1?1:0,s,burn:tl(r,'ab')?VT.ab.t:0}),ring=a=>{for(let i=0;i<q.n;i++)put(a+i*TAU/q.n,D*(tn>=2?.72:1));fx({k:'vsalvo',a});const od=tl(r,'od');if(od)o.vo=VT.od.t;};
+  const gf=tl(r,'gf'),eb=tl(r,'eb'),was=eb?l.slice():null;TT.shots(r,l,dt);if(r.over)return;
+  if(gf)for(const u of l){const n=Math.min(VT.gf.n,Object.keys(u.h).length);if(n>(u.g||0)){u.d*=1+VT.gf.up*gf*(n-(u.g||0));u.g=n;}}
+  if(eb)for(const u of was)if(!l.includes(u)){fx({k:'t2burst',x:u.x,y:u.y,r:VT.eb.r,c:'#ffb347'});TT.disc(r,u.x,u.y,VT.eb.r,e=>G.hurt(r,e,P*VT.eb.part*eb,'twr'));if(r.over)return;}
   if(o.z2>0&&(o.z2-=dt)<=0)ring(o.za+TAU/q.n/2);
   if(o.zm){const m=o.zm,N=c.melt.n;m.t+=dt;while(m.n<N&&m.t>=m.n*c.melt.t/N){put(m.a+m.n*TAU*2/N*1.045,D*c.melt.part);put(m.a+Math.PI+m.n*TAU*2/N*1.045,D*c.melt.part);m.n++;}if(m.n>=N)o.zm=null;return;}
   if(o.q<1||!any(r))return;
   let b=0,bn=-1;const S=TAU/q.n,es=r.e.filter(e=>ok(r,e)).slice(0,30);for(const e of es){let n=0;for(const u of es){const k=((u.a-e.a)%S+S*1.5)%S-S/2;if(Math.abs(k)*u.d<q.w+u.sz*.5)n+=u.T.boss?4:1;}if(e===r.tgt)n+=9;if(n>bn){bn=n;b=e.a;}}
-  o.q=o.f===2?q.spool:q.left;o.za=b;o.zn=(o.zn||0)+1;o.zf=1;if(tn>=3&&o.zn%c.melt.every===0)o.zm={t:0,n:0,a:b};else{ring(b);if(tn>=2)o.z2=c.second;}}
+  o.q=Math.min(.94,(o.f===2?q.spool:q.left)+VT.sh*tl(r,'sh'));o.za=b;o.zn=(o.zn||0)+1;o.zf=1;if(tn>=3&&o.zn%c.melt.every===0)o.zm={t:0,n:0,a:b};else{ring(b);if(tn>=2)o.z2=c.second;}
+  const sl=tl(r,'sl');if(sl&&o.zn%VT.sl.every===0)put(b,D*(1+VT.sl.d*sl),VT.sl.w,1);}
+/* wat de boom naast de salvo's doet: hittering, naverbranden en Overdrive */
+function heat(r,dt){const o=r.op,P=dps(r.s)*(1+VT.mw*tl(r,'mw'));
+  if(o.vo>0){o.vo-=dt;r.fire+=dt*r.s.aspd*(r.rapid>0?4:1)*VT.od.up*tl(r,'od');}
+  const hw=tl(r,'hw');o.hr=hw&&o.q>=VT.hw.at?1:0;if(o.hr&&(o.ht=(o.ht||0)-dt)<=0){o.ht=VT.hw.every;let n=0;TT.disc(r,0,0,VT.hw.r,e=>{n++;G.hurt(r,e,P*VT.hw.part*hw*VT.hw.every*2,'twr');});if(n)fx({k:'t2heat',r:VT.hw.r});if(r.over)return;}
+  const ab=tl(r,'ab');if(!ab)return;if((o.bt=(o.bt||0)-dt)>0)return;o.bt=VT.ab.every;for(const e of r.e.slice())if(e.vb>r.t&&ok(r,e)){G.hurt(r,e,P*VT.ab.part*ab,'twr');if(r.over)return;}}
 const light=e=>free(e)&&!e.T.boss&&!e.T.heavy&&!e.T.stop&&!e.evt;
 /* Lancer: de lans kaatst aan de rand van het bereik verder, in de richting met de meeste vijanden. o.lq = wat nog moet kaatsen, o.ln = zoveelste lans */
 OP.TRAIT.lancer=[{n:'Impale',d:'The lance throws lighter enemies back.'},{n:'Second Bounce',d:'The lance bounces twice.'},{n:'Grand Lance',d:'Every sixth lance is twice as wide, hits harder and bounces four times.'}];
+/* alles op een lans-lijn vanuit de toren; f krijgt ieder die geraakt wordt */
+function thrust(r,a,w,d,f){const x=Math.cos(a),y=Math.sin(a);for(const e of r.e.slice())if(ok(r,e)&&e.x*x+e.y*y>0&&Math.abs(e.x*y-e.y*x)<w+e.sz*.5){G.hurt(r,e,d,'twr');if(r.over)return;if(f)f(e);}}
+function rim(r,x,y,d){const n=tl(r,'rb');if(!n||r.over)return;fx({k:'t2burst',x,y,r:LT.rb.r,c:'#7fd4ff'});TT.disc(r,x,y,LT.rb.r,e=>G.hurt(r,e,d*LT.rb.part*n,'twr'));}
+/* het lichtspoor: snijdt ieder een keer die eroverheen loopt */
+function wakes(r,dt){const l=r.op.tw;if(!l||!l.length)return;for(let i=l.length-1;i>=0;i--){const q=l[i];if((q.t-=dt)<=0){l.splice(i,1);continue;}if((q.c-=dt)>0)continue;q.c=.15;const x=Math.cos(q.a),y=Math.sin(q.a);
+  for(const e of r.e.slice())if(ok(r,e)&&!q.h[e.id]&&e.x*x+e.y*y>0&&Math.abs(e.x*y-e.y*x)<q.w+e.sz*.5){q.h[e.id]=1;fx({k:'t2cut',x:e.x,y:e.y,c:'#7fd4ff'});G.hurt(r,e,q.d,'twr');if(r.over)return;}}}
 function hops(r,dt){const l=r.op.lq,c=K.lancer.hop;if(!l)return;for(let i=l.length-1;i>=0;i--){const q=l[i];if((q.t-=dt)>0)continue;l.splice(i,1);const a=TT.line(r,q.x,q.y,r.s.range*2,q.w);if(a===null)continue;
-  const C=Math.cos(a),S=Math.sin(a),L=Math.max(0,-2*(q.x*C+q.y*S)),x=q.x+C*L,y=q.y+S*L;if(L<8)continue;fx({k:'lhop',x:q.x,y:q.y,x2:x,y2:y,w:q.w});TT.seg(r,q.x,q.y,x,y,q.w,e=>G.hurt(r,e,q.d,'twr'));if(r.over)return;if(q.n>1)l.push({...q,t:c.t,x,y,n:q.n-1,d:q.d*.8});}}
+  const C=Math.cos(a),S=Math.sin(a),L=Math.max(0,-2*(q.x*C+q.y*S)),x=q.x+C*L,y=q.y+S*L;if(L<8)continue;fx({k:'lhop',x:q.x,y:q.y,x2:x,y2:y,w:q.w});TT.seg(r,q.x,q.y,x,y,q.w,e=>G.hurt(r,e,q.d,'twr'));if(r.over)return;rim(r,x,y,q.d/c.part);if(r.over)return;if(q.n>1)l.push({...q,t:c.t,x,y,n:q.n-1,d:q.d*.8});}}
 /* Citadel: elke derde golf is groot. o.cr = ring die blijft staan, o.ce = tot de echo, o.cn = zoveelste golf */
 OP.TRAIT.citadel=[{n:'Ramparts',d:'Every great wave leaves a wall of light that cuts and slows whoever crosses it.'},{n:'Echo',d:'Every great wave runs back from the edge to the tower.'},{n:'Chain Quake',d:'Enemies destroyed by a wave send out a small wave of their own.'}];
 function wave(r,d,push){const c=K.citadel.quake,t=OP.tr(r)>=3,fell=[];for(const e of r.e.slice())if(ok(r,e)){G.hurt(r,e,d,'twr');if(r.over)return;if(e.dead){if(t&&fell.length<c.n&&e.k!=='swarm')fell.push(e);}else if(push&&e.d+push<r.s.range*.97&&light(e))LK.WP.lib.push(e,push);}
@@ -53,15 +93,22 @@ function claws(r,dt){const o=r.op,c=K.reaver,tn=OP.tr(r);
   if(tn>=2){o.rh=c.thirst.t;r.hp=Math.min(r.s.hp,r.hp+r.s.hp*c.thirst.heal);}if(tn>=3&&fell&&n<c.rush.n)o.rl={t:c.rush.t,n:n+1};}
 Object.assign(OP.T,{
 vulcan:{n:'Vulcan',marks:4,c:'#ffb347',d:'Starts slow and fires faster as its barrels heat up. At full heat all six barrels fire a salvo that goes through everything, and the heat builds up again.',s:'Heats up to a salvo',
- step(r,dt){const o=r.op,c=K.vulcan;o.q=Math.max(0,Math.min(1,(o.q||0)+(any(r)?dt/c.up:-dt/c.down)));gun(r,dt,1+c.lo+(c.hi-c.lo)*o.q);salvo(r,dt);}},
+ step(r,dt){const o=r.op,c=K.vulcan;o.q=Math.max(0,Math.min(1,(o.q||0)+(any(r)?dt/c.up*(1+VT.qh*tl(r,'qh')):-dt/c.down)));gun(r,dt,1+c.lo+(c.hi-c.lo)*o.q);salvo(r,dt);if(!r.over)heat(r,dt);}},
 lancer:{n:'Lancer',marks:10,c:'#7fd4ff',d:'Fires fewer shots. Instead, a lance goes straight through every enemy in line, bounces off the edge of its range and strikes again. Longer range.',s:'Piercing lance',
  stats(s){s.range=Math.min(120,s.range*K.lancer.range);},
- step(r,dt){const o=r.op,c=K.lancer,s=r.s,E=c.every*(o.f===2?OP.FM.heavy.every:1);hops(r,dt);if(r.over)return;gun(r,dt,c.gun);o.t2=Math.min(E,(o.t2||0)+dt);if(o.t2<E)return;
+ step(r,dt){const o=r.op,c=K.lancer,s=r.s,qd=tl(r,'qd'),E=c.every*(o.f===2?OP.FM.heavy.every:1)*(1-LT.qd*qd);hops(r,dt);if(r.over)return;wakes(r,dt);if(r.over)return;gun(r,dt,c.gun);o.t2=Math.min(E,(o.t2||0)+dt);if(o.t2<E)return;
   /* de richting die de meeste vijanden raakt; een aangeklikte vijand gaat voor */
-  let b=null,bn=0;const l=r.e.filter(e=>ok(r,e)&&e.k!=='swarm').slice(0,40);if(r.tgt&&ok(r,r.tgt))b=r.tgt;else for(const e of l){let n=e.T.boss?3:0;for(const q of l)if(q.x*e.c+q.y*e.s>0&&Math.abs(q.x*e.s-q.y*e.c)<c.w+q.sz*.5)n++;if(n>bn){bn=n;b=e;}}
+  const W=c.w*(1+LT.bl*tl(r,'bl'));let b=null,bn=0;const l=r.e.filter(e=>ok(r,e)&&e.k!=='swarm').slice(0,40);if(r.tgt&&ok(r,r.tgt))b=r.tgt;else for(const e of l){let n=e.T.boss?3:0;for(const q of l)if(q.x*e.c+q.y*e.s>0&&Math.abs(q.x*e.s-q.y*e.c)<W+q.sz*.5)n++;if(n>bn){bn=n;b=e;}}
   if(!b){for(const e of r.e)if(ok(r,e)&&(!b||e.d<b.d))b=e;if(!b)return;}
-  o.t2=0;o.a2=b.a;const x=b.c,y=b.s,tn=OP.tr(r),n=o.ln=(o.ln||0)+1,big=tn>=3&&n%c.grand.every===0,w=c.w*(big?c.grand.w:1),d=dps(s)*E*c.part*(big?c.grand.m:1);fx({k:'lance',a:b.a,r:s.range,big});
-  for(const e of r.e.slice())if(ok(r,e)&&e.x*x+e.y*y>0&&Math.abs(e.x*y-e.y*x)<w+e.sz*.5){G.hurt(r,e,d*(o.f===2&&OP.FM.heavy[e.T.boss?'boss':'all']||1),'twr');if(r.over)return;if(tn>=1&&e.d+c.push<s.range*.97&&light(e))LK.WP.lib.push(e,c.push);}
+  o.t2=0;o.a2=b.a;const tn=OP.tr(r),n=o.ln=(o.ln||0)+1,big=tn>=3&&n%c.grand.every===0,w=W*(big?c.grand.w:1),mo=tl(r,'mo'),load=mo?LT.mo.up*mo*(o.mm||0):0,P=(1+LT.sh*tl(r,'sh'))*(1+LT.mw*tl(r,'mw')),
+    d=dps(s)*E*c.part*(big?c.grand.m:1)*P*(1+load),pn=tl(r,'pn');fx({k:'lance',a:b.a,r:s.range,big,w:w/c.w/(big?c.grand.w:1),m:mo?(o.mm||0)/LT.mo.n:0});
+  let hit=0,far=null;const x=b.c,y=b.s;
+  for(const e of r.e.slice())if(ok(r,e)&&e.x*x+e.y*y>0&&Math.abs(e.x*y-e.y*x)<w+e.sz*.5){hit++;G.hurt(r,e,d*(o.f===2&&OP.FM.heavy[e.T.boss?'boss':'all']||1),'twr');if(r.over)return;if(e.dead)continue;if(!far||e.d>far.d)far=e;if(tn>=1&&e.d+c.push<s.range*.97&&light(e))LK.WP.lib.push(e,c.push);if(pn&&!e.T.boss){LK.WP.lib.slow(r,e,LT.pn*pn);e.lpn=r.t+LT.pn*pn;}}
+  o.mm=Math.min(LT.mo.n,hit);
+  const pt=tl(r,'pt');if(pt&&far&&!far.dead){fx({k:'t2point',x:far.x,y:far.y});G.hurt(r,far,d*LT.pt*pt,'twr');if(r.over)return;}
+  const wk=tl(r,'wk');if(wk){const q=o.tw||(o.tw=[]),t=LT.wk.t+LT.wk.add*(wk-1);q.push({a:b.a,w,t,T:t,c:.15,d:d*LT.wk.part*wk,h:{}});if(q.length>LT.wk.max)q.shift();}
+  rim(r,x*s.range,y*s.range,d);if(r.over)return;
+  const cc=tl(r,'cc');if(cc&&n%LT.cc.every===0)for(const m of [-1,1]){const a=b.a+m*Math.PI/2;fx({k:'t2side',a,r:s.range});thrust(r,a,W,d*(LT.cc.part+LT.cc.add*cc));if(r.over)return;}
   (o.lq||(o.lq=[])).push({t:c.hop.t,x:x*s.range,y:y*s.range,n:big?c.grand.n:tn>=2?2:1,d:d*c.hop.part,w,big});}},
 citadel:{n:'Citadel',marks:18,c:'#6dffb0',d:'Short range and fewer shots, but 60% more health and a shockwave every 3 seconds that hits everything in range. Every third one is a great wave that throws enemies back.',s:'Shockwaves',
  stats(s){s.range*=K.citadel.range;s.hp*=K.citadel.hp;},
