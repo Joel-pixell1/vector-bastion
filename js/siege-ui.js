@@ -14,7 +14,7 @@ window.LKUI = window.LKUI || {};
   const monH = m => { const s = SG.state(), have = s.m[m.id], next = SG.next() === m.id, def = SG.def();
     if (!have && !next) return '';
     const tag = def.good.includes(m.id) ? '<em class="sgup">Strong here</em>' : def.bad.includes(m.id) ? '<em class="sgdn">Weak here</em>' : '', q = s.q[m.id];
-    return `<div class="sgm${have ? '' : ' shut'}" style="--c:${col(m.id)}"><canvas data-sgm="${m.id}"></canvas><div class="sgt"><b>${m.n}</b>${tag}<p>${have ? `Level ${have} \u00b7 ${q} of ${SG.K.most}` : m.role}</p>${have ? `<p>${F(SG.atk(m.id))} damage \u00b7 ${F(SG.life(m.id))} health</p>` : ''}</div><div class="sgbuy">${have ? buyB('up', m.id, 'Stronger', SG.levelCost(m.id)) + (q < SG.K.most ? buyB('more', m.id, 'More', SG.moreCost(m.id)) : '<button class="btn" disabled>More<small>Full</small></button>') : buyB('unlock', m.id, 'Unlock', SG.unlockCost(m.id), true)}</div></div>`; };
+    return `<div class="sgm${have ? '' : ' shut'}" style="--c:${col(m.id)}"><canvas data-sgm="${m.id}"></canvas><div class="sgt"><b>${m.n}</b>${tag}<p>${have ? `Level ${have} \u00b7 ${q} of ${SG.K.most}` : m.role}</p>${have ? `<p>${SG.num(SG.atk(m.id))} damage a hit \u00b7 ${SG.num(SG.life(m.id))} health</p>` : ''}</div><div class="sgbuy">${have ? buyB('up', m.id, 'Stronger', SG.levelCost(m.id)) + (q < SG.K.most ? buyB('more', m.id, 'More', SG.moreCost(m.id)) : '<button class="btn" disabled>More<small>Full</small></button>') : buyB('unlock', m.id, 'Unlock', SG.unlockCost(m.id), true)}</div></div>`; };
   const upsH = () => { const s = SG.state(); if (!Object.keys(s.m).length) return '';
     return `<h2>Your horde</h2><div class="sgups">${SG.UP.map(u => { const l = s.u[u.id] || 0, full = u.max && l >= u.max; return `<button class="btn" data-act="sg" data-v="horde" data-id="${u.id}" ${full ? 'disabled' : `data-cost="${SG.upCost(u.id)}"`}><b>${u.n}</b><i>${u.d} +${Math.round(u.v * l * 100)}%</i><small>${full ? 'Full' : F(SG.upCost(u.id))}</small></button>`; }).join('')}</div>`; };
   const linksH = () => { const l = SG.links(); return l.length ? `<p class="sglinks">${l.map(q => `<span><b>${q.n}</b> ${q.d}</span>`).join('')}</p>` : ''; };
@@ -28,7 +28,7 @@ window.LKUI = window.LKUI || {};
 
   /* ---------- het veld: ziet eruit als je eigen gevecht, maar nu ben jij de vormen ---------- */
   const SIZE = { basic: 7.5, fast: 7, tank: 10.5, split: 9, heal: 8.5, shield: 10, ghost: 8.5, carrier: 11.5, mini: 5 };
-  let cv = null, back = null, backKey = '', shots = [], bits = [], rings = [], nums = [], last = 0, hurtT = 0, bang = 0;
+  let cv = null, back = null, backKey = '', bits = [], rings = [], nums = [], last = 0, hurtT = 0, bang = 0, took = 0, got = 0, tick = 0, lag = 1, towerN = 0;
   const sprites = new Map();
   const sprite = (id, r, d) => { const k = id + '_' + r.toFixed(1) + '_' + d; let c = sprites.get(k); if (!c) { c = document.createElement('canvas'); const w = Math.ceil(r * 5 + 16); c.width = c.height = w * d; LKUI.drawEnemy(c.getContext('2d'), id, w * d / 2, w * d / 2, r * d, 0, .2, 6 * d); c.sz = w; sprites.set(k, c); } return c; };
   const floor = (w, h, d, R, c) => { const k = [w, h, d, c].join(); if (k === backKey) return back; backKey = k; back = document.createElement('canvas'); back.width = w * d; back.height = h * d; const g = back.getContext('2d'); g.scale(d, d); const cx = w / 2, cy = h / 2, q = Math.max(26, R / 6);
@@ -42,7 +42,8 @@ window.LKUI = window.LKUI || {};
     poly(g, 6, 0, 0, r, Math.PI / 6); g.fillStyle = '#090d14'; g.fill(); line(g, edge, 2.2); poly(g, 6, 0, 0, r * .7, t * .35); line(g, def.c, 1.2); poly(g, 4, 0, 0, r * .46, t * -.6); line(g, '#e8f6fc', 1.2, .7); poly(g, 6, 0, 0, r * (.22 + .015 * S(t * 3)), Math.PI / 6); g.fillStyle = hit > 0 ? '#ffffff' : def.c; g.fill();
     if (def.id === 'ward') { g.setLineDash([9, 7]); g.lineDashOffset = -t * 14; poly(g, 6, 0, 0, r * 1.75, 0); line(g, def.c, 1.2, .5); g.setLineDash([]); }
     g.restore(); };
-  const burst = (x, y, c, n, v) => { for (let i = 0; i < n && bits.length < 110; i++) { const a = i / n * TAU + Math.random(); bits.push({ x, y, vx: C(a) * v * (.5 + Math.random()), vy: S(a) * v * (.5 + Math.random()), t: .45, a, c }); } };
+  const burst = (x, y, c, n, v) => { for (let i = 0; i < n && bits.length < 90; i++) { const a = i / n * TAU + Math.random(); bits.push({ x, y, vx: C(a) * v * (.5 + Math.random()), vy: S(a) * v * (.5 + Math.random()), t: .4, a, c }); } };
+  const num = (x, y, v, c, sz = 13) => { nums.push({ x, y, v, c, sz, t: 0 }); if (nums.length > 16) nums.shift(); };
   const say = (root, key, v) => { const e = root.querySelector(`[data-sg="${key}"]`); if (e && e.textContent !== v) e.textContent = v; };
   const texts = () => { const root = cv.closest('.sg'), s = SG.state(), n = s.n, def = SG.def();
     say(root, 'name', `${SG.fort(n) ? 'Fortress' : 'Tower'} ${n}`); say(root, 'def', def.n); root.querySelector('[data-sg="def"]').style.color = def.c; say(root, 'c', F(s.c));
@@ -50,38 +51,46 @@ window.LKUI = window.LKUI || {};
   function loop(now) {
     if (!cv || !cv.isConnected) { cv = null; SG.ev = null; return; } requestAnimationFrame(loop); if (now - last < 30) return; const dt = Math.min(.08, (now - last) / 1000); last = now;
     const W = cv.clientWidth, H = cv.clientHeight, d = Math.min(2, window.devicePixelRatio || 1); if (!W) return; if (cv.width !== W * d || cv.height !== H * d) { cv.width = W * d; cv.height = H * d; }
-    const g = cv.getContext('2d'), s = SG.state(), def = SG.def(), fort = SG.fort(s.n), t = now / 1000, z = Math.min(W, H) / 2 / 104, R = SG.K.range * z, T = Math.max(19, R * .15), at = SG.K.near * z, edge = Math.max(at, T * (fort ? 2.1 : 1.75) + 5), small = SG.sim.u.length > 30 ? .82 : 1;
-    /* een eenheid op afstand d: bij de toren blijft hij tegen de rand staan */
-    const place = (a, dd) => { const n = SG.K.near, q = edge + (a * 5.3 % 1) * 9 + Math.max(0, dd - n) * Math.max(0, 100 * z - edge) / (100 - n); return [C(a) * q, S(a) * q]; };
-    const spot = (x, y) => place(Math.atan2(y, x), Math.hypot(x, y));
+    const g = cv.getContext('2d'), s = SG.state(), def = SG.def(), fort = SG.fort(s.n), t = now / 1000, z = Math.min(W, H) / 2 / 92, R = SG.K.range * z, T = Math.max(19, R * .15), small = SG.sim.u.length > 30 ? .82 : 1;
+    /* de plek op het scherm is precies de plek in het gevecht: wie hier het dichtst bij staat, is dat ook echt */
+    const at = (x, y) => [x * z, y * z];
     for (const e of SG.ev.splice(0)) {
-      if (e.k === 'shot') { const [x, y] = spot(e.x, e.y), a = Math.atan2(y, x) + (e.miss ? .16 : 0), q = Math.hypot(x, y) * (e.miss ? 1.25 : 1); shots.push({ x: C(a) * q, y: S(a) * q, t: 0, l: def.id === 'cannon' ? .22 : .1, c: def.c, boom: def.id === 'cannon' }); }
-      else if (e.k === 'die') { const [x, y] = spot(e.x, e.y), c = col(e.id); burst(x, y, c, e.id === 'mini' ? 4 : 7, 70); rings.push({ x, y, r: (SIZE[e.id] || 8) * 2, t: 0, l: .25, c }); if (e.id !== 'mini' && nums.length < 9) nums.push({ x, y, v: e.c, t: 0 }); }
-      else if (e.k === 'hit') { hurtT = .09; }
-      else if (e.k === 'fall') { bang = 1; const c = SG.def(e.n).c; burst(0, 0, c, 30, 170); burst(0, 0, '#ffffff', 10, 100); rings.push({ x: 0, y: 0, r: R, t: 0, l: .9, c }, { x: 0, y: 0, r: R * .6, t: 0, l: .6, c: '#ffffff' }); } }
+      if (e.k === 'dmg') { const [x, y] = at(e.x, e.y); num(x, y - 8, '-' + SG.num(e.d), '#ffffff', 12); }
+      else if (e.k === 'miss') { const [x, y] = at(e.x, e.y); num(x, y - 8, 'miss', '#8f99ad', 11); }
+      else if (e.k === 'boom') { const [x, y] = at(e.x, e.y); rings.push({ x, y, r: 18 * z, t: 0, l: .35, c: def.c }); }
+      else if (e.k === 'heal') { const [x, y] = at(e.x, e.y); if (rings.length < 24) rings.push({ x, y, r: 11, t: 0, l: .45, c: col('heal') }); }
+      else if (e.k === 'die') { const [x, y] = at(e.x, e.y), c = col(e.id); burst(x, y, c, e.id === 'mini' ? 3 : 6, 60); rings.push({ x, y, r: (SIZE[e.id] || 8) * 2, t: 0, l: .25, c }); if (e.c >= .5) num(x, y + 8, '+' + F(Math.max(1, e.c)), '#ff9d5c'); }
+      else if (e.k === 'hit') { hurtT = .09; took += e.d; got += e.c; const [x, y] = at(e.x, e.y), a = Math.atan2(y, x); burst(C(a) * T, S(a) * T, col(e.id), 3, 40); }
+      else if (e.k === 'buy') { for (const u of SG.sim.u) if (!u.mini && (!e.id || u.id === e.id) && !(u.t > 0)) { const [x, y] = at(C(u.a) * u.d, S(u.a) * u.d); rings.push({ x, y, r: 20, t: 0, l: .5, c: '#ffffff' }); } }
+      else if (e.k === 'fall') { bang = 1; took = got = 0; const c = SG.def(e.n).c; burst(0, 0, c, 30, 170); burst(0, 0, '#ffffff', 10, 100); rings.push({ x: 0, y: 0, r: R, t: 0, l: .9, c }, { x: 0, y: 0, r: R * .6, t: 0, l: .6, c: '#ffffff' }); } }
+    /* de klappen op de toren, samengeteld tot een rustig getal */
+    if ((tick += dt) >= .4 && took > 0) { tick = 0; num(-12, -T - 6, '-' + SG.num(took), '#ff6b81', 15); if (got >= 1) num(T + 14, -T + 4, '+' + F(got), '#ff9d5c', 12); took = got = 0; }
     hurtT = Math.max(0, hurtT - dt); bang = Math.max(0, bang - dt * 1.5);
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(floor(W, H, d, R, def.c), 0, 0); g.setTransform(d, 0, 0, d, 0, 0); g.translate(W / 2, H / 2); g.lineJoin = 'miter';
-    if (def.id === 'frost') { g.beginPath(); g.arc(0, 0, edge + (45 - SG.K.near) * z, 0, TAU); g.fillStyle = 'rgba(127,212,255,.05)'; g.fill(); line(g, def.c, 1, .3); }
+    if (def.id === 'frost') { g.beginPath(); g.arc(0, 0, 60 * z, 0, TAU); g.fillStyle = 'rgba(127,212,255,.05)'; g.fill(); line(g, def.c, 1, .3); }
     if (bang < .5) { g.globalAlpha = 1; tower(g, T * (1 - bang), def, fort, t, hurtT); }
-    for (const u of SG.sim.u) { if (u.t > 0) continue; const [x, y] = place(u.a, u.d), id = u.mini ? 'mini' : u.id, r = SIZE[id] * small, bite = u.d <= SG.K.near ? Math.max(0, S(t * 9 + u.a * 5)) * 4 : 0, ux = x - C(u.a) * bite, uy = y - S(u.a) * bite, im = sprite(id, r, d);
-      if (u.id === 'heal' && !u.mini) { poly(g, 8, ux, uy, 12 + (t * 20 + u.a * 9) % 15, 0); line(g, col('heal'), 1, .25); }
+    for (const u of SG.sim.u) { if (u.t > 0) continue; const id = u.mini ? 'mini' : u.id, r = SIZE[id] * small, [x, y] = at(C(u.a) * u.d, S(u.a) * u.d), bite = u.sw < .18 ? S(u.sw / .18 * Math.PI) * 7 : 0, ux = x - C(u.a) * bite, uy = y - S(u.a) * bite, im = sprite(id, r, d);
       g.save(); g.translate(ux, uy); g.rotate(u.a + Math.PI); g.globalAlpha = u.id === 'ghost' ? .45 + .4 * Math.abs(S(t * 2 + u.a * 3)) : 1; g.drawImage(im, -im.sz / 2, -im.sz / 2, im.sz, im.sz); if (u.f > 0) { g.globalCompositeOperation = 'lighter'; g.drawImage(im, -im.sz / 2, -im.sz / 2, im.sz, im.sz); } g.restore();
-      if (bite > 3) { g.beginPath(); g.moveTo(ux - C(u.a) * r, uy - S(u.a) * r); g.lineTo(ux - C(u.a) * (r + 5), uy - S(u.a) * (r + 5)); line(g, col(u.id), 1.6); }
-      if (u.hp < .98) { g.fillStyle = 'rgba(7,8,13,.8)'; g.fillRect(ux - r, uy - r - 7, r * 2, 2.5); g.fillStyle = col(u.id); g.fillRect(ux - r, uy - r - 7, r * 2 * Math.max(0, u.hp), 2.5); } }
-    /* de levensbalk van de toren */
-    const left = Math.max(0, 1 - s.d / SG.hp()), bw = T * 3.2, by = T * (fort ? 1.75 : 1.3); g.fillStyle = 'rgba(7,8,13,.8)'; g.fillRect(-bw / 2, by, bw, 5); g.fillStyle = '#e25d74'; g.fillRect(-bw / 2, by, bw * left, 5);
-    for (const q of shots) { q.t += dt; const p = Math.min(1, q.t / q.l), ex = q.x * p, ey = q.y * p, a = Math.atan2(q.y, q.x), len = Math.min(16, Math.hypot(ex, ey)); g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex - C(a) * len, ey - S(a) * len); line(g, q.c, q.boom ? 3.4 : 2); if (p === 1 && q.boom) rings.push({ x: q.x, y: q.y, r: 18 * z + 8, t: 0, l: .35, c: q.c }); }
-    shots = shots.filter(q => q.t < q.l);
-    for (const o of rings) { o.t += dt; const k = o.t / o.l; if (k >= 1) continue; poly(g, 8, o.x, o.y, o.r * (1 - (1 - k) ** 3), k); line(g, o.c, 1.6, 1 - k); }
+      if (bite > 2) { g.beginPath(); g.moveTo(ux - C(u.a) * r, uy - S(u.a) * r); g.lineTo(ux - C(u.a) * (r + 6), uy - S(u.a) * (r + 6)); line(g, col(u.id), 1.6); }
+      /* levensbalk: het witte stukje laat zien wat de laatste treffer eraf haalde */
+      if (u.vl !== u.life) { u.vl = u.life; u.vh = u.hp; } u.vh = Math.max(u.hp, u.vh - dt * .9);
+      if (u.hp < .999) { const bw = r * 2.2, bx = ux - bw / 2, by = uy - r - 6; g.fillStyle = 'rgba(7,8,13,.85)'; g.fillRect(bx, by, bw, 3); g.fillStyle = '#ffffff'; g.fillRect(bx, by, bw * Math.max(0, u.vh), 3); g.fillStyle = col(u.id); g.fillRect(bx, by, bw * Math.max(0, u.hp), 3); } }
+    /* de schoten: precies waar ze in het gevecht zijn */
+    for (const q of SG.sim.p) { const k = Math.min(1, (q.t + SG.lag()) / q.T) * (q.miss ? 1.2 : 1), ex = q.x * z * k, ey = q.y * z * k, a = Math.atan2(q.y, q.x), len = Math.min(q.boom ? 9 : 13, Math.hypot(ex, ey)); g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex - C(a) * len, ey - S(a) * len); line(g, def.c, q.boom ? 4 : 2.2); }
+    /* het leven van de toren, groot bovenaan */
+    const max = SG.hp(), left = Math.max(0, max - s.d), k = left / max; if (towerN !== s.n) { towerN = s.n; lag = k; } lag = Math.max(k, lag - dt * .35);
+    const bw = Math.min(260, W * .66), bx = -bw / 2, by = -H / 2 + 34; g.fillStyle = 'rgba(7,8,13,.85)'; g.fillRect(bx, by, bw, 14); g.fillStyle = '#ffffff'; g.fillRect(bx, by, bw * lag, 14); g.fillStyle = '#c23e58'; g.fillRect(bx, by, bw * k, 14);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 12px "Saira Condensed",sans-serif'; g.strokeStyle = '#07080d'; g.lineWidth = 3; const txt = `${SG.num(left)} / ${SG.num(max)}`; g.strokeText(txt, 0, by + 7.5); g.fillStyle = '#ffffff'; g.fillText(txt, 0, by + 7.5);
+    for (const o of rings) { o.t += dt; const k2 = o.t / o.l; if (k2 >= 1) continue; poly(g, 8, o.x, o.y, o.r * (1 - (1 - k2) ** 3), k2); line(g, o.c, 1.4, 1 - k2); }
     rings = rings.filter(o => o.t < o.l).slice(-30);
-    for (const b of bits) { b.t -= dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.t > 0) { g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(b.x - C(b.a) * 6, b.y - S(b.a) * 6); line(g, b.c, 1.6, Math.min(1, b.t * 2.4)); } }
+    for (const b of bits) { b.t -= dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.t > 0) { g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(b.x - C(b.a) * 5, b.y - S(b.a) * 5); line(g, b.c, 1.4, Math.min(1, b.t * 2.5)); } }
     bits = bits.filter(b => b.t > 0);
-    g.textAlign = 'center'; g.font = '600 13px "Saira Condensed",sans-serif'; for (const n of nums) { n.t += dt; const k = n.t / .8; if (k >= 1) continue; g.globalAlpha = 1 - k * k; g.fillStyle = '#ff9d5c'; g.fillText('+' + F(Math.max(1, n.v)), n.x, n.y - 10 - 18 * k); } g.globalAlpha = 1;
-    nums = nums.filter(n => n.t < .8);
+    for (const n of nums) { n.t += dt; const k2 = n.t / .75; if (k2 >= 1) continue; g.globalAlpha = 1 - k2 * k2; g.font = `600 ${n.sz}px "Saira Condensed",sans-serif`; g.strokeText(n.v, n.x, n.y - 14 * k2); g.fillStyle = n.c; g.fillText(n.v, n.x, n.y - 14 * k2); } g.globalAlpha = 1;
+    nums = nums.filter(n => n.t < .75);
     texts();
   }
   const faces = () => { for (const c of document.querySelectorAll('[data-sgm]')) { const d = Math.min(2, window.devicePixelRatio || 1), w = c.clientWidth; if (!w) continue; c.width = c.height = w * d; const g = c.getContext('2d'); LKUI.drawEnemy(g, c.dataset.sgm, w * d / 2, w * d / 2, w * d * .3, -Math.PI / 2, .2, 6 * d); } };
-  LKUI.siegeStart = () => { const c = document.getElementById('sgc'), was = cv; cv = c; if (!SG.ev) SG.ev = []; faces(); texts(); if (!was) { shots = []; bits = []; rings = []; nums = []; last = performance.now() - 40; requestAnimationFrame(loop); } };
+  LKUI.siegeStart = () => { const c = document.getElementById('sgc'), was = cv; cv = c; if (!SG.ev) SG.ev = []; faces(); texts(); if (!was) { bits = []; rings = []; nums = []; took = got = 0; last = performance.now() - 40; requestAnimationFrame(loop); } };
 
   /* ---------- de bijzondere schoten in je eigen gevecht ---------- */
   const COL = { pierce: '#ffffff', split: '#7dffb0', back: '#ffd166' }; let live = [], run = null;
