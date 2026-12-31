@@ -40,7 +40,7 @@ OP.T.howitzer={id:'howitzer',n:'Howitzer',marks:7,c:'#ff9f6e',wk:K.week,d:'Fires
     if(q.n)for(let j=0;j<q.n;j++){const a=q.a+j*TAU/q.n;L.push({x:q.x+Math.cos(a)*c.cluster.at,y:q.y+Math.sin(a)*c.cluster.at,x0:q.x,y0:q.y,t:0,T:c.cluster.t,r:c.cluster.r,d:q.d*c.cluster.part,a,n0:1});}}
   craters(r,dt);if(r.over)return;
   o.t2=Math.min(E,(o.t2||0)+dt);if(o.t2<E)return;const p=aim(r,R);if(!p)return;
-  const tn=OP.tr(r),n=o.hn=(o.hn||0)+1,H=n%c.heavy.every===0,D=dps(r.s)*E*c.part*(1+HT.mw*tl(r,'mw'))/(tn>=1?1.18:1)/(tn>=2?1.1:1);o.t2=0;o.a2=Math.atan2(p.y,p.x);
+  const tn=OP.tr(r),n=o.hn=(o.hn||0)+1,H=n%c.heavy.every===0,D=dps(r.s)*c.every*c.part*(1+HT.mw*tl(r,'mw'))/(tn>=1?1.18:1)/(tn>=2?1.1:1);o.t2=0;o.a2=Math.atan2(p.y,p.x);
   const put=(x,y,k,m,w=0)=>L.push({x,y,x0:0,y0:0,t:-w,T:c.fly,r:R*k,d:D*m,a:Math.atan2(y,x)+TAU/8,n:f===1?c.cluster.n:0,sl:f===2?c.shock.sl:0,hv:k>1.2?1:0,hop:tn>=1&&!(k>1.2)?1:0});
   /* vuurstoot: acht granaten na elkaar, in een boog door de drukste kant */
   if(tn>=3&&n%c.fire.every===0){const d=Math.max(18,Math.hypot(p.x,p.y));for(let i=0;i<c.fire.n;i++){const u=o.a2+(i-(c.fire.n-1)/2)*.26,q=Math.min(r.s.range*.95,d+(i%2?8:-4));put(Math.cos(u)*q,Math.sin(u)*q,.8,c.fire.part,i*c.fire.gap);}fx({k:'howgun',a:o.a2});return;}
